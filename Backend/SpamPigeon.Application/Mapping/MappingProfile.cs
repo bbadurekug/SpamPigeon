@@ -1,0 +1,22 @@
+﻿using AutoMapper;
+using SpamPigeon.Application.DTOs.Users;
+using SpamPigeon.Application.Requests.Users;
+using SpamPigeon.Database.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SpamPigeon.Application.Mapping
+{
+    internal class MappingProfile : Profile
+    {
+        public MappingProfile()
+        {
+            CreateMap<CreateUserCommand, User>();
+            CreateMap<User, UserPreviewDTO>();
+            CreateMap<User, UserDTO>();
+        }
+    }
+}
