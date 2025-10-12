@@ -1,0 +1,81 @@
+@use 'variables' as *;
+
+.login-page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+
+.login-form-container {
+  display: flex;
+  height: auto;
+  width: fit-content;
+  flex-direction: column;
+  flex-wrap: nowrap;
+  grid-template-rows: 1fr;
+  align-items: center;
+  align-content: stretch;
+  justify-items: center;
+  justify-content: center;
+  gap: 3vh;
+}
+
+.logo {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+}
+
+.logo img {
+  width: 7vw;
+  height: 7vw;
+  border-radius: 10px;
+}
+
+.logo p {
+  font-size: 1.7rem;
+}
+
+.accent {
+  color: $color-accent;
+}
+
+.login-form-container input {
+  box-sizing: border-box;
+  background-color: $color-surface;
+  height: 4.8vh;
+  width: 13.8vw;
+  font-size: 0.7rem;
+  border: 1px solid $color-background-primary;
+  outline: none;
+  border-radius: 10px;
+  padding: 0.7rem;
+  color: $color-primary
+}
+
+.login-form-container input::placeholder {
+  color: $color-secondary
+}
+
+.login-form-container input:focus {
+  border-color: $color-accent;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
+}
+
+.login-button {
+  background-color: $color-accent;
+  box-sizing: border-box;
+  border: none;
+  height: 4.8vh;
+  width: 13.8vw;
+  font-size: 0.7rem;
+  border-radius: 10px;
+  padding: 0.7rem;
+  color: $color-primary
+}
+
+.register {
+  font-size: 0.7rem;
+}

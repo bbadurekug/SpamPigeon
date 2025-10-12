@@ -1,0 +1,14 @@
+@use '_variables' as *;
+
+body, html {
+  font-family: 'Inter', sans-serif;
+  font-size: 1vw;
+  line-height: 1.2px;
+  color: $color-primary;
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  width: 100%;
+  background-color: $color-background-primary;
+
+}
