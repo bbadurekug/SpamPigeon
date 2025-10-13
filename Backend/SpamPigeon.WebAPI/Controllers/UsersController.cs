@@ -3,13 +3,12 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.Requests.Users;
-using SpamPigeon.Database;
-using SpamPigeon.Database.Models;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
+using SpamPigeon.WebAPI.AuthorizationAttributes;
 
 namespace SpamPigeon.WebAPI.Controllers
 {
@@ -24,6 +23,7 @@ namespace SpamPigeon.WebAPI.Controllers
             _mediator = mediator;
         }
 
+        //[AdminAuthorize]
         [HttpGet]
         public async Task<IActionResult> GetUsers()
         {
@@ -31,6 +31,7 @@ namespace SpamPigeon.WebAPI.Controllers
             return Ok(result);
         }
 
+        //[ResourceOwnerOrAdminAuhorize]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetUser([FromRoute] long id)
         {
@@ -38,6 +39,7 @@ namespace SpamPigeon.WebAPI.Controllers
             return Ok(result);
         }
 
+        [AllowAnonymous]
         [HttpPost]
         public async Task<IActionResult> CreateUser([FromBody] CreateUserCommand command)
         {
@@ -45,6 +47,7 @@ namespace SpamPigeon.WebAPI.Controllers
             return Ok(new { userId = id });
         }
 
+        //[ResourceOwnerOrAdminAuhorize]
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteUser([FromRoute] long id)
         {

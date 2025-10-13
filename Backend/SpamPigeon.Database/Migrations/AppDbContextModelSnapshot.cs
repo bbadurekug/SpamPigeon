@@ -64,6 +64,9 @@ namespace SpamPigeon.Database.Migrations
                     b.Property<string>("ImageData")
                         .HasColumnType("text");
 
+                    b.Property<bool>("IsAdmin")
+                        .HasColumnType("boolean");
+
                     b.Property<string>("Nick")
                         .HasColumnType("text");
 

@@ -18,5 +18,6 @@ namespace SpamPigeon.Database.Models
         public Gender Gender { get; set; }
         public DateTime DateOfBirth { get; set; }
         public string ImageData { get; set; }
+        public bool IsAdmin { get; set; }
     }
 }
