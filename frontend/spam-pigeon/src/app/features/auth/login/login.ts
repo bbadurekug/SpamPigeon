@@ -20,7 +20,7 @@ export class Login {
   onLogin(): void {
     this.authService.login({login: this.login, password: this.password}).subscribe({
       next: () => {
-        console.log("zalogowano!");
+        console.log("login successfull!");
         this.router.navigate(['/home']);
       },
       error: (err) => {

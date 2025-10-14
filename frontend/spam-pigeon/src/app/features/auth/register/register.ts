@@ -38,7 +38,7 @@ export class Register {
 
     this.authService.register(body).subscribe({
       next: () => {
-        console.log("zarejestrowano!");
+        console.log("register successfull!");
         this.router.navigate(['/login']);
       },
       error: (err) => {

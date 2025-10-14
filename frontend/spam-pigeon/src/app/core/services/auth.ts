@@ -1,6 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
+import { enviroment } from '../../../enviroments/enviroment';
 
 interface LoginRequest {
   login: string;
@@ -24,7 +25,7 @@ interface RegisterRequest {
 
 
 export class Auth {
-  private apiUrl = 'http://localhost:5154/api';
+  private apiUrl = enviroment.apiUrl;
 
   constructor(private http: HttpClient) {}
 
