@@ -4,6 +4,8 @@
   display: flex;
   justify-content: center;
   align-items: center;
+  flex-direction: column;
+  gap: 3vh;
   height: 100vh;
 }
 
@@ -29,13 +31,13 @@
 }
 
 .logo img {
-  width: 7vw;
-  height: 7vw;
+  width: clamp(80px, 7vw, 200px);
+  height: clamp(80px, 7vw, 200px);
   border-radius: 10px;
 }
 
 .logo p {
-  font-size: 1.7rem;
+  font-size: clamp(20px, 3vw, 2.5rem);
 }
 
 .accent {
@@ -46,12 +48,12 @@
   box-sizing: border-box;
   background-color: $color-surface;
   height: 4.8vh;
-  width: 13.8vw;
-  font-size: 0.7rem;
+  width: clamp(200px, 13.8vw, 400px);
+  font-size: clamp(14px, 0.7vw, 1.2rem);
   border: 1px solid $color-background-primary;
   outline: none;
   border-radius: 10px;
-  padding: 0.7rem;
+  padding: clamp(10px ,0.7rem, 1rem);
   color: $color-primary
 }
 
@@ -69,13 +71,13 @@
   box-sizing: border-box;
   border: none;
   height: 4.8vh;
-  width: 13.8vw;
-  font-size: 0.7rem;
+  width: clamp(200px, 13.8vw, 400px);
+  font-size: clamp(14px, 0.7vw, 1.2rem);
   border-radius: 10px;
   padding: 0.7rem;
   color: $color-primary
 }
 
 .register {
-  font-size: 0.7rem;
+  font-size: clamp(12px, 0.7vw, 0.7rem);
 }

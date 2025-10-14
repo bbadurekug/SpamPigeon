@@ -1,14 +1,14 @@
 <div class="login-page">
-  <div class="login-form-container">
+  <form class="login-form-container" (ngSubmit)="onLogin()">
     <div class="logo">
       <img src="/assets/icons/logo.svg" alt="App Logo">
       <p><span class="accent">Spam</span>Pigeon</p>
     </div>
 
-    <input type="text" placeholder="Login/e-mail">
-    <input type="password" placeholder="Hasło">
-    <button class="login-button">Zaloguj</button>
-    <div class="test"></div>
-    <p class="register">Nie masz konta? <span class="accent">Zarejestruj się!</span></p>
-  </div>
+    <input type="text" placeholder="Login/e-mail" [(ngModel)]="login" name="login" required="">
+    <input type="password" placeholder="Hasło" [(ngModel)]="password" name="password" required="">
+    <button class="login-button" type="submit">Zaloguj</button>
+  </form>
+  <p class="register">Nie masz konta? <span class="accent">Zarejestruj się!</span></p>
+
 </div>
