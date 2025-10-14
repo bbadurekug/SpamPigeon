@@ -7,6 +7,16 @@ interface LoginRequest {
   password: string;
 }
 
+interface RegisterRequest {
+  nick: string;
+  displayedName: string;
+  email: string;
+  password: string;
+  confirmedPassword: string;
+  gender: number;
+  dateOfBirth: string;
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -20,6 +30,10 @@ export class Auth {
 
   login(credentials: LoginRequest): Observable<any> {
     return this.http.post(`${this.apiUrl}/tokens`, credentials, {withCredentials: true});
+  }
+
+  register(credentials: RegisterRequest): Observable<any> {
+    return this.http.post(`${this.apiUrl}/users`, credentials);
   }
 
 }

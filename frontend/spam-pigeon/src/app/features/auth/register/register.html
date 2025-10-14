@@ -1,0 +1,22 @@
+<div class="page">
+  <form class="form-container" (ngSubmit)="onRegister()">
+    <div class="logo">
+      <img src="/assets/icons/logo.svg" alt="App Logo">
+      <p>Rejestracja</p>
+    </div>
+
+    <input type="text" placeholder="Nick" [(ngModel)]="nick" name="nick" required="">
+    <input type="text" placeholder="Wyświetlana nazwa" [(ngModel)]="displayedName" name="displayedName">
+    <input type="text" placeholder="Adres e-mail" [(ngModel)]="email" name="email" required="">
+    <input type="password" placeholder="Hasło" [(ngModel)]="password" name="password" required="">
+    <input type="password" placeholder="Powtórz hasło" [(ngModel)]="confirmedPassword" name="confirmedPassword" required="">
+    <select id="gender" [(ngModel)]="gender" name="gender" required="">
+      <option [value]="1">Kobieta</option>
+      <option [value]="2">Mężczyzna</option>
+    </select>
+    <input type="date" [(ngModel)]="dateOfBirth" name="dateOfBirth">
+    <button class="button clickable" type="submit">Zarejestruj</button>
+  </form>
+  <p class="message">Masz konto? <a routerLink="/login" class="accent clickable">Zaloguj się!</a></p>
+
+</div>

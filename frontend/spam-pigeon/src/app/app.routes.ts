@@ -15,4 +15,22 @@ export const routes: Routes = [
             );
         },
     },
+    {
+      path: 'register',
+      pathMatch: 'full',
+      loadComponent: () => {
+        return import('./features/auth/register/register').then(
+          (m) => m.Register
+        );
+      }
+    },
+    {
+      path: 'home',
+      pathMatch: 'full',
+      loadComponent: () => {
+        return import('./features/home/home').then(
+          (m) => m.Home
+        );
+      }
+    }
 ];
