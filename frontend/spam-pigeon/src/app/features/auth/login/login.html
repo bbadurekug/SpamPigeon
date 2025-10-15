@@ -1,0 +1,14 @@
+<div class="page">
+  <form class="form-container" (ngSubmit)="onLogin()">
+    <div class="logo">
+      <img src="/assets/icons/logo.svg" alt="App Logo">
+      <p><span class="accent">Spam</span>Pigeon</p>
+    </div>
+
+    <input type="text" placeholder="Login/e-mail" [(ngModel)]="login" name="login" required="">
+    <input type="password" placeholder="Hasło" [(ngModel)]="password" name="password" required="">
+    <button class="button clickable" type="submit">Zaloguj</button>
+  </form>
+  <p class="message">Nie masz konta? <a routerLink="/register" class="accent clickable">Zarejestruj się!</a></p>
+
+</div>
