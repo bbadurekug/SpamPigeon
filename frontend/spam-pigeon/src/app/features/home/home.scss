@@ -1,7 +1,7 @@
 .home-body-container {
     display: flex;
     width: 100%;
-    height: 100vh;
+    height: 90vh;
     margin: 0;
     padding: 0;
 
@@ -12,6 +12,23 @@
     width: 10vh;
 }
 
-p {
+//START
+//zmienic ten blok, zeby cale style oprocz rozmiaru byly w search-bar.scss
+//probowalem to zrobic, ale po wielu probach sie poddalem
+//narazie zostawiam tak, moze komus innemu sie uda
+.home-search-bar {
+    display: flex;
+    align-items: center;
+
+    width: 30vh;
+    height: 10vh;
+}
+//KONIEC
+
+app-search-bar {
+    flex: 1;
+}
+
+p, input {
     font-size: clamp(10px, 2vw, 1rem);
 }
