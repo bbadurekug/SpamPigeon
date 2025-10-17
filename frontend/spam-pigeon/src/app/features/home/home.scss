@@ -1,15 +1,34 @@
+.home-top-bar {
+    width: 100vh;
+    height: 10vh;
+}
+
 .home-body-container {
     display: flex;
     width: 100%;
-    height: 90vh;
+    height: 80vh;
     margin: 0;
     padding: 0;
 
     left: 0;
 }
 
+.home-fixed-bars-left {
+    display: flex;
+    width: 10vh;
+    height: 80vh;
+}
+
+.home-fixed-bars-right {
+    display: flex;
+    flex-direction: column;
+    width: 30vh;
+    height: 80vh;
+}
+
 .home-side-bar {
     width: 10vh;
+    height: 100%;
 }
 
 //START
