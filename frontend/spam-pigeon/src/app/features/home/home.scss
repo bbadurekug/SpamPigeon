@@ -6,11 +6,28 @@
 .home-body-container {
     display: flex;
     width: 100%;
-    height: 80vh;
+    height: 90vh;
     margin: 0;
     padding: 0;
 
     left: 0;
+}
+
+.home-fixed-bars {
+    display: flex;
+    flex-direction: column;
+    width: 40vh;
+    height: 90vh;
+
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.home-fixed-bars-top {
+    display: flex;
+    width: 40vh;
+    height: 80vh;
 }
 
 .home-fixed-bars-left {
@@ -42,10 +59,15 @@
     width: 30vh;
     height: 10vh;
 }
-//KONIEC
 
 app-search-bar {
     flex: 1;
+}
+//KONIEC
+
+.home-user-bar {
+    width: 40vh;
+    height: 10vh;
 }
 
 p, input {
