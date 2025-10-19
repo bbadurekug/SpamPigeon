@@ -12,12 +12,12 @@
 }
 
 .user-bar-background {
-    width: 100%;
+    width: calc(100% - 2vh);
     height: 5vh;
     background-color: $color-surface;
-    border-radius: 15px;
-    gap: 15px;
-    padding: 10px;
+    border-radius: 3vh;
+    gap: 2vh;
+    padding: 2vh;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -25,9 +25,9 @@
 
 .user-bar-user {
     background-color: transparent;
-    border-radius: 15px;
-    gap: 5px;
-    padding: 10px;
+    border-radius: 2vh;
+    gap: 1vh;
+    padding: 1.2vh;
     display: flex;
     flex-direction: row;
     align-items: center;
