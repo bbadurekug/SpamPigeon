@@ -1,0 +1,69 @@
+html, body {
+    width: 100vw;
+    height: 100vh;
+}
+
+.home-top-bar {
+    width: 100vw;
+    height: 10vh;
+}
+
+.home-body-container {
+    display: flex;
+    width: 100vw;
+    height: 90vh;
+    margin: 0;
+    padding: 0;
+    //border: 5px;
+}
+
+.home-fixed-bars {
+    display: flex;
+    flex-direction: column;
+    width: 20vw;
+    height: 90vh;
+
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.home-fixed-bars-top {
+    display: flex;
+    width: 20vw;
+    height: 80vh;
+}
+
+.home-fixed-bars-left {
+    display: flex;
+    width: 5vw;
+    height: 80vh;
+}
+
+.home-fixed-bars-right {
+    display: flex;
+    flex-direction: column;
+    width: 15vw;
+    height: 80vh;
+}
+
+.home-side-bar {
+    width: 5vw;
+    height: 80vh;
+}
+
+.home-search-bar {
+    width: 15wh;
+    height: 10vh;
+}
+
+.home-user-bar {
+    width: 20wh;
+    height: 10vh;
+}
+
+p, input {
+    font-size: clamp(0vw, 1vw, 1vw);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

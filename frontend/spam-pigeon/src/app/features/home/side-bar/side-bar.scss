@@ -1,0 +1,54 @@
+@use 'variables' as *;
+@use '../home.scss' as *;
+
+.side-bar-container {
+
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    
+    // border: 2px solid $color-primary; //for testing purposes
+}
+
+.side-bar-group-list {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    
+}
+
+.side-bar-group-icon {
+    width: 7vh;
+    height: 7vh;
+    padding: 1vh;
+}
+
+.side-bar-group-icon:hover {
+    cursor: pointer;
+}
+
+.side-bar-add-icon {
+    color: $color-accent;
+    width: 100%;
+    height: 100%;
+}
+
+.side-bar-add-icon:hover {
+    color: $color-primary;
+    cursor: pointer;
+}
+
+.side-bar-add-background {
+    display: inline-flex;
+    background-color: $color-surface;
+    border-radius: 2vh;
+    padding: 0;
+    width: 7vh;
+    height: 7vh;
+    justify-content: center;
+    align-items: center;
+}

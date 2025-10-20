@@ -3,7 +3,7 @@ import { Routes } from '@angular/router';
 export const routes: Routes = [
     {
       path: '',
-      redirectTo: 'login',
+      redirectTo: 'home', //dac pozniej 'login', 'home' dla implementacji dashboardu
       pathMatch: 'full'
     },
     {
