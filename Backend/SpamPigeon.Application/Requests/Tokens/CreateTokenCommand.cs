@@ -35,7 +35,7 @@ namespace SpamPigeon.Application.Requests.Tokens
                     ctx.AddFailure("Invalid login or password");
                     return;
                 }
-
+                
                 var checkingResult = passwordHasher.VerifyHashedPassword(user, user.PasswordHash, x.Password);
                 if (checkingResult is PasswordVerificationResult.Failed)
                     ctx.AddFailure("Invalid login or password");
