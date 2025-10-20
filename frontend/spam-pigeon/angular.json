@@ -52,6 +52,14 @@
               "optimization": false,
               "extractLicenses": false,
               "sourceMap": true
+            },
+            "mock": {
+              "fileReplacements": [
+                {
+                  "replace": "src/enviroments/enviroment.ts",
+                  "with": "src/enviroments/enviroment.mock.ts"
+                }
+              ]
             }
           },
           "defaultConfiguration": "production"
@@ -64,6 +72,9 @@
             },
             "development": {
               "buildTarget": "spam-pigeon:build:development"
+            },
+            "mock": {
+              "buildTarget": "spam-pigeon:build:mock"
             }
           },
           "defaultConfiguration": "development"

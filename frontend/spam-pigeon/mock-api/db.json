@@ -1,0 +1,8 @@
+{
+  "users": [
+    { "nick": "testUser", "displayedName": "testUser", "email": "example@mail.com", "password": "test", "confirmedPassword": "test", "gender": 2, "dateOfBirth": "2025-10-20T20:52:17.605Z" }
+  ],
+  "tokens": [
+    { "token": "fake-jwt-token" }
+  ]
+}
