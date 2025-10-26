@@ -1,6 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { enviroment } from '../../../enviroments/enviroment';
 
 interface LoginRequest {
@@ -18,6 +18,10 @@ interface RegisterRequest {
   dateOfBirth: string;
 }
 
+interface LoginResponse {
+  userId: number;
+}
+
 
 @Injectable({
   providedIn: 'root'
@@ -29,13 +33,22 @@ export class Auth {
 
   constructor(private http: HttpClient) {}
 
-  login(credentials: LoginRequest): Observable<any> {
-    return this.http.post(`${this.apiUrl}/tokens`, credentials, {withCredentials: true});
+  login(credentials: LoginRequest): Observable<LoginResponse> {
+    return this.http.post<LoginResponse>(`${this.apiUrl}/tokens`, credentials, {withCredentials: true})
+      .pipe(tap(
+        response => {
+          sessionStorage.setItem("userId", response.userId.toString())
+      })
+    );
   }
 
   register(credentials: RegisterRequest): Observable<any> {
     return this.http.post(`${this.apiUrl}/users`, credentials);
   }
 
+  getUserId(): number | null {
+    const id = sessionStorage.getItem("userId");
+    return id ? +id : null;
+  }
 }
 
