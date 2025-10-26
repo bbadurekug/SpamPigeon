@@ -10,8 +10,6 @@
     height: 5vh;
     margin: 0;
     padding: 0;
-
-    //border: 2px solid $color-primary; //for testing purposes
 }
 
 .top-bar-navigation {
@@ -19,8 +17,6 @@
     align-items: center;
     justify-content: center;
     width: 10vh;
-
-    //border: 2px solid $color-primary; //for testing purposes
 }
 
 .top-bar-message {
@@ -29,6 +25,13 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
+}
+
+.top-bar-notifications {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 5vh;
 }
 
 .top-bar-icon {
