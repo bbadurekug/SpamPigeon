@@ -17,16 +17,9 @@ export class Login {
   password: string = '';
 
 
-  constructor(private authService: Auth, private router: Router, private userService: UserService, private channelService: Channels) {}
+  constructor(private authService: Auth, private router: Router) {}
 
   onLogin(): void {
-    this.userService.getUserData(1).subscribe(user => {
-      console.log(user.Nick);
-    });
-
-    this.channelService.getUserChannels(1).subscribe(channels => {
-      console.log(channels);
-    });
 
     this.authService.login({login: this.login, password: this.password}).subscribe({
       next: () => {
