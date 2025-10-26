@@ -1,0 +1,29 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { enviroment } from '../../../enviroments/enviroment';
+
+export interface User {
+  nick: string;
+  displayedName: string;
+  email: string;
+  bio: string;
+  gender: number;
+  dateOfBirth: string;
+  imageData: string;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class User {
+
+  private apiUrl = enviroment.apiUrl;
+  
+  constructor(private http: HttpClient) {}
+
+  getUserData(userId: number): Observable<User> {
+    return this.http.get<User>(`${this.apiUrl}users/${userId}`);
+  }
+
+}
