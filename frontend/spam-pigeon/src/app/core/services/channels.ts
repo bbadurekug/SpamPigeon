@@ -24,7 +24,7 @@ export class Channels {
 
   constructor(private http: HttpClient) {}
 
-  getUserChannels(id: number): Observable<Channel[]> {
+  getUserChannels(id: number | null): Observable<Channel[]> {
     return this.http.get<Channel[]>(`${this.apiUrl}/users/${id}/channels`)
   }
 
