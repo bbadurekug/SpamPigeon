@@ -25,12 +25,26 @@ server.post('/api/tokens', (req, res) => {
   }
 });
 
+// Endpoint /api/users/:id
+
+server.get('/api/users/:id', (req, res) => {
+  const userId = parseInt(req.params.id, 10);
+
+  const user = router.db.get('users').find({Id: userId}).value();
+
+  if (!user) {
+    return res.status(400).jsonp({ error: 'User not found' });
+  }
+
+  res.jsonp(user);
+})
+
 
 // Endpoint /api/users/:id/channels
 server.get('/api/users/:id/channels', (req, res) => {
   const userId = parseInt(req.params.id, 10);
 
-  const user = router.db.get('users').find({id: userId}).value();
+  const user = router.db.get('users').find({Id: userId}).value();
 
   if (!user) {
     return res.status(400).jsonp({ error: 'User not found' });
@@ -40,9 +54,7 @@ server.get('/api/users/:id/channels', (req, res) => {
     .filter(channel => channel.Members.includes(userId))
     .value();
 
-  res.jsonp({
-    channels: userChannels
-  });
+  res.jsonp(userChannels);
 });
 
 server.use(router);

@@ -6,11 +6,11 @@ import { HttpClient } from '@angular/common/http';
 
 
 export interface Channel {
-  id: number;
-  name: string;
-  imageData: string;
-  ownerId: number;
-  members: number[];
+  Id: number;
+  Name: string;
+  ImageData: string;
+  OwnerId: number;
+  Members: number[];
 } 
 
 
