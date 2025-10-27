@@ -20,13 +20,9 @@ export class Home {
   openSettingsModal(): void {
     this.dialog.open(SettingsModal, {
       width: '80vw',
+      maxWidth: '80vw',
       height: '80vh',
-      disableClose: false,
-      panelClass: 'settings-modal',
-      position: {
-        left: '20vw',
-        top: '10vh'
-      }
+      disableClose: false
     });
   }
 
