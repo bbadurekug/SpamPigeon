@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, EventEmitter, Output } from '@angular/core';
 
 @Component({
   selector: 'app-user-bar',
@@ -7,5 +7,13 @@ import { Component } from '@angular/core';
   styleUrl: './user-bar.scss'
 })
 export class UserBar {
+
+  @Output() openSettings = new EventEmitter<void>();
+
+  constructor() {}
+
+  onOpenSettings(){
+    this.openSettings.emit();  
+  }
 
 }

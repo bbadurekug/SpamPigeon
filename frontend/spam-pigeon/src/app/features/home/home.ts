@@ -4,6 +4,8 @@ import { SideBar } from './side-bar/side-bar';
 import { SearchBar } from './search-bar/search-bar';
 import { MessageBar } from "./message-bar/message-bar";
 import { UserBar } from './user-bar/user-bar';
+import { SettingsModal } from './settings-modal/settings-modal';
+import { MatDialog } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-home',
@@ -12,5 +14,20 @@ import { UserBar } from './user-bar/user-bar';
   styleUrl: './home.scss'
 })
 export class Home {
+  
+  constructor(public dialog: MatDialog) {}
+
+  openSettingsModal(): void {
+    this.dialog.open(SettingsModal, {
+      width: '80vw',
+      height: '80vh',
+      disableClose: false,
+      panelClass: 'settings-modal',
+      position: {
+        left: '20vw',
+        top: '10vh'
+      }
+    });
+  }
 
 }

@@ -62,6 +62,14 @@ html, body {
     height: 10vh;
 }
 
+::ng-deep .settings-modal .mat-dialog-container {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 80vw;
+  height: 80vh;
+}
+
 p, input {
     font-size: clamp(0vw, 1vw, 1vw);
     text-overflow: ellipsis;

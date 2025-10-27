@@ -1,0 +1,21 @@
+import { Component } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { MatDialogRef } from '@angular/material/dialog';
+
+@Component({
+  selector: 'app-settings-modal',
+  imports: [FormsModule],
+  templateUrl: './settings-modal.html',
+  styleUrl: './settings-modal.scss'
+})
+export class SettingsModal {
+
+  public testSetting : boolean = true;
+
+  constructor(public dialogRef : MatDialogRef<SettingsModal>) {}
+
+  close() : void {
+    this.dialogRef.close();
+  }
+
+}
