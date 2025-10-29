@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { enviroment } from '../../../enviroments/enviroment';
-import { Observable } from 'rxjs';
+import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 
 
@@ -22,10 +22,16 @@ export class Channels {
 
   private apiUrl = enviroment.apiUrl;
 
+  private userChannelSubject = new BehaviorSubject<Channel[]>([]);
+  public userChannels$ = this.userChannelSubject.asObservable();
+
   constructor(private http: HttpClient) {}
 
   getUserChannels(id: number | null): Observable<Channel[]> {
     return this.http.get<Channel[]>(`${this.apiUrl}/users/${id}/channels`)
+      .pipe(
+        tap(channels => this.userChannelSubject.next(channels))
+    );
   }
 
 }
