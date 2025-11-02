@@ -15,8 +15,8 @@
 }
 
 .side-bar-switch-button-icon {
-    width: clamp(50px, 3.45vw, 75px);
-    height: clamp(50px, 3.45vw, 75px);
+    width: clamp(50px, 3.45vw, 60px);
+    height: clamp(50px, 3.45vw, 60px);
     border-radius: 10px;
     margin: 1rem;
 }
@@ -35,8 +35,8 @@
 }
 
 .side-bar-group-icon {
-    width: clamp(60px, 3.45vw, 75px);
-    height: clamp(60px, 3.45vw, 75px);
+    width: clamp(50px, 3.45vw, 60px);
+    height: clamp(50px, 3.45vw, 60px);
     border-radius: 10px;
 }
 
@@ -60,8 +60,8 @@
     background-color: $color-surface;
     border-radius: 10px;
     padding: 0;
-    width: clamp(50px, 3.45vw, 75px);
-    height: clamp(50px, 3.45vw, 75px);
+    width: clamp(50px, 3.45vw, 60px);
+    height: clamp(50px, 3.45vw, 60px);
     justify-content: center;
     align-items: center;
 }

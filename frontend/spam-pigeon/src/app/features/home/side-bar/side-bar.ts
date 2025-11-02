@@ -16,11 +16,13 @@ export class SideBar implements OnInit {
 
   userChannels = [];
   private channelsService = inject(Channels);
+  private authService = inject(Auth);
 
   userChannels$: Observable<Channel[]> = this.channelsService.userChannels$;
 
   ngOnInit(): void {
-      this.channelsService.getUserChannels(1).subscribe();
+    const id = this.authService.getUserId();
+    this.channelsService.getUserChannels(id).subscribe();
   }
 
 }
