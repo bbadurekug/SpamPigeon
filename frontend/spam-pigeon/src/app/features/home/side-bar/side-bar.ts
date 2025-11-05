@@ -1,9 +1,10 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { Channel, Channels } from '../../../core/services/channels';
 import { Auth } from '../../../core/services/auth';
-import { Router } from '@angular/router';
-import { Observable, Subscription } from 'rxjs';
+import { Observable } from 'rxjs';
 import { AsyncPipe } from '@angular/common';
+import { MatDialog } from '@angular/material/dialog';
+import { AddChannelDialog } from '../dialogs/add-channel-dialog/add-channel-dialog';
 
 @Component({
   selector: 'app-side-bar',
@@ -17,12 +18,17 @@ export class SideBar implements OnInit {
   userChannels = [];
   private channelsService = inject(Channels);
   private authService = inject(Auth);
+  private matDialog = inject(MatDialog);
 
   userChannels$: Observable<Channel[]> = this.channelsService.userChannels$;
 
   ngOnInit(): void {
     const id = this.authService.getUserId();
     this.channelsService.getUserChannels(id).subscribe();
+  }
+
+  openAddChannelDialog(): void {
+    this.matDialog.open(AddChannelDialog);
   }
 
 }

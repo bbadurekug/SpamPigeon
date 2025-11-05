@@ -11,7 +11,7 @@ export interface Channel {
   ImageData: string;
   OwnerId: number;
   Members: number[];
-} 
+}
 
 
 @Injectable({
@@ -31,6 +31,14 @@ export class Channels {
     return this.http.get<Channel[]>(`${this.apiUrl}/users/${id}/channels`)
       .pipe(
         tap(channels => this.userChannelSubject.next(channels))
+    );
+  }
+
+  addChannel(id: number | null, channelName: string): Observable<Channel> {
+    return this.http.post<Channel>(`${this.apiUrl}/users/${id}/channels`, { channelName }).pipe(
+      tap(() => {
+        this.getUserChannels(id).subscribe();
+      })
     );
   }
 

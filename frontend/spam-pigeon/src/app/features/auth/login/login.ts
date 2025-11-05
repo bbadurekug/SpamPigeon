@@ -2,8 +2,6 @@ import { Component } from '@angular/core';
 import { FormsModule } from "@angular/forms";
 import { Auth } from '../../../core/services/auth'
 import { Router, RouterLink } from '@angular/router';
-import { UserService } from '../../../core/services/user';
-import { Channels } from '../../../core/services/channels';
 
 @Component({
   selector: 'app-login',

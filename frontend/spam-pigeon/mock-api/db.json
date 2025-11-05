@@ -1,25 +1,25 @@
 {
   "users": [
-    { 
-      "Id" : 1,
-      "Nick": "testUser", 
-      "DisplayedName": "testUser", 
-      "Email": "example@mail.com", 
-      "PasswordHash": "test", 
+    {
+      "Id": 1,
+      "Nick": "testUser",
+      "DisplayedName": "testUser",
+      "Email": "example@mail.com",
+      "PasswordHash": "test",
       "Bio": "example bio",
-      "Gender": 2, 
+      "Gender": 2,
       "DateOfBirth": "2025-10-20T20:52:17.605Z",
       "ImageData": "https://picsum.photos/200",
       "IsAdmin": "false"
     },
-    { 
-      "Id" : 2,
-      "Nick": "hacker", 
-      "DisplayedName": "hacker", 
-      "Email": "example@mail.com", 
-      "PasswordHash": "test", 
+    {
+      "Id": 2,
+      "Nick": "hacker",
+      "DisplayedName": "hacker",
+      "Email": "example@mail.com",
+      "PasswordHash": "test",
       "Bio": "example bio",
-      "Gender": 2, 
+      "Gender": 2,
       "DateOfBirth": "2025-10-20T20:52:17.605Z",
       "ImageData": "https://picsum.photos/200",
       "IsAdmin": "false"
@@ -27,26 +27,41 @@
   ],
   "channels": [
     {
-      "Id" : 1,
+      "Id": 1,
       "Name": "PigeonZone",
-      "ImageData": "https://picsum.photos/100/100",
+      "ImageData": "https://picsum.photos/seed/1/100/100",
       "OwnerId": 1,
-      "Members": [1, 2]
+      "Members": [
+        1,
+        2
+      ]
     },
     {
-      "Id" : 2,
+      "Id": 2,
       "Name": "Nest",
-      "ImageData": "https://picsum.photos/200/200",
+      "ImageData": "https://picsum.photos/seed/2/100/100",
       "OwnerId": 2,
-      "Members": [1, 2]
+      "Members": [
+        1,
+        2
+      ]
     },
     {
-      "Id" : 3,
+      "Id": 3,
       "Name": "ProgrammersSpace",
-      "ImageData": "https://picsum.photos/300/300",
+      "ImageData": "https://picsum.photos/seed/3/100/100",
       "OwnerId": 2,
-      "Members": [2]
+      "Members": [
+        2
+      ]
+    },
+    {
+      "Id": 4,
+      "ImageData": "https://picsum.photos/seed/4/100/100",
+      "OwnerId": 1,
+      "Members": [
+        1
+      ]
     }
-    
   ]
 }
