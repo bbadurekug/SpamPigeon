@@ -9,6 +9,13 @@
   gap: 3vh;
   height: 20vh;
   background-color: $color-surface;
-  border-radius: 10px;
   padding: 0.7rem;
+  border-radius: 10px;
+}
+
+::ng-deep .mat-mdc-dialog-container,
+::ng-deep .mat-mdc-dialog-surface {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
 }
