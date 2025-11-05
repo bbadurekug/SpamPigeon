@@ -80,6 +80,15 @@
       "Members": [
         1
       ]
+    },
+    {
+      "Id": 7,
+      "Name": "testChannel",
+      "ImageData": "https://picsum.photos/seed/7/100/100",
+      "OwnerId": 1,
+      "Members": [
+        1
+      ]
     }
   ]
 }
