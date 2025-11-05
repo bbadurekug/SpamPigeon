@@ -1,0 +1,14 @@
+@use 'forms' as *;
+@use 'variables' as *;
+
+.page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 3vh;
+  height: 20vh;
+  background-color: $color-surface;
+  border-radius: 10px;
+  padding: 0.7rem;
+}

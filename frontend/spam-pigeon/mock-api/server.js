@@ -59,16 +59,14 @@ server.get('/api/users/:id/channels', (req, res) => {
 
 server.post('/api/users/:id/channels', (req, res) => {
   const userId = parseInt(req.params.id, 10);
-  const { name } = req.body;
-
-  const user = router.db.get('users').find({ Id: userId }).value();
+  const { channelName } = req.body;
 
   const channels = router.db.get('channels').value();
   const newId = (channels.length ? Math.max(...channels.map(c => c.Id)) : 0) + 1;
 
   const newChannel = {
     Id: newId,
-    Name: name,
+    Name: channelName,
     ImageData: `https://picsum.photos/seed/${newId}/100/100`,
     OwnerId: userId,
     Members: [userId],

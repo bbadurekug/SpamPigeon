@@ -62,6 +62,15 @@
       "Members": [
         1
       ]
+    },
+    {
+      "Id": 5,
+      "Name": "test",
+      "ImageData": "https://picsum.photos/seed/5/100/100",
+      "OwnerId": 1,
+      "Members": [
+        1
+      ]
     }
   ]
 }
