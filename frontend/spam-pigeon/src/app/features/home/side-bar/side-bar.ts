@@ -21,6 +21,7 @@ export class SideBar implements OnInit {
   private matDialog = inject(MatDialog);
 
   userChannels$: Observable<Channel[]> = this.channelsService.userChannels$;
+  selectedChannelId: number | null = null;
 
   ngOnInit(): void {
     const id = this.authService.getUserId();
@@ -29,6 +30,10 @@ export class SideBar implements OnInit {
 
   openAddChannelDialog(): void {
     this.matDialog.open(AddChannelDialog);
+  }
+
+  selectChannel(channelId: number): void {
+    this.selectedChannelId = channelId;
   }
 
 }

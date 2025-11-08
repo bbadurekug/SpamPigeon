@@ -4,8 +4,15 @@
     </div>
     <div class="side-bar-group-list">
         @for (channel of (userChannels$ | async); track channel.Id) {
-            <div class="channel-item">
-                <img class="side-bar-group-icon" [src]="channel.ImageData"/>
+            <div class="channel-item" (click)="selectChannel(channel.Id)">
+              @if (channel.Id === selectedChannelId) {
+                <img class="selected-wing" src="/assets/icons/wing.svg"/>
+              }
+              <img class="side-bar-group-icon" [src]="channel.ImageData" [class.selected]="channel.Id === selectedChannelId"/>
+              @if (channel.Id === selectedChannelId) {
+              <img class="selected-beak" src="/assets/icons/beak.svg"/>
+              }
+
             </div>
         } @empty {
             <p> BRAK KANAŁÓW </p>
