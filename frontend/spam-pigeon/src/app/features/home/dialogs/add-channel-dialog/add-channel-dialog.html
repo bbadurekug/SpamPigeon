@@ -3,6 +3,15 @@
   <form class="form-container" (ngSubmit)="onAddChannel()">
 
     <input type="text" placeholder="Nazwa gniazda" [(ngModel)]="channelName" name="channelName" required="">
+    <input id="fileInput" type="file" accept="image/*" (change)="onFileSelected($event)" hidden/>
+    <label for="fileInput" class="button clickable custom-file-button">
+      Wybierz obraz
+    </label>
+    @if (channelImage) {
+      <p>Wybrany <span class="accent">obraz:</span></p>
+      <img class="preview" [src]="previewImageData"/>
+    }
+
     <button class="button clickable" type="submit">Stwórz kanał</button>
   </form>
 </div>

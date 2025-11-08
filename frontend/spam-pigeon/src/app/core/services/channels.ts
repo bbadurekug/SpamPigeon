@@ -34,8 +34,8 @@ export class Channels {
     );
   }
 
-  addChannel(id: number | null, channelName: string): Observable<Channel> {
-    return this.http.post<Channel>(`${this.apiUrl}/users/${id}/channels`, { channelName }).pipe(
+  addChannel(id: number | null, channelName: string, channelImageData: string | null): Observable<Channel> {
+    return this.http.post<Channel>(`${this.apiUrl}/users/${id}/channels`, { channelName, channelImageData }).pipe(
       tap(() => {
         this.getUserChannels(id).subscribe();
       })
