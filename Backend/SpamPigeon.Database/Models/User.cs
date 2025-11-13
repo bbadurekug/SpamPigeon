@@ -19,5 +19,9 @@ namespace SpamPigeon.Database.Models
         public DateTime DateOfBirth { get; set; }
         public string ImageData { get; set; }
         public bool IsAdmin { get; set; }
+
+        public List<Friendship> Friendships { get; set; } // 
+        public List<FriendshipInvitation> SentInvitations { get; set; }
+        public List<FriendshipInvitation> ReceivedInvitations { get; set; }
     }
 }

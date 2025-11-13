@@ -12,6 +12,10 @@ namespace SpamPigeon.Database
     {
         public DbSet<Test> Tests { get; set; }
         public DbSet<User> Users { get; set; }
+        public DbSet<Friendship> Friendships { get; set; }
+        public DbSet<FriendshipInvitation> FriendshipInvitations { get; set; }
+        public DbSet<PrivateChat> PrivateChats { get; set; }
+        public DbSet<PrivateChatMessage> PrivateChatMessages { get; set; }
 
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) 
         { 
@@ -27,6 +31,63 @@ namespace SpamPigeon.Database
                 if (idProperty != null)
                     idProperty.ValueGenerated = Microsoft.EntityFrameworkCore.Metadata.ValueGenerated.OnAdd;
             }
+
+            modelBuilder.Entity<Friendship>().HasKey(f => new { f.UserId, f.FriendId });
+            modelBuilder.Entity<FriendshipInvitation>().HasKey(i => new { i.SenderId, i.ReceiverId });
+
+             //modelBuilder.Entity<Friendship>()
+             //    .HasOne<User>()
+             //    .WithMany(u => u.Friendships)
+             //    .HasForeignKey(f => f.UserId)
+             //    .OnDelete(DeleteBehavior.Cascade);
+
+             modelBuilder.Entity<Friendship>()
+                 .HasOne<User>()
+                 .WithMany()
+                 .HasForeignKey(f => f.FriendId)
+                 .OnDelete(DeleteBehavior.Cascade);
+
+             modelBuilder.Entity<FriendshipInvitation>()
+                 .HasOne<User>()
+                 .WithMany(u => u.SentInvitations)
+                 .HasForeignKey(fi => fi.SenderId)
+                 .OnDelete(DeleteBehavior.Cascade);
+
+             modelBuilder.Entity<FriendshipInvitation>()
+                 .HasOne<User>()
+                 .WithMany(u => u.ReceivedInvitations)
+                 .HasForeignKey(fi => fi.ReceiverId)
+                 .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<PrivateChat>()
+                .HasOne<User>()
+                .WithMany()
+                .HasForeignKey(pc => pc.User1Id)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<PrivateChat>()
+                .HasOne<User>()
+                .WithMany()
+                .HasForeignKey(pc => pc.User2Id)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<PrivateChat>()
+                .HasMany(pc => pc.Messages)
+                .WithOne()
+                .HasForeignKey(pcm => pcm.PrivateChatId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<PrivateChatMessage>()
+                .HasOne<User>()
+                .WithMany()
+                .HasForeignKey(pcm => pcm.AuthorId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<PrivateChatMessage>()
+                .HasOne<PrivateChatMessage>()
+                .WithMany()
+                .HasForeignKey(pcm => pcm.ReplyToMessageId)
+                .OnDelete(DeleteBehavior.SetNull);
         }
     }
 }
