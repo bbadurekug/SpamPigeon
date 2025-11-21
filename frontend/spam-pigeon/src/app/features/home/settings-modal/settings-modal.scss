@@ -1,4 +1,5 @@
 @use 'variables' as *;
+<<<<<<< HEAD
 
 ::ng-deep .settings-modal-container {
     width: 100%;
@@ -16,4 +17,14 @@
 ion-icon:hover{
     color: $color-accent;
     cursor: pointer;
+=======
+@use '../home.scss' as *;
+
+.settings-modal-container {
+    width: 100%;
+    height: 100%;
+    border-radius: 1px;
+    background-color: $color-background-primary;
+    color: $color-primary;
+>>>>>>> b53b90e6270d16d6e2c8fff286a8d63181af089c
 }
