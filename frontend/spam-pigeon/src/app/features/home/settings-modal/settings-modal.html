@@ -1,9 +1,9 @@
 <div class="settings-modal-container">
     <div class="settings-modal-header">
-        <button mat-button (click)="close()">Close</button>
+        <h2>Settings</h2>
+        <ion-icon class="settings-modal-header-icon" name="close-outline" (click)="close()"></ion-icon>
     </div>
     <div class="settings-modal-content">
-        <h2>Settings</h2>
         <form>
             <label for="testSetting">Enable Feature:</label>
             <input id="testSetting" type="checkbox" [(ngModel)]="testSetting" />
