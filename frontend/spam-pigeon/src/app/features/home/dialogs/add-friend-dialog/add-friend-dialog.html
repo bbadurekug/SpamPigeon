@@ -1,0 +1,7 @@
+<div class="page">
+  <p>Dodaj <span class="accent">znajomego!</span></p>
+  <form class="form-container" (ngSubmit)="onAddFriend()">
+    <input type="text" placeholder="Nick znajomego" [(ngModel="addedFriendNick")] name="addedFriendNick" required="">
+    <button class="button clickable" type="submit">Dodaj znajomego</button>
+  </form>
+</div>
