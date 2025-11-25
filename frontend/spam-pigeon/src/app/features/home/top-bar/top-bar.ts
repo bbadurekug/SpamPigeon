@@ -2,6 +2,7 @@ import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog'
 import { TopBarContent } from '../../../core/services/top-bar-content';
 import { Subscription } from 'rxjs';
+import { AddFriendDialog } from '../dialogs/add-friend-dialog/add-friend-dialog';
 
 @Component({
   selector: 'app-top-bar',
@@ -23,7 +24,7 @@ export class TopBar implements OnInit, OnDestroy {
     });
   }
 
-  openAddFriendModal() {
+  openAddFriendDialog() {
     this.matDialog.open(AddFriendDialog)
   }
 

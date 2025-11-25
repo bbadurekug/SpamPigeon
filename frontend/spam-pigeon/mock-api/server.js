@@ -57,6 +57,28 @@ server.get('/api/users/:id/channels', (req, res) => {
   res.jsonp(userChannels);
 });
 
+//Endpoint /api/friendships/invitations
+server.post('/api/friendships/invitations', (req, res) => {
+  const { senderId, receiverNick } = req.body;
+
+  const invitations = router.db.get('invitations').value();
+  const newId = (invitations.length ? Math.max(...invitations.map(i => i.Id)) : 0) + 1;
+
+  receiver = router.db.get('users').find({Nick: receiverNick}).value();
+  receiverId = receiver.Id;
+
+  const newInvitation = {
+    Id: newId,
+    senderId,
+    receiverId,
+  }
+
+  router.db.get('invitations').push(newInvitation).write();
+
+  res.status(200).jsonp(newInvitation);
+
+});
+
 server.use(router);
 
 

@@ -1,0 +1,41 @@
+import { Injectable } from '@angular/core';
+import { enviroment } from '../../../enviroments/enviroment';
+import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { HttpClient } from '@angular/common/http';
+
+export interface FriendshipInvitationOutgoing {
+  senderId: number;
+  receiverNick: string;
+}
+
+export interface FriendshipInvitationIncoming {
+  senderId: number;
+  receiverId: number;
+  createdAt: string;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+
+export class Invites {
+
+  private apiUrl = enviroment.apiUrl;
+
+  private userInvitationIncomingSubject = new BehaviorSubject<FriendshipInvitationIncoming[]>([]);
+  public userInvitationsIncoming$ = this.userInvitationIncomingSubject.asObservable();
+
+
+  constructor(private http: HttpClient) {}
+
+  addInvitation(senderId: number | null, receiverNick: string): Observable<FriendshipInvitationOutgoing> {
+    return this.http.post<FriendshipInvitationOutgoing>(`${this.apiUrl}/friendships/invitations`, { senderId, receiverNick });
+  }
+
+  getInvitationsIncoming(receiverId: number): Observable<FriendshipInvitationIncoming[]> {
+    return this.http.get<FriendshipInvitationIncoming[]>(`${this.apiUrl}/friendships/invitations?ReceiverId=${receiverId}`)
+      .pipe(
+        tap(invitations => this.userInvitationIncomingSubject.next(invitations))
+      );
+  }
+}
