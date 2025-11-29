@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Database;
@@ -15,6 +16,16 @@ namespace SpamPigeon.Application.Requests.Friendships
     {
         public long SenderId { get; set; }
         public long ReceiverId { get; set; }
+    }
+
+    public class ApproveFriendshipInvitationCommandValidator : AbstractValidator<ApproveFriendshipInvitationCommand>
+    {
+        public ApproveFriendshipInvitationCommandValidator(IAppDbContext dbContext)
+        {
+            RuleFor(x => x)
+                .MustAsync(async (command, _) => await dbContext.FriendshipInvitations.AnyAsync(x => x.SenderId == command.SenderId && x.ReceiverId == command.ReceiverId))
+                .WithMessage("Invitation from sender to receiver does not exist");
+        }
     }
 
     public class ApproveFriendshipInvitationCommandHandler : IRequestHandler<ApproveFriendshipInvitationCommand>

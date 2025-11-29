@@ -25,9 +25,10 @@ namespace SpamPigeon.Application.Mapping
             CreateMap<FriendshipInvitation, FriendshipInvitationDTO>();
             CreateMap<Friendship, FriendshipDTO>();
 
+            CreateMap<CreatePrivateChatCommand, PrivateChat>();
             CreateMap<PrivateChat, PrivateChatDTO>();
             CreateMap<PrivateChatMessage, PrivateChatMessageDTO>();
-
+            CreateMap<InitPrivateChatMessageDTO, PrivateChatMessage>();
             CreateMap<CreatePrivateChatMessageCommand, PrivateChatMessage>();
             CreateMap<UpdatePrivateChatMessageCommand, PrivateChatMessage>();
         }

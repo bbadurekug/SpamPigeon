@@ -1,4 +1,5 @@
-﻿using MediatR;
+﻿using FluentValidation;
+using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Database;
 using System;
@@ -12,6 +13,16 @@ namespace SpamPigeon.Application.Requests.PrivateChats
     public class DeletePrivateChatMessageCommand : IRequest
     {
         public long Id { get; set; }
+    }
+
+    public class DeletePrivateChatMessageCommandValidator : AbstractValidator<DeletePrivateChatMessageCommand>
+    {
+        public DeletePrivateChatMessageCommandValidator(IAppDbContext dbContext)
+        {
+            RuleFor(x => x.Id)
+                .MustAsync(async (id, _) => await dbContext.PrivateChatMessages.AnyAsync(x => x.Id == id))
+                .WithMessage("Private chat message does not exist");
+        }
     }
 
     public class DeletePrivateChatMessageCommandHandler : IRequestHandler<DeletePrivateChatMessageCommand>

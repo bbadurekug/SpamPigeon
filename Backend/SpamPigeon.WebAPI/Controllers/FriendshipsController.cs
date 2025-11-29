@@ -18,6 +18,14 @@ namespace SpamPigeon.WebAPI.Controllers
         }
 
         // [AdminAuthorize]
+        [HttpGet]
+        public async Task<IActionResult> GetFriendships([FromQuery] GetFriendshipsQuery query)
+        {
+            var result = await _mediator.Send(query);
+            return Ok(result);
+        }
+
+        // [AdminAuthorize]
         [HttpGet("invitations")]
         public async Task<IActionResult> GetFriendshipInvitations([FromQuery] GetFriendshipInvitationsQuery query)
         {
@@ -28,8 +36,8 @@ namespace SpamPigeon.WebAPI.Controllers
         [HttpPost("invitations")]
         public async Task<IActionResult> CreateFriendshipInvitation([FromBody] CreateFriendshipInvitationCommand command)
         {
-            await _mediator.Send(command);
-            return Ok();
+            var invitation = await _mediator.Send(command);
+            return Ok(invitation);
         }
 
         [HttpPost("invitations/approval")]
@@ -39,12 +47,11 @@ namespace SpamPigeon.WebAPI.Controllers
             return Ok();
         }
 
-        // [AdminAuthorize]
-        [HttpGet]
-        public async Task<IActionResult> GetFriendships([FromQuery] GetFriendshipsQuery query)
+        [HttpDelete("invitations")]
+        public async Task<IActionResult> DeleteFriendshipInvitation([FromBody] DeleteFriendshipInvitationCommand command)
         {
-            var result = await _mediator.Send(query);
-            return Ok(result);
+            await _mediator.Send(command);
+            return Ok();
         }
     }
 }

@@ -31,6 +31,7 @@ namespace SpamPigeon.Application.Requests.Friendships
         public async Task<IEnumerable<FriendshipInvitationDTO>> Handle(GetFriendshipInvitationsQuery request, CancellationToken cancellationToken)
         {
             var friendshipInvitations = await _dbContext.FriendshipInvitations
+                .AsNoTracking()
                 .Where(x => (request.SenderId == null || x.SenderId == request.SenderId) && (request.ReceiverId == null || x.ReceiverId == request.ReceiverId))
                 .ToListAsync();
 

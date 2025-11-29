@@ -33,6 +33,20 @@ namespace SpamPigeon.WebAPI.Controllers
             return Ok(result);
         }
 
+        [HttpPost]
+        public async Task<IActionResult> CreatePrivateChat([FromBody] CreatePrivateChatCommand command)
+        {
+            var id = await _mediator.Send(command);
+            return Ok(new { chatId = id });
+        }
+
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> DeletePrivateChat([FromRoute] long id)
+        {
+            await _mediator.Send(new DeletePrivateChatCommand { Id = id });
+            return Ok();
+        }
+
         //[ResourceOwnerOrAdminAuhorize]
         [HttpGet("messages")]
         public async Task<IActionResult> GetPrivateChatMessages([FromQuery] GetPrivateChatMessagesQuery query)
@@ -58,7 +72,7 @@ namespace SpamPigeon.WebAPI.Controllers
         }
 
         //[ResourceOwnerOrAdminAuhorize]
-        [HttpPut("messages")] // TODO: Using patch would be a great idea
+        [HttpPut("messages")]
         public async Task<IActionResult> UpdatePrivateChatMessage([FromBody] UpdatePrivateChatMessageCommand command)
         {
             await _mediator.Send(command);

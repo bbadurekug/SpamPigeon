@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.DTOs.PrivateChats;
@@ -16,6 +17,16 @@ namespace SpamPigeon.Application.Requests.PrivateChats
         public long Id { get; set; }
     }
 
+    public class GetPrivateChatMessageQueryValidator : AbstractValidator<GetPrivateChatMessageQuery>
+    {
+        public GetPrivateChatMessageQueryValidator(IAppDbContext dbContext)
+        {
+            RuleFor(x => x.Id)
+                .MustAsync(async (id, _) => await dbContext.PrivateChatMessages.AnyAsync(x => x.Id == id))
+                .WithMessage("Private chat message does not exist");
+        }
+    }
+
     public class GetPrivateChatMessageQueryHandler : IRequestHandler<GetPrivateChatMessageQuery, PrivateChatMessageDTO>
     {
         private readonly IAppDbContext _dbContext;
@@ -29,7 +40,7 @@ namespace SpamPigeon.Application.Requests.PrivateChats
 
         public async Task<PrivateChatMessageDTO> Handle(GetPrivateChatMessageQuery request, CancellationToken cancellationToken)
         {
-            var message = await _dbContext.PrivateChatMessages.FirstAsync(x => x.Id == request.Id);
+            var message = await _dbContext.PrivateChatMessages.AsNoTracking().FirstAsync(x => x.Id == request.Id);
             return _mapper.Map<PrivateChatMessageDTO>(message);
         }
     }

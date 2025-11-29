@@ -1,4 +1,5 @@
 ﻿using AutoMapper;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.DTOs.Friendships;
@@ -18,6 +19,16 @@ namespace SpamPigeon.Application.Requests.Friendships
         public long? FriendId { get; set; }
     }
 
+    public class GetFriendshipsQueryValidator : AbstractValidator<GetFriendshipsQuery>
+    {
+        public GetFriendshipsQueryValidator()
+        {
+            RuleFor(x => x)
+                .Must(x => !(x.UserId is null && x.FriendId != null))
+                .WithMessage($"Proeprty '{nameof(GetFriendshipsQuery.FriendId)}' must be provided with '{nameof(GetFriendshipsQuery.UserId)}'");
+        }
+    }
+
     public class GetFriendshipsQueryHandler : IRequestHandler<GetFriendshipsQuery, IEnumerable<FriendshipDTO>>
     {
         private readonly IAppDbContext _dbContext;
@@ -31,7 +42,7 @@ namespace SpamPigeon.Application.Requests.Friendships
 
         public async Task<IEnumerable<FriendshipDTO>> Handle(GetFriendshipsQuery request, CancellationToken cancellationToken)
         {
-            IQueryable<Friendship> query = _dbContext.Friendships;
+            IQueryable<Friendship> query = _dbContext.Friendships.AsNoTracking();
 
             if (request.FriendId != null)
             {

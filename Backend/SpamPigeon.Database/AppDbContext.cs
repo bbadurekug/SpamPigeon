@@ -35,13 +35,13 @@ namespace SpamPigeon.Database
             modelBuilder.Entity<Friendship>().HasKey(f => new { f.UserId, f.FriendId });
             modelBuilder.Entity<FriendshipInvitation>().HasKey(i => new { i.SenderId, i.ReceiverId });
 
-             //modelBuilder.Entity<Friendship>()
-             //    .HasOne<User>()
-             //    .WithMany(u => u.Friendships)
-             //    .HasForeignKey(f => f.UserId)
-             //    .OnDelete(DeleteBehavior.Cascade);
+            modelBuilder.Entity<Friendship>()
+                 .HasOne<User>()
+                 .WithMany()
+                 .HasForeignKey(f => f.UserId)
+                 .OnDelete(DeleteBehavior.Cascade);
 
-             modelBuilder.Entity<Friendship>()
+            modelBuilder.Entity<Friendship>()
                  .HasOne<User>()
                  .WithMany()
                  .HasForeignKey(f => f.FriendId)
@@ -49,13 +49,13 @@ namespace SpamPigeon.Database
 
              modelBuilder.Entity<FriendshipInvitation>()
                  .HasOne<User>()
-                 .WithMany(u => u.SentInvitations)
+                 .WithMany()
                  .HasForeignKey(fi => fi.SenderId)
                  .OnDelete(DeleteBehavior.Cascade);
 
              modelBuilder.Entity<FriendshipInvitation>()
                  .HasOne<User>()
-                 .WithMany(u => u.ReceivedInvitations)
+                 .WithMany()
                  .HasForeignKey(fi => fi.ReceiverId)
                  .OnDelete(DeleteBehavior.Cascade);
 

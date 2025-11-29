@@ -18,15 +18,15 @@ namespace SpamPigeon.WebAPI.Controllers
 
         [AllowAnonymous]
         [HttpPost]
-        public async Task<IActionResult> Post([FromBody] CreateTokenCommand command)
+        public async Task<IActionResult> CreateToken([FromBody] CreateTokenCommand command)
         {
-            await _mediator.Send(command);
-            return Ok();
+            var userId = await _mediator.Send(command);
+            return Ok(new { userId });
         }
 
         [Authorize]
         [HttpDelete]
-        public async Task<IActionResult> Delete()
+        public async Task<IActionResult> DeleteToken()
         {
             await _mediator.Send(new DeleteTokenCommand());
             return Ok();

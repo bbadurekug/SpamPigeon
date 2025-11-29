@@ -14,6 +14,7 @@ namespace SpamPigeon.Application.Requests.PrivateChats
     public class GetPrivateChatMessagesQuery : IRequest<IEnumerable<PrivateChatMessageDTO>>
     {
         public long? UserId { get; set; }
+        public long? PrivateChatId { get; set; }
     }
 
     public class GetPrivateChatMessagesQueryHandler : IRequestHandler<GetPrivateChatMessagesQuery, IEnumerable<PrivateChatMessageDTO>>
@@ -30,7 +31,8 @@ namespace SpamPigeon.Application.Requests.PrivateChats
         public async Task<IEnumerable<PrivateChatMessageDTO>> Handle(GetPrivateChatMessagesQuery request, CancellationToken cancellationToken)
         {
             var messages = await _dbContext.PrivateChatMessages
-                .Where(x => request.UserId == null || x.PrivateChatId == request.UserId)
+                .AsNoTracking()
+                .Where(x => (request.UserId == null || x.AuthorId == request.UserId) && (request.PrivateChatId == null || x.PrivateChatId == request.PrivateChatId))
                 .ToListAsync();
 
             return _mapper.Map<List<PrivateChatMessageDTO>>(messages);
