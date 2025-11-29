@@ -29,6 +29,10 @@ namespace SpamPigeon.Application.Requests.PrivateChats
                 .MustAsync(async (command, _) => await dbContext.Friendships.AnyAsync(x => (x.UserId == command.User1Id && x.FriendId == command.User2Id) || (x.UserId == command.User2Id && x.FriendId == command.User1Id)))
                 .WithMessage("Cannot create chat between users who do not have friendship");
 
+            RuleFor(x => x)
+                .MustAsync(async (command, _) => !await dbContext.PrivateChats.AnyAsync(x => (x.User1Id == command.User1Id && x.User2Id == command.User2Id) || (x.User1Id == command.User2Id && x.User2Id == command.User1Id)))
+                .WithMessage("Private chat just exist between given users");
+
             RuleForEach(x => x.Messages)
                 .Must((command, message) => message.AuthorId == command.User1Id || message.AuthorId == command.User2Id)
                 .WithMessage("Messages must have author as user1 or user2");
