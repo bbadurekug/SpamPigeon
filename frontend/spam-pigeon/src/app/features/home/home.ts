@@ -21,7 +21,11 @@ export class Home {
   
   private messageSubscription = new Subscription();
   
-  constructor(public dialog: MatDialog, private topBarContent : TopBarContent, private cdr : ChangeDetectorRef) {}
+  constructor(
+    public dialog: MatDialog, 
+    private topBarContent : TopBarContent, 
+    private cdr : ChangeDetectorRef,
+  ) {}
 
   openSettingsModal(): void {
 

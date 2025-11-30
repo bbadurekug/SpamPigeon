@@ -5,10 +5,17 @@
     </div>
     <div class="settings-modal-content">
         <form>
-            <label for="setUsername">Set new username:</label>
-            <input [(ngModel)]="setUsername" id="setUsername" name="setUsername" type="text"/>
-            <label for="testSetting">Enable Feature:</label>
-            <input [(ngModel)]="testSetting" id="testSetting" name="testSetting" type="checkbox"/>
+            <label for="testFeature1">
+                Test Feature 1:
+                <input [(ngModel)]="settingsData.Settings.TestFeature1" id="testFeature1" name="testFeature1" type="checkbox"/>
+            </label>
+            <label for="testFeature2">
+                Test Feature 2:
+                <input [(ngModel)]="settingsData.Settings.TestFeature2" id="testFeature2" name="testFeature2" type="checkbox"/>
+            </label>   
         </form>
+    </div>
+    <div class="settings-modal-footer">
+        <ion-icon class="settings-modal-footer-icon" name="save" (click)="saveSettings()"></ion-icon>
     </div>
 </div>

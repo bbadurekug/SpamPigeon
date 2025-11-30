@@ -3,13 +3,14 @@ import { FormsModule } from '@angular/forms';
 import { MatDialogModule } from '@angular/material/dialog';
 import { RouterOutlet } from '@angular/router';
 import { addIcons } from 'ionicons';
-import { closeOutline, arrowBackOutline, arrowForwardOutline, mailOutline } from 'ionicons/icons'
+import { closeOutline, arrowBackOutline, arrowForwardOutline, mailOutline, save } from 'ionicons/icons'
 
 addIcons({
   'close-outline': closeOutline,
   'arrow-back-outline': arrowBackOutline,
   'arrow-forward-outline': arrowForwardOutline,
-  'mail-outline': mailOutline
+  'mail-outline': mailOutline,
+  'save': save
 });
 
 @Component({
