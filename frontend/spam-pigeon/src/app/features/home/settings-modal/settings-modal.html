@@ -5,8 +5,10 @@
     </div>
     <div class="settings-modal-content">
         <form>
+            <label for="setUsername">Set new username:</label>
+            <input [(ngModel)]="setUsername" id="setUsername" name="setUsername" type="text"/>
             <label for="testSetting">Enable Feature:</label>
-            <input id="testSetting" type="checkbox" [(ngModel)]="testSetting" />
+            <input [(ngModel)]="testSetting" id="testSetting" name="testSetting" type="checkbox"/>
         </form>
     </div>
 </div>

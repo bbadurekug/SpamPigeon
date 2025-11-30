@@ -1,7 +1,8 @@
-import { Component } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { IonIcon } from "@ionic/angular/standalone";
+import { TopBarContent } from '../../../core/services/top-bar-content';
 
 @Component({
   selector: 'app-settings-modal',
@@ -11,6 +12,7 @@ import { IonIcon } from "@ionic/angular/standalone";
 })
 export class SettingsModal {
 
+  public setUsername : string = '';
   public testSetting : boolean = true;
 
   constructor(public dialogRef : MatDialogRef<SettingsModal>) {}

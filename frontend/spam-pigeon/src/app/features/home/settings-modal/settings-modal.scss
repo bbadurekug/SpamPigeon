@@ -6,13 +6,29 @@
     background-color: $color-surface;
 }
 
+.settings-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    height: 10%;
+
+    padding: 1vw;
+}
+
 .settings-modal-header-icon {
     z-index: 10;
-    width: 10vh;
-    height: 10vh;
+    width: 5vh;
+    height: 5vh;
     color: $color-primary;
 }
 
 .settings-modal-header-icon:hover {
+    color: $color-accent;
     cursor: pointer;
+}
+
+.settings-modal-content {
+    padding: 1vw;
 }
