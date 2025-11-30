@@ -10,10 +10,9 @@
     z-index: 10;
     width: 10vh;
     height: 10vh;
-    color: $color-primary !important;
+    color: $color-primary;
 }
 
-ion-icon:hover{
-    color: $color-accent;
+.settings-modal-header-icon:hover {
     cursor: pointer;
 }
