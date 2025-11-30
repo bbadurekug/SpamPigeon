@@ -1,0 +1,37 @@
+{
+  "users": [
+    { 
+      "Id" : 1,
+      "Nick": "testUser", 
+      "DisplayedName": "testUser", 
+      "Email": "example@mail.com", 
+      "PasswordHash": "test", 
+      "Bio": "example bio",
+      "Gender": 2, 
+      "DateOfBirth": "2025-10-20T20:52:17.605Z",
+      "ImageData": "https://picsum.photos/200",
+      "IsAdmin": "false"
+    },
+    { 
+      "Id" : 2,
+      "Nick": "hacker", 
+      "DisplayedName": "hacker", 
+      "Email": "example@mail.com", 
+      "PasswordHash": "test", 
+      "Bio": "example bio",
+      "Gender": 2, 
+      "DateOfBirth": "2025-10-20T20:52:17.605Z",
+      "ImageData": "https://picsum.photos/200",
+      "IsAdmin": "false"
+    }
+  ],
+  "channels": [
+    {
+      "Id" : 1,
+      "Name": "PigeonZone",
+      "ImageData": "https://picsum.photos/200",
+      "OwnerId": 1,
+      "Members": [1, 2]
+    }
+  ]
+}
