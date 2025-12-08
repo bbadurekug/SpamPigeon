@@ -1,10 +1,10 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { Channel, Channels } from '../../../core/services/channels';
+import { Nest, Nests } from '../../../core/services/nests';
 import { Auth } from '../../../core/services/auth';
 import { Observable } from 'rxjs';
 import { AsyncPipe } from '@angular/common';
 import { MatDialog } from '@angular/material/dialog';
-import { AddChannelDialog } from '../dialogs/add-channel-dialog/add-channel-dialog';
+import { AddNestDialog } from '../dialogs/add-nest-dialog/add-nest-dialog';
 
 @Component({
   selector: 'app-side-bar',
@@ -15,25 +15,25 @@ import { AddChannelDialog } from '../dialogs/add-channel-dialog/add-channel-dial
 })
 export class SideBar implements OnInit {
 
-  userChannels = [];
-  private channelsService = inject(Channels);
+  userNests = [];
+  private nestsService = inject(Nests);
   private authService = inject(Auth);
   private matDialog = inject(MatDialog);
 
-  userChannels$: Observable<Channel[]> = this.channelsService.userChannels$;
-  selectedChannelId: number | null = null;
+  userNests$: Observable<Nest[]> = this.nestsService.userNests$;
+  selectedNestId: number | null = null;
 
   ngOnInit(): void {
     const id = this.authService.getUserId();
-    this.channelsService.getUserChannels(id).subscribe();
+    this.nestsService.getUserNests(id).subscribe();
   }
 
-  openAddChannelDialog(): void {
-    this.matDialog.open(AddChannelDialog);
+  openAddNestDialog(): void {
+    this.matDialog.open(AddNestDialog);
   }
 
-  selectChannel(channelId: number): void {
-    this.selectedChannelId = channelId;
+  selectNest(NestId: number): void {
+    this.selectedNestId = NestId;
   }
 
 }

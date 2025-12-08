@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { AddChannelDialog } from './add-channel-dialog';
+import { AddNestDialog } from './add-nest-dialog';
 
-describe('AddChannelDialog', () => {
-  let component: AddChannelDialog;
-  let fixture: ComponentFixture<AddChannelDialog>;
+describe('AddNestDialog', () => {
+  let component: AddNestDialog;
+  let fixture: ComponentFixture<AddNestDialog>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [AddChannelDialog]
+      imports: [AddNestDialog]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(AddChannelDialog);
+    fixture = TestBed.createComponent(AddNestDialog);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
