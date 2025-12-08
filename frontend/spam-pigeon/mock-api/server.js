@@ -40,7 +40,7 @@ server.get('/api/users/:id', (req, res) => {
 })
 
 
-// Endpoint /api/users/:id/channels
+// Endpoint /api/nests
 server.get('/api/nests', (req, res) => {
   const userId = parseInt(req.query.Members, 10);
 
@@ -48,20 +48,20 @@ server.get('/api/nests', (req, res) => {
     return res.status(400).jsonp({error: "Missing parameter"})
   }
 
-  const userChannels = router.db.get('channels')
-    .filter(channel => channel.Members.includes(userId))
+  const userNests = router.db.get('nests')
+    .filter(nest => nest.Members.includes(userId))
     .value();
 
-  res.jsonp(userChannels);
+  res.jsonp(userNests);
 });
 
 server.post('/api/nests', (req, res) => {
   const { ownerId, nestImageData, nestName } = req.body;
 
-  const channels = router.db.get('channels').value();
-  const newId = (channels.length ? Math.max(...channels.map(c => c.Id)) : 0) + 1;
+  const nests = router.db.get('nests').value();
+  const newId = (nests.length ? Math.max(...nests.map(c => c.Id)) : 0) + 1;
 
-  const newChannel = {
+  const newNest = {
     Id: newId,
     Name: nestName,
     ImageData: nestImageData,
@@ -69,15 +69,12 @@ server.post('/api/nests', (req, res) => {
     Members: [ownerId]
   }
 
-  router.db.get('channels').push(newChannel).write();
+  router.db.get('nests').push(newNest).write();
 
-  res.status(201).jsonp(newChannel);
+  res.status(201).jsonp(newNest);
 })
 
 server.use(router);
-
-
-
 
 server.listen(3000, () => {
   console.log('JSON Server is running on http://localhost:3000');
