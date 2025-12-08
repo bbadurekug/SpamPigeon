@@ -41,13 +41,11 @@ server.get('/api/users/:id', (req, res) => {
 
 
 // Endpoint /api/users/:id/channels
-server.get('/api/users/:id/channels', (req, res) => {
-  const userId = parseInt(req.params.id, 10);
+server.get('/api/nests', (req, res) => {
+  const userId = parseInt(req.query.Members, 10);
 
-  const user = router.db.get('users').find({Id: userId}).value();
-
-  if (!user) {
-    return res.status(400).jsonp({ error: 'User not found' });
+  if (!userId) {
+    return res.status(400).jsonp({error: "Missing parameter"})
   }
 
   const userChannels = router.db.get('channels')
@@ -57,19 +55,18 @@ server.get('/api/users/:id/channels', (req, res) => {
   res.jsonp(userChannels);
 });
 
-server.post('/api/users/:id/channels', (req, res) => {
-  const userId = parseInt(req.params.id, 10);
-  const { channelName, channelImageData } = req.body;
+server.post('/api/nests', (req, res) => {
+  const { ownerId, nestImageData, nestName } = req.body;
 
   const channels = router.db.get('channels').value();
   const newId = (channels.length ? Math.max(...channels.map(c => c.Id)) : 0) + 1;
 
   const newChannel = {
     Id: newId,
-    Name: channelName,
-    ImageData: channelImageData,
-    OwnerId: userId,
-    Members: [userId],
+    Name: nestName,
+    ImageData: nestImageData,
+    OwnerId: ownerId,
+    Members: [ownerId]
   }
 
   router.db.get('channels').push(newChannel).write();

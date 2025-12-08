@@ -27,16 +27,16 @@ export class Nests {
   constructor(private http: HttpClient) {}
 
   getUserNests(id: number | null): Observable<Nest[]> {
-    return this.http.get<Nest[]>(`${this.apiUrl}/users/${id}/nests`)
+    return this.http.get<Nest[]>(`${this.apiUrl}/nests?Members=${id}`)
       .pipe(
         tap(Nests => this.userNestSubject.next(Nests))
     );
   }
 
-  addNest(id: number | null, nestName: string, nestImageData: string | null): Observable<Nest> {
-    return this.http.post<Nest>(`${this.apiUrl}/users/${id}/nests`, { nestName, nestImageData }).pipe(
+  addNest(ownerId: number | null, nestName: string, nestImageData: string | null): Observable<Nest> {
+    return this.http.post<Nest>(`${this.apiUrl}/nests`, { ownerId, nestName, nestImageData }).pipe(
       tap(() => {
-        this.getUserNests(id).subscribe();
+        this.getUserNests(ownerId).subscribe();
       })
     );
   }
