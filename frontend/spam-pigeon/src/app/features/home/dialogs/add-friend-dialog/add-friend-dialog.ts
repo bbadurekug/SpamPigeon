@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from "@angular/forms";
 import { MatDialogRef } from '@angular/material/dialog'
-import { Invites } from '../../../../core/services/invites';
+import { Invitations } from '../../../../core/services/invitations';
 import { Auth } from '../../../../core/services/auth';
 
 @Component({
@@ -13,14 +13,14 @@ import { Auth } from '../../../../core/services/auth';
 export class AddFriendDialog {
   receiverNick: string = '';
 
-  private invitesService = inject(Invites);
+  private invitationsService = inject(Invitations);
   private authService = inject(Auth);
   private dialogRef = inject(MatDialogRef<AddFriendDialog>)
 
   async onAddFriend(): Promise<void> {
     const userId = this.authService.getUserId();
     console.log(userId);
-    this.invitesService.addInvitation(userId, this.receiverNick).subscribe({
+    this.invitationsService.addInvitation(userId, this.receiverNick).subscribe({
       next: () => this.dialogRef.close('added'),
       error: err => console.error("Error ", err)
     });

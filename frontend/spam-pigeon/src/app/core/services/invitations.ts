@@ -18,7 +18,7 @@ export interface FriendshipInvitationIncoming {
   providedIn: 'root'
 })
 
-export class Invites {
+export class Invitations {
 
   private apiUrl = enviroment.apiUrl;
 
@@ -32,7 +32,7 @@ export class Invites {
     return this.http.post<FriendshipInvitationOutgoing>(`${this.apiUrl}/friendships/invitations`, { senderId, receiverNick });
   }
 
-  getInvitationsIncoming(receiverId: number): Observable<FriendshipInvitationIncoming[]> {
+  getInvitationsIncoming(receiverId: number | null): Observable<FriendshipInvitationIncoming[]> {
     return this.http.get<FriendshipInvitationIncoming[]>(`${this.apiUrl}/friendships/invitations?ReceiverId=${receiverId}`)
       .pipe(
         tap(invitations => this.userInvitationIncomingSubject.next(invitations))

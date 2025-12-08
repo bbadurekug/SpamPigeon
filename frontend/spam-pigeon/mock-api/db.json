@@ -25,36 +25,9 @@
       "IsAdmin": "false"
     }
   ],
-  "channels": [
-    {
-      "Id": 1,
-      "Name": "PigeonZone",
-      "ImageData": "https://picsum.photos/200",
-      "OwnerId": 1,
-      "Members": [
-        1,
-        2
-      ]
-    }
-  ],
   "invitations": [
     {
       "Id": 1,
-      "senderId": 1,
-      "receiverId": 2
-    },
-    {
-      "Id": 2,
-      "senderId": 2,
-      "receiverId": 1
-    },
-    {
-      "Id": 3,
-      "senderId": 2,
-      "receiverId": 1
-    },
-    {
-      "Id": 4,
       "senderId": 2,
       "receiverId": 1
     }

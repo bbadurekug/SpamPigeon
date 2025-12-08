@@ -1,18 +1,23 @@
 import { Component, inject, OnDestroy, OnInit } from '@angular/core';
+import { OverlayModule } from '@angular/cdk/overlay';
 import { MatDialog } from '@angular/material/dialog'
 import { TopBarContent } from '../../../core/services/top-bar-content';
 import { Subscription } from 'rxjs';
 import { AddFriendDialog } from '../dialogs/add-friend-dialog/add-friend-dialog';
+import { InboxOverlay } from '../overlays/inbox-overlay/inbox-overlay';
 
 @Component({
   selector: 'app-top-bar',
-  imports: [],
+  imports: [OverlayModule, InboxOverlay],
   templateUrl: './top-bar.html',
   styleUrl: './top-bar.scss'
 })
 export class TopBar implements OnInit, OnDestroy {
 
   message = '';
+
+  inboxOverlayOpen = false;
+
   private messageSubscription : Subscription = new Subscription;
   private matDialog = inject(MatDialog);
 
@@ -25,7 +30,15 @@ export class TopBar implements OnInit, OnDestroy {
   }
 
   openAddFriendDialog() {
-    this.matDialog.open(AddFriendDialog)
+    this.matDialog.open(AddFriendDialog);
+  }
+
+  toggleInboxOverlay() {
+    this.inboxOverlayOpen = !this.inboxOverlayOpen;
+  }
+
+  closeInboxOverlay() {
+    this.inboxOverlayOpen = false;
   }
 
   ngOnDestroy() {

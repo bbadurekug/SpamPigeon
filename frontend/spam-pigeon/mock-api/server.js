@@ -79,6 +79,20 @@ server.post('/api/friendships/invitations', (req, res) => {
 
 });
 
+server.get('api/friendships/invitation', (req, res) => {
+  const receiverId = parseInt(req.query.ReceiverId, 10);
+
+  if (!receiverId) {
+    return res.status(400).jsonp({error: "Missing ReceiverId parameter"});
+  }
+
+  const receiverInvitations = router.db.get('invitations')
+    .filter(invitation => invitation.ReceiverId == receiverId)
+    .value();
+
+  res.json(receiverInvitations);
+});
+
 server.use(router);
 
 
