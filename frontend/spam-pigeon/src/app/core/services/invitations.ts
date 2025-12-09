@@ -1,7 +1,8 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { enviroment } from '../../../enviroments/enviroment';
-import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { BehaviorSubject, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
+import { UserService } from './user';
 
 export interface FriendshipInvitationOutgoing {
   senderId: number;
@@ -14,15 +15,22 @@ export interface FriendshipInvitationIncoming {
   createdAt: string;
 }
 
+export interface FriendshipInvitationViewModel {
+  senderDisplayedName: string;
+  senderImageData: string;
+  createdAt: string;
+}
+
 @Injectable({
   providedIn: 'root'
 })
 
 export class Invitations {
 
+  private userService = inject(UserService);
   private apiUrl = enviroment.apiUrl;
 
-  private userInvitationIncomingSubject = new BehaviorSubject<FriendshipInvitationIncoming[]>([]);
+  private userInvitationIncomingSubject = new BehaviorSubject<FriendshipInvitationViewModel[]>([]);
   public userInvitationsIncoming$ = this.userInvitationIncomingSubject.asObservable();
 
 
@@ -32,10 +40,24 @@ export class Invitations {
     return this.http.post<FriendshipInvitationOutgoing>(`${this.apiUrl}/friendships/invitations`, { senderId, receiverNick });
   }
 
-  getInvitationsIncoming(receiverId: number | null): Observable<FriendshipInvitationIncoming[]> {
+  getInvitationsIncoming(receiverId: number | null): Observable<FriendshipInvitationViewModel[]> {
     return this.http.get<FriendshipInvitationIncoming[]>(`${this.apiUrl}/friendships/invitations?ReceiverId=${receiverId}`)
       .pipe(
-        tap(invitations => this.userInvitationIncomingSubject.next(invitations))
+        switchMap(invitations => {
+          if (!invitations.length) return of([]);
+          return forkJoin(
+            invitations.map(inv =>
+              this.userService.getUserData(inv.senderId).pipe(
+                map(user => ({
+                  senderDisplayedName: user.DisplayedName,
+                  senderImageData: user.ImageData,
+                  createdAt: inv.createdAt
+                }))
+              )
+            )
+          )
+        }),
+        tap(viewModels => this.userInvitationIncomingSubject.next(viewModels))
       );
   }
 }

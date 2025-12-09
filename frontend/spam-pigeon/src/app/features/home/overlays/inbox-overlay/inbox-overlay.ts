@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { AsyncPipe } from '@angular/common';
-import { FriendshipInvitationIncoming, Invitations } from '../../../../core/services/invitations';
+import { FriendshipInvitationViewModel, Invitations } from '../../../../core/services/invitations';
 import { Auth } from '../../../../core/services/auth';
 import { Observable } from 'rxjs';
 
@@ -15,7 +15,7 @@ export class InboxOverlay {
   private invitationsService = inject(Invitations);
   private authService = inject(Auth);
 
-  userInvitationsIncoming$: Observable<FriendshipInvitationIncoming[]> = this.invitationsService.userInvitationsIncoming$;
+  userInvitationsIncoming$: Observable<FriendshipInvitationViewModel[]> = this.invitationsService.userInvitationsIncoming$;
 
   ngOnInit() : void {
     const id = this.authService.getUserId();

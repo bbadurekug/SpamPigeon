@@ -1,7 +1,8 @@
 <div>
   @for (invitation of (userInvitationsIncoming$ | async); track invitation.createdAt) {
     <div class="invitation">
-      <p>{{invitation.senderId}}</p>
+      <p>{{invitation.senderDisplayedName}}</p>
+
     </div>
   }
 

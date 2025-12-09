@@ -79,7 +79,7 @@ server.post('/api/friendships/invitations', (req, res) => {
 
 });
 
-server.get('api/friendships/invitation', (req, res) => {
+server.get('/api/friendships/invitations', (req, res) => {
   const receiverId = parseInt(req.query.ReceiverId, 10);
 
   if (!receiverId) {
@@ -87,7 +87,7 @@ server.get('api/friendships/invitation', (req, res) => {
   }
 
   const receiverInvitations = router.db.get('invitations')
-    .filter(invitation => invitation.ReceiverId == receiverId)
+    .filter(invitation => invitation.receiverId === receiverId)
     .value();
 
   res.json(receiverInvitations);

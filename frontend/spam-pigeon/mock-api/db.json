@@ -30,6 +30,16 @@
       "Id": 1,
       "senderId": 2,
       "receiverId": 1
+    },
+    {
+      "Id": 2,
+      "senderId": 2,
+      "receiverId": 1
+    },
+    {
+      "Id": 3,
+      "senderId": 1,
+      "receiverId": 2
     }
   ]
 }
