@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { Channels } from './channels';
+import { ImageConverter } from './image-converter';
 
-describe('Channels', () => {
-  let service: Channels;
+describe('ImageConverter', () => {
+  let service: ImageConverter;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(Channels);
+    service = TestBed.inject(ImageConverter);
   });
 
   it('should be created', () => {
