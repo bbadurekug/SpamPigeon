@@ -16,6 +16,7 @@ export interface FriendshipInvitationIncoming {
 }
 
 export interface FriendshipInvitationViewModel {
+  senderId: number;
   senderDisplayedName: string;
   senderImageData: string;
   createdAt: string;
@@ -49,6 +50,7 @@ export class Invitations {
             invitations.map(inv =>
               this.userService.getUserData(inv.senderId).pipe(
                 map(user => ({
+                  senderId : inv.senderId,
                   senderDisplayedName: user.DisplayedName,
                   senderImageData: user.ImageData,
                   createdAt: inv.createdAt

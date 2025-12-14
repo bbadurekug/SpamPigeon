@@ -21,4 +21,12 @@ export class InboxOverlay {
     const id = this.authService.getUserId();
     this.invitationsService.getInvitationsIncoming(id).subscribe();
   }
+
+  acceptInvitationFrom(senderId : number) : void {
+    console.log(senderId);
+  }
+
+  rejectInvitationFrom(senderId: number) : void {
+    console.log(senderId);
+  }
 }

@@ -1,0 +1,38 @@
+@use 'variables' as *;
+
+.invitations-container {
+    display: flex;
+    flex-direction: column;
+    height: fit-content;
+    font-size: 1em;
+    background-color: $color-surface;
+    border-radius: 10px;
+    
+}
+
+.invitations-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.invitation-image{
+    box-sizing: border-box;
+    height: 3vh;
+    width: auto;
+    margin: 1vw;
+}
+
+.accept-icon, .reject-icon {
+    color: $color-primary;
+    width: 4vh;
+    height: 4vh;
+}
+
+.accept-icon:hover {
+    color: green;
+}
+
+.reject-icon:hover {
+    color: red;
+}
