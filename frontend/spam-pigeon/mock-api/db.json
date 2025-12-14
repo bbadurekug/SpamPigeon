@@ -25,6 +25,16 @@
       "IsAdmin": "false"
     }
   ],
+  "settings": [
+    {
+      "Id": 1,
+      "OwnerId": 1,
+      "Settings": {
+        "TestFeature1": true,
+        "TestFeature2": true
+      }
+    }
+  ],
   "nests": [
   ]
 }

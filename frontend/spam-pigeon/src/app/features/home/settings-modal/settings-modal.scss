@@ -1,0 +1,57 @@
+@use 'variables' as *;
+
+::ng-deep .settings-modal-container {
+    height: 100%;
+    background-color: $color-surface;
+
+    padding: 1vw;
+}
+
+.settings-modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    height: 10%;
+}
+
+.settings-modal-header-icon {
+    z-index: 10;
+    width: 5vh;
+    height: 5vh;
+    color: $color-primary;
+}
+
+.settings-modal-header-icon:hover {
+    color: $color-accent;
+    cursor: pointer;
+}
+
+.settings-modal-content {
+    display: flex;
+    flex-direction: column;
+    
+    width: 100%;
+}
+
+.settings-modal-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+
+    width: 100%;
+    height: 10%;
+}   
+
+.settings-modal-footer-icon {
+    z-index: 10;
+    width: 5vh;
+    height: 5vh;
+    color: $color-primary;
+}
+
+.settings-modal-footer-icon:hover {
+    color: $color-accent;
+    cursor: pointer;
+}

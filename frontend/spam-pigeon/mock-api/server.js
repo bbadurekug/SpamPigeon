@@ -39,6 +39,50 @@ server.get('/api/users/:id', (req, res) => {
   res.jsonp(user);
 })
 
+// Endpoint GET /api/users/:id/settings
+server.get('/api/users/:id/settings', (req, res) => {
+  const userId = parseInt(req.params.id, 10);
+
+  const user = router.db.get('users').find({Id: userId}).value();
+
+  if (!user) {
+    return res.status(400).jsonp({ error: 'User not found' });
+  }
+
+  const userSettings = router.db.get('settings')
+    .filter(settings => settings.OwnerId === userId)
+    .value();
+    
+  console.log('User Settings:', userSettings);
+
+  if (!userSettings || userSettings.length === 0) {
+    return res.status(400).jsonp({ error: 'No settings for this user found' });
+  }
+
+  res.jsonp(userSettings);
+});
+
+// Endpoint PUT /api/users/:id/settings
+
+server.put('/api/users/:id/settings', (req, res) => {
+  const updatedSettings = req.body;
+  const settingsId = parseInt(req.params.id, 10);
+
+  const settings = router.db.get('settings').find({ Id: settingsId }).value();
+  
+  if (!settings) {
+    return res.status(400).jsonp({ error: 'Settings not found' });
+  }
+
+  router.db.get('settings')
+    .find({ Id: settingsId })
+    .assign(updatedSettings)
+    .write();
+
+  console.log('New user Settings:', updatedSettings);
+
+  return res.jsonp(updatedSettings);
+});
 
 // Endpoint /api/nests
 server.get('/api/nests', (req, res) => {
