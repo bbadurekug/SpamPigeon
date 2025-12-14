@@ -17,7 +17,7 @@ using System.Threading.Tasks;
 
 namespace SpamPigeon.Application.Requests.Tokens
 {
-    public class CreateTokenCommand : IRequest
+    public class CreateTokenCommand : IRequest<long>
     {
         public string Login { get; set; }
         public string Password { get; set; }
@@ -29,7 +29,7 @@ namespace SpamPigeon.Application.Requests.Tokens
         {
             RuleFor(x => x).CustomAsync(async (x, ctx, _) =>
             {
-                var user = await dbContext.Users.FirstOrDefaultAsync(u => u.Nick == x.Login);
+                var user = await dbContext.Users.AsNoTracking().FirstOrDefaultAsync(u => u.Nick == x.Login);
                 if (user is null)
                 {
                     ctx.AddFailure("Invalid login or password");
@@ -43,7 +43,7 @@ namespace SpamPigeon.Application.Requests.Tokens
         }
     }
 
-    public class CreateTokenCommandHandler : IRequestHandler<CreateTokenCommand>
+    public class CreateTokenCommandHandler : IRequestHandler<CreateTokenCommand, long>
     {
         private readonly IAppDbContext _dbContext;
         private readonly IHttpContextAccessor _contextAccessor;
@@ -56,14 +56,14 @@ namespace SpamPigeon.Application.Requests.Tokens
             _authorizationConfig = authorizationConfig;
         }
 
-        public async Task Handle(CreateTokenCommand request, CancellationToken cancellationToken)
+        public async Task<long> Handle(CreateTokenCommand request, CancellationToken cancellationToken)
         {
             var userId = await _dbContext.Users
                 .Where(x => x.Nick == request.Login)
-                .Select(x => x.Id.ToString())
+                .Select(x => x.Id)
                 .FirstAsync();
             
-            var claims = new List<Claim> { new Claim(ClaimTypes.NameIdentifier, userId) };
+            var claims = new List<Claim> { new Claim(ClaimTypes.NameIdentifier, userId.ToString()) };
             var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_authorizationConfig.JWTKey));
             var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
             var expires = DateTime.UtcNow.AddYears(10);
@@ -78,6 +78,8 @@ namespace SpamPigeon.Application.Requests.Tokens
                 Secure = false, // TODO: użyj secure mode gdy aplikacja będzie chodzić na https
                 Path = "/"
             });
+
+            return userId;
         }
     }
 }

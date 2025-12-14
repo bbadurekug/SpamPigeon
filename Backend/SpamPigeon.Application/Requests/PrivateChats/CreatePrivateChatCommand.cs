@@ -1,0 +1,71 @@
+﻿using AutoMapper;
+using FluentValidation;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
+using SpamPigeon.Application.DTOs.PrivateChats;
+using SpamPigeon.Database;
+using SpamPigeon.Database.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SpamPigeon.Application.Requests.PrivateChats
+{
+    public class CreatePrivateChatCommand : IRequest<long>
+    {
+        public long User1Id { get; set; }
+        public long User2Id { get; set; }
+        public IEnumerable<InitPrivateChatMessageDTO> Messages { get; set; }
+    }
+
+    public class CreatePrivateChatCommandValidator : AbstractValidator<CreatePrivateChatCommand>
+    {
+        public CreatePrivateChatCommandValidator(IAppDbContext dbContext) 
+        {
+            // TODO: Change the condition when group chats would be added
+            RuleFor(x => x)
+                .MustAsync(async (command, _) => await dbContext.Friendships.AnyAsync(x => (x.UserId == command.User1Id && x.FriendId == command.User2Id) || (x.UserId == command.User2Id && x.FriendId == command.User1Id)))
+                .WithMessage("Cannot create chat between users who do not have friendship");
+
+            RuleFor(x => x)
+                .MustAsync(async (command, _) => !await dbContext.PrivateChats.AnyAsync(x => (x.User1Id == command.User1Id && x.User2Id == command.User2Id) || (x.User1Id == command.User2Id && x.User2Id == command.User1Id)))
+                .WithMessage("Private chat just exist between given users");
+
+            RuleForEach(x => x.Messages)
+                .Must((command, message) => message.AuthorId == command.User1Id || message.AuthorId == command.User2Id)
+                .WithMessage("Messages must have author as user1 or user2");
+
+            RuleForEach(x => x.Messages)
+                .Must(message => !string.IsNullOrWhiteSpace(message.Content))
+                .WithMessage("Messages must have not empty contents");
+        }
+    }
+
+    public class CreatePrivateChatCommandHandler : IRequestHandler<CreatePrivateChatCommand, long>
+    {
+        private readonly IAppDbContext _dbContext;
+        private readonly IMapper _mapper;
+
+        public CreatePrivateChatCommandHandler(IAppDbContext dbContext, IMapper mapper)
+        {
+            _dbContext = dbContext;
+            _mapper = mapper;
+        }
+
+        public async Task<long> Handle(CreatePrivateChatCommand request, CancellationToken cancellationToken)
+        {
+            var now = DateTime.UtcNow;
+
+            var chat = _mapper.Map<PrivateChat>(request);
+            chat.CreatedAt = now;
+            chat.Messages.ForEach(m => m.CreatedAt = now);
+
+            await _dbContext.PrivateChats.AddAsync(chat);
+            await _dbContext.SaveChangesAsync();
+
+            return chat.Id;
+        }
+    }
+}
