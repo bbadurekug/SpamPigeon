@@ -12,6 +12,10 @@ namespace SpamPigeon.Database
     {
         DbSet<Test> Tests { get; set; }
         DbSet<User> Users { get; set; }
+        DbSet<Friendship> Friendships { get; set; }
+        DbSet<FriendshipInvitation> FriendshipInvitations { get; set; }
+        DbSet<PrivateChat> PrivateChats { get; set; }
+        DbSet<PrivateChatMessage> PrivateChatMessages { get; set; }
 
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     }

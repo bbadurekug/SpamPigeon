@@ -25,18 +25,6 @@
       "IsAdmin": "false"
     }
   ],
-  "channels": [
-    {
-      "Id": 1,
-      "Name": "PigeonZone",
-      "ImageData": "https://picsum.photos/200",
-      "OwnerId": 1,
-      "Members": [
-        1,
-        2
-      ]
-    }
-  ],
   "settings": [
     {
       "Id": 1,
@@ -46,5 +34,7 @@
         "TestFeature2": true
       }
     }
+  ],
+  "nests": [
   ]
 }
