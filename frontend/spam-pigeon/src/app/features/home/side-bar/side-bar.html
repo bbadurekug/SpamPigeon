@@ -1,14 +1,24 @@
 <div class="side-bar-container">
-    <!--Tutaj bedzie for loop z ikonami grup-->
-    <!--Dummy icons-->
-    <div class="side-bar-group-list">
-        <img class="side-bar-group-icon" src="/assets/icons/logo.svg" alt="Group Icon">
-        <img class="side-bar-group-icon" src="/assets/icons/logo.svg" alt="Group Icon">
-        <img class="side-bar-group-icon" src="/assets/icons/logo.svg" alt="Group Icon">
-        <img class="side-bar-group-icon" src="/assets/icons/logo.svg" alt="Group Icon">
+    <div class="side-bar-switch-button">
+        <img class="side-bar-switch-button-icon" src="/assets/icons/logo.svg" alt="Switch between nests and private messages">
     </div>
-    <!--Dummy icons-->
-    <div class="side-bar-add-background">
+    <div class="side-bar-group-list">
+        @for (nest of (userNests$ | async); track nest.Id) {
+            <div class="nest-item" (click)="selectNest(nest.Id)">
+              @if (nest.Id === selectedNestId) {
+                <img class="selected-wing" src="/assets/icons/wing.svg"/>
+              }
+              <img class="side-bar-group-icon" [src]="nest.ImageData" [class.selected]="nest.Id === selectedNestId"/>
+              @if (nest.Id === selectedNestId) {
+              <img class="selected-beak" src="/assets/icons/beak.svg"/>
+              }
+
+            </div>
+        } @empty {
+            <p> BRAK GNIAZDEK </p>
+        }
+    </div>
+    <div role="button" (click)="openAddNestDialog()" class="side-bar-add-background">
         <svg class="side-bar-add-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
             <path fill="currentColor" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" d="M256 48C141.31 48 48 141.31 48 256s93.31 208 208 208 208-93.31 208-208S370.69 48 256 48zm80 224h-64v64a16 16 0 01-32 0v-64h-64a16 16 0 010-32h64v-64a16 16 0 0132 0v64h64a16 16 0 010 32z"/>
         </svg>

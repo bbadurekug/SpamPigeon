@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { Channels } from './channels';
+import { Settings } from './settings';
 
-describe('Channels', () => {
-  let service: Channels;
+describe('Settings', () => {
+  let service: Settings;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(Channels);
+    service = TestBed.inject(Settings);
   });
 
   it('should be created', () => {

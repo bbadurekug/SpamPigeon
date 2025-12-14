@@ -41,5 +41,17 @@
       "senderId": 1,
       "receiverId": 2
     }
+  ],
+  "settings": [
+    {
+      "Id": 1,
+      "OwnerId": 1,
+      "Settings": {
+        "TestFeature1": true,
+        "TestFeature2": true
+      }
+    }
+  ],
+  "nests": [
   ]
 }

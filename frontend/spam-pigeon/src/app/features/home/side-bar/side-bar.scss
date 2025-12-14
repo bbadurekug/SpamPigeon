@@ -10,21 +10,35 @@
     height: 100%;
     margin: 0;
     padding: 0;
-    
+
     // border: 2px solid $color-primary; //for testing purposes
 }
+
+.side-bar-switch-button-icon {
+    width: clamp(50px, 3.45vw, 60px);
+    height: clamp(50px, 3.45vw, 60px);
+    border-radius: 10px;
+    margin: 1rem;
+}
+
+.side-bar-switch-button-icon:hover {
+    cursor: pointer;
+}
+
 
 .side-bar-group-list {
     display: flex;
     flex-direction: column;
     align-items: center;
-    
+    gap: clamp(10px, 1.93vh, 30px);
+    padding: 0.7rem;
 }
 
 .side-bar-group-icon {
-    width: 7vh;
-    height: 7vh;
-    padding: 1vh;
+    box-sizing: border-box;
+    width: clamp(50px, 3.45vw, 60px);
+    height: clamp(50px, 3.45vw, 60px);
+    border-radius: 10px;
 }
 
 .side-bar-group-icon:hover {
@@ -43,12 +57,31 @@
 }
 
 .side-bar-add-background {
-    display: inline-flex;
-    background-color: $color-surface;
-    border-radius: 2vh;
-    padding: 0;
-    width: 7vh;
-    height: 7vh;
-    justify-content: center;
-    align-items: center;
+  display: inline-flex;
+  background-color: $color-surface;
+  border-radius: 10px;
+  padding: 0;
+  width: clamp(50px, 3.45vw, 60px);
+  height: clamp(50px, 3.45vw, 60px);
+  justify-content: center;
+  align-items: center;
 }
+
+.nest-item {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+
+.selected-wing,
+.selected-beak {
+  display: block;
+  width: clamp(10px, 1vw, 20px);
+}
+
+.selected {
+  outline: 3px solid $color-primary;
+}
+
