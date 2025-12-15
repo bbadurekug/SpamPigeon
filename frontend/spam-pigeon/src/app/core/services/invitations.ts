@@ -3,6 +3,7 @@ import { enviroment } from '../../../enviroments/enviroment';
 import { BehaviorSubject, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { UserService } from './user';
+import { send } from 'ionicons/icons';
 
 export interface FriendshipInvitationOutgoing {
   senderId: number;
@@ -61,5 +62,11 @@ export class Invitations {
         }),
         tap(viewModels => this.userInvitationIncomingSubject.next(viewModels))
       );
+  }
+  
+  approveInvitation(senderId: number | null, receiverId: number | null) : Observable<FriendshipInvitationIncoming> {
+    return this.http.post<FriendshipInvitationIncoming>(`${this.apiUrl}/friendships/invitations/approval?SenderId=${senderId}&ReceiverId=${receiverId}`).pipe(
+      tap(() => {this.getInvitationsIncoming(receiverId).subscribe()})
+    );
   }
 }

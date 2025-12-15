@@ -10,6 +10,7 @@ import { Observable } from 'rxjs';
   templateUrl: './inbox-overlay.html',
   styleUrl: './inbox-overlay.scss'
 })
+
 export class InboxOverlay {
   userInvitationsIncoming = [];
   private invitationsService = inject(Invitations);
@@ -18,12 +19,19 @@ export class InboxOverlay {
   userInvitationsIncoming$: Observable<FriendshipInvitationViewModel[]> = this.invitationsService.userInvitationsIncoming$;
 
   ngOnInit() : void {
-    const id = this.authService.getUserId();
-    this.invitationsService.getInvitationsIncoming(id).subscribe();
+    const userId = this.authService.getUserId();
+    this.invitationsService.getInvitationsIncoming(userId).subscribe();
   }
 
   acceptInvitationFrom(senderId : number) : void {
-    console.log(senderId);
+    this.invitationsService
+    .approveInvitation(senderId, this.authService.getUserId())
+    .subscribe({
+      next: () => {
+        this.invitationsService.getInvitationsIncoming(this.authService.getUserId()).subscribe();
+      },
+      error : err => console.error(err)
+    });
   }
 
   rejectInvitationFrom(senderId: number) : void {
