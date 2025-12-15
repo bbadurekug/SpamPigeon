@@ -36,5 +36,14 @@
     }
   ],
   "nests": [
+    {
+      "Id": 1,
+      "Name": "a",
+      "ImageData": null,
+      "OwnerId": 1,
+      "Members": [
+        1
+      ]
+    }
   ]
 }

@@ -39,7 +39,7 @@ body {
 // components according to the Material 3 design spec.
 // Learn more about theming and how to use it for your application's
 // custom components at https://material.angular.dev/guide/theming
-@use '@angular/material' as mat;
+//@use '@angular/material' as mat;
 
 html {
   @include mat.theme((
@@ -78,11 +78,6 @@ body, html {
   background-color: $color-background-primary;
 
 }
-<<<<<<< HEAD
-html, body { height: 100%; }
-body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
-=======
->>>>>>> 649f5447a12d3e72f199ee5c539d03d942dca9e8
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }

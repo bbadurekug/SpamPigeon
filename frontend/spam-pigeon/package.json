@@ -9,9 +9,6 @@
     "test": "ng test",
     "start:mock": "node mock-api/server.js",
     "start:dev:mock": "npm run start:mock & ng serve --configuration=mock"
-    "test": "ng test",
-    "start:mock": "node mock-api/server.js",
-    "start:dev:mock": "npm run start:mock & ng serve --configuration=mock"
   },
   "prettier": {
     "printWidth": 100,
