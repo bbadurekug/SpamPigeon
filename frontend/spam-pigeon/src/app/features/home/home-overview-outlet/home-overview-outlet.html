@@ -1,26 +1,27 @@
-<div class="home-screen-side-bar">
-    <!--
-    to jest stale w ekranie, oczywiscie jeszcze beda dodane inne komponenty tutaj
-    niektore z nich beda wprowadzaly zmiane home-screen-body
-    -->
-    <div class="home-search-bar">
-        <app-search-bar />
+<div class="home-overview-container">
+    <div class="home-overview-side-bar">
+        <!--
+        to jest stale w ekranie, oczywiscie jeszcze beda dodane inne komponenty tutaj
+        niektore z nich beda wprowadzaly zmiane home-screen-body
+        -->
+        <div class="home-search-bar">
+            <app-search-bar />
+        </div>
+        <div class="home-message-bar">
+            <app-message-bar />
+        </div>
     </div>
-    <div class="home-message-bar">
-        <app-message-bar />
+    <div class="home-overview-body">
+        <!--
+        pozniej beda powstawac komponenty do kazdego typu
+        -->
+        @switch (activeOverviewScreen()) {
+            @case ("private-chat") {
+                <p>private chat works!</p>
+            }
+            @case ("friends") {
+                <p>friends works!</p>
+            }
+        }
     </div>
 </div>
-<div class="home-screen-body">
-    <!--
-    pozniej beda powstawac komponenty do kazdego typu
-    -->
-    @switch (activeOverviewScreen()) {
-        @case ("private-chat") {
-            <p>private chat works!</p>
-        }
-        @case ("friends") {
-            <p>friends works!</p>
-        }
-    }
-</div>
-
