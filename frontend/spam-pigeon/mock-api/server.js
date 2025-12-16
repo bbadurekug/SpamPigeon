@@ -52,7 +52,7 @@ server.get('/api/users/:id/settings', (req, res) => {
   const userSettings = router.db.get('settings')
     .filter(settings => settings.OwnerId === userId)
     .value();
-    
+
   console.log('User Settings:', userSettings);
 
   if (!userSettings || userSettings.length === 0) {
@@ -69,7 +69,7 @@ server.put('/api/users/:id/settings', (req, res) => {
   const settingsId = parseInt(req.params.id, 10);
 
   const settings = router.db.get('settings').find({ Id: settingsId }).value();
-  
+
   if (!settings) {
     return res.status(400).jsonp({ error: 'Settings not found' });
   }
@@ -125,8 +125,8 @@ server.post('/api/friendships/invitations', (req, res) => {
   const invitations = router.db.get('invitations').value();
   const newId = (invitations.length ? Math.max(...invitations.map(i => i.Id)) : 0) + 1;
 
-  receiver = router.db.get('users').find({Nick: receiverNick}).value();
-  receiverId = receiver.Id;
+  const receiver = router.db.get('users').find({Nick: receiverNick}).value();
+  const receiverId = receiver.Id;
 
   const newInvitation = {
     Id: newId,
@@ -151,8 +151,37 @@ server.get('/api/friendships/invitations', (req, res) => {
     .filter(invitation => invitation.receiverId === receiverId)
     .value();
 
-  res.json(receiverInvitations);
+  res.jsonp(receiverInvitations);
+
 });
+
+
+//Endpoint /api/friendships/invitations/approval
+server.post('/api/friendships/invitations/approval', (req, res) => {
+  const { senderId, receiverId }= req.body;
+
+  const invitation = router.db
+    .get('invitations')
+    .find({senderId, receiverId})
+    .value();
+
+  if (!invitation) {
+    return res.status(400).jsonp({error: "Invitation not found"});
+  }
+
+  const newFriendship = [
+    {
+      UserId: senderId,
+      FriendId: receiverId
+    }
+  ]
+
+  router.db.get('friendships').push(newFriendship).write();
+
+  router.db.get('invitations').remove({Id: invitation.Id}).write();
+
+  res.status(200);
+})
 
 server.use(router);
 

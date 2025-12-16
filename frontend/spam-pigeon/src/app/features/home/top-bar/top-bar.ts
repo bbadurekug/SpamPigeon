@@ -9,7 +9,7 @@ import { IonIcon } from "@ionic/angular/standalone";
 
 @Component({
   selector: 'app-top-bar',
-  imports: [IonIcon],
+  imports: [IonIcon, InboxOverlay, OverlayModule],
   templateUrl: './top-bar.html',
   styleUrl: './top-bar.scss'
 })
