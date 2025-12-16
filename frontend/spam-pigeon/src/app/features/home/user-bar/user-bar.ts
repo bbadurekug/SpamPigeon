@@ -13,7 +13,7 @@ export class UserBar {
   constructor() {}
 
   onOpenSettings(){
-    this.openSettings.emit();  
+    this.openSettings.emit();
   }
 
 }

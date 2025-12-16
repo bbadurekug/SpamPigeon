@@ -1,9 +1,9 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnInit } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { IonIcon } from "@ionic/angular/standalone";
-import { ISettings, Settings } from '../../../core/services/settings';
-import { Subscription } from 'rxjs';
+import { Settings } from '../../../core/services/settings';
+import { Auth } from '../../../core/services/auth';
 
 @Component({
   selector: 'app-settings-modal',
@@ -13,33 +13,19 @@ import { Subscription } from 'rxjs';
 })
 export class SettingsModal implements OnInit {
 
-  settingsData: ISettings = {
-    Id: 1,
-    OwnerId: 1,
-    Settings: {
-      TestFeature1: false,
-      TestFeature2: false
-    }
-  };
+  public dialogRef = inject(MatDialogRef<SettingsModal>);
+  private settingsService = inject(Settings);
+  private cdr = inject(ChangeDetectorRef);
+  private authService = inject(Auth);
 
-  private testUserId : Number = 1;
-  private settingsSubscription = new Subscription();
+  settingsData = this.settingsService.settingsData;
 
-  constructor(
-    public dialogRef : MatDialogRef<SettingsModal>,
-    private settingsService : Settings,
-    private cdr : ChangeDetectorRef
-  ) {}
+  private userId = this.authService.getUserId();
 
   ngOnInit(){
-    this.settingsSubscription = this.settingsService.getUserSettings(this.testUserId).subscribe((data : ISettings[]) => {
-      this.settingsData = data[0];
-      this.cdr.detectChanges();
-    });
-  }
-
-  ngOnDestroy(){
-    this.settingsSubscription.unsubscribe();
+    if (this.userId)
+      this.settingsService.getUserSettings(this.userId);
+    this.cdr.detectChanges();
   }
 
   close() : void {
@@ -47,7 +33,9 @@ export class SettingsModal implements OnInit {
   }
 
   saveSettings() : void {
-    this.settingsService.updateUserSettings(this.settingsData).subscribe();
+    const settings = this.settingsData()
+    if (settings)
+      this.settingsService.updateUserSettings(settings).subscribe();
     console.log('saved!');
   }
 

@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { TopBar } from './top-bar/top-bar';
 import { SideBar } from './side-bar/side-bar';
 import { SearchBar } from './search-bar/search-bar';
@@ -7,7 +7,6 @@ import { UserBar } from './user-bar/user-bar';
 import { SettingsModal } from './settings-modal/settings-modal';
 import { MatDialog } from '@angular/material/dialog';
 import { TopBarContent } from '../../core/services/top-bar-content';
-import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-home',
@@ -16,24 +15,17 @@ import { Subscription } from 'rxjs';
   styleUrl: './home.scss'
 })
 export class Home {
-  
+
+  public dialog = inject(MatDialog);
+  private topBarContent = inject(TopBarContent);
+  private cdr = inject(ChangeDetectorRef);
+
   private originalTopBarMessage : string = '';
-  
-  private messageSubscription = new Subscription();
-  
-  constructor(
-    public dialog: MatDialog, 
-    private topBarContent : TopBarContent, 
-    private cdr : ChangeDetectorRef,
-  ) {}
 
   openSettingsModal(): void {
 
-    this.messageSubscription = this.topBarContent.currentTopBarMessage$.subscribe((msg) => {
-      this.originalTopBarMessage = msg;
-    });
-    this.messageSubscription.unsubscribe();
-    this.topBarContent.updateTopBarMessage('Change your preferences!');
+    this.originalTopBarMessage = this.topBarContent.topBarMessage();
+    this.topBarContent.topBarMessage.set('Change your preferences!');
 
     const dialogRef = this.dialog.open(SettingsModal, {
       width: '100%',
@@ -43,7 +35,7 @@ export class Home {
     });
 
     dialogRef.afterClosed().subscribe(() => {
-      this.topBarContent.updateTopBarMessage(this.originalTopBarMessage);
+      this.topBarContent.topBarMessage.set(this.originalTopBarMessage);
       this.cdr.detectChanges();
     });
 

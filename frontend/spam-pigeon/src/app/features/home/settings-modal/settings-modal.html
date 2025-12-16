@@ -4,16 +4,7 @@
         <ion-icon class="settings-modal-header-icon" name="close-outline" (click)="close()"></ion-icon>
     </div>
     <div class="settings-modal-content">
-        <form>
-            <label for="testFeature1">
-                Test Feature 1:
-                <input [(ngModel)]="settingsData.Settings.TestFeature1" id="testFeature1" name="testFeature1" type="checkbox"/>
-            </label>
-            <label for="testFeature2">
-                Test Feature 2:
-                <input [(ngModel)]="settingsData.Settings.TestFeature2" id="testFeature2" name="testFeature2" type="checkbox"/>
-            </label>   
-        </form>
+        
     </div>
     <div class="settings-modal-footer">
         <ion-icon class="settings-modal-footer-icon" name="save" (click)="saveSettings()"></ion-icon>

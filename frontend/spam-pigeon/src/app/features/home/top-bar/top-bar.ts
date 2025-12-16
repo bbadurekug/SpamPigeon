@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, inject, OnDestroy, OnInit } from '@angular/core';
 import { TopBarContent } from '../../../core/services/top-bar-content';
 import { Subscription } from 'rxjs';
 import { IonIcon } from "@ionic/angular/standalone";
@@ -9,23 +9,14 @@ import { IonIcon } from "@ionic/angular/standalone";
   templateUrl: './top-bar.html',
   styleUrl: './top-bar.scss'
 })
-export class TopBar implements OnInit, OnDestroy {
+export class TopBar implements OnInit{
 
-  message = '';
-  private messageSubscription : Subscription = new Subscription;
+  private topBarContent = inject(TopBarContent);
 
-  constructor(private topBarContent : TopBarContent) {}
+  protected message : string = '';
 
   ngOnInit() {
-    this.messageSubscription = this.topBarContent.currentTopBarMessage$.subscribe(msg => {
-      this.message = msg;
-    });
-  }
-
-  ngOnDestroy() {
-    if (this.messageSubscription) {
-      this.messageSubscription.unsubscribe();
-    }
+    this.message = this.topBarContent.topBarMessage();
   }
 
 }

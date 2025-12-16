@@ -1,6 +1,6 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { enviroment } from '../../../enviroments/enviroment';
-import { BehaviorSubject, Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 
 export interface ISettingsJSON {
@@ -20,12 +20,14 @@ export interface ISettings {
 export class Settings {
   
   private apiUrl = enviroment.apiUrl;
-  private settingsData = new BehaviorSubject<Settings | null>(null);
+  settingsData = signal<ISettings | null>(null);
 
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient)
 
-  getUserSettings(id: Number | null): Observable<ISettings[]> {
-    return this.http.get<ISettings[]>(`${this.apiUrl}/users/${id}/settings`)
+  //nie jest pewien, czy tak jest OK
+
+  getUserSettings(id: number): void {
+    this.http.get<ISettings>(`${this.apiUrl}/users/${id}/settings`).subscribe(settings => this.settingsData.set(settings));
   }
 
   updateUserSettings(newSettings: ISettings): Observable<ISettings> {
