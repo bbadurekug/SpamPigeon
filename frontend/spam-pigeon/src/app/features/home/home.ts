@@ -1,17 +1,16 @@
 import { ChangeDetectorRef, Component } from '@angular/core';
 import { TopBar } from './top-bar/top-bar';
 import { SideBar } from './side-bar/side-bar';
-import { SearchBar } from './search-bar/search-bar';
-import { MessageBar } from "./message-bar/message-bar";
 import { UserBar } from './user-bar/user-bar';
 import { SettingsModal } from './settings-modal/settings-modal';
 import { MatDialog } from '@angular/material/dialog';
 import { TopBarContent } from '../../core/services/top-bar-content';
 import { Subscription } from 'rxjs';
+import { HomeScreenOutlet } from "./home-screen-outlet/home-screen-outlet";
 
 @Component({
   selector: 'app-home',
-  imports: [TopBar, SideBar, SearchBar, MessageBar, UserBar],
+  imports: [TopBar, SideBar, UserBar, HomeScreenOutlet],
   templateUrl: './home.html',
   styleUrl: './home.scss'
 })
@@ -22,8 +21,8 @@ export class Home {
   private messageSubscription = new Subscription();
   
   constructor(
-    public dialog: MatDialog, 
-    private topBarContent : TopBarContent, 
+    public dialog: MatDialog,
+    private topBarContent : TopBarContent,
     private cdr : ChangeDetectorRef,
   ) {}
 

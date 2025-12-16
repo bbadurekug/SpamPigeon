@@ -3,35 +3,14 @@
         <app-top-bar />
     </div>
     <div class="home-body-container">
-        <div class="home-fixed-left-bar">
+        <div class="home-fixed-side-bar">
             <app-side-bar />
         </div>
         <div class="home-body-main-container">
-            <div class="home-body-main-left-bar">
-                <!--
-                tutaj w zaleznosci czy kanal, czy czaty inny side bar
-                moze dac to wszystko w jeden komponent, ktory bedzie sie zmienial w zaleznosci
-                -->
-                <div class="home-search-bar">
-                    <app-search-bar />
-                </div>
-                <div class="home-message-bar">
-                    <app-message-bar />
-                </div>
-            </div>
-            <div class="home-body-main-screen">
-                <!--
-                tutaj w zaleznosci czy kanal, czy czaty inny ekran
-                moze dac to wszystko w jeden komponent, ktory bedzie sie zmienial w zaleznosci
-                -->
-                <p>home works!</p>
-            </div>
+            <app-home-screen-outlet />
         </div>
     </div>
     <div class="home-fixed-user-bar">
-        <!--
-        user bar nad wszystkim innym, jak na discordzie
-        -->
         <app-user-bar (openSettings)="openSettingsModal()"/>
     </div>
 </div>
