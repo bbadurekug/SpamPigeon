@@ -1,42 +1,34 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { AsyncPipe } from '@angular/common';
-import { FriendshipInvitationViewModel, Invitations } from '../../../../core/services/invitations';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { Invitations } from '../../../../core/services/invitations';
 import { Auth } from '../../../../core/services/auth';
-import { Observable, switchMap } from 'rxjs';
 
 @Component({
   selector: 'app-inbox-overlay',
-  imports: [AsyncPipe],
+  imports: [],
   templateUrl: './inbox-overlay.html',
-  styleUrl: './inbox-overlay.scss'
+  styleUrl: './inbox-overlay.scss',
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 
 export class InboxOverlay implements OnInit{
-  userInvitationsIncoming = [];
-  private invitationsService = inject(Invitations);
-  private authService = inject(Auth);
+  invitationsService = inject(Invitations);
+  authService = inject(Auth);
 
-  userInvitationsIncoming$: Observable<FriendshipInvitationViewModel[]> = this.invitationsService.userInvitationsIncoming$;
+  invitations = this.invitationsService.invitations;
 
   ngOnInit() : void {
     const userId = this.authService.getUserId();
-    this.invitationsService.getInvitationsIncoming(userId).subscribe();
+    if (userId == null) return;
+    this.invitationsService.fetchInvitationsIncoming(userId).subscribe();
   }
 
   acceptInvitationFrom(senderId : number) : void {
-
-    const userId = this.authService.getUserId();
+    const receiverId = this.authService.getUserId();
+    if (receiverId == null) return;
 
     this.invitationsService
-    .approveInvitation(senderId, this.authService.getUserId())
-    .subscribe({
-      next: () => {
-        this.invitationsService.getInvitationsIncoming(userId).subscribe();
-      },
-      error: err => {
-        console.error(err);
-      }
-    });
+      .approveInvitation(senderId, receiverId)
+      .subscribe();
   }
 
   rejectInvitationFrom(senderId: number) : void {

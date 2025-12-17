@@ -19,7 +19,15 @@
           cdkConnectedOverlay
           [cdkConnectedOverlayOrigin]="trigger"
           [cdkConnectedOverlayOpen]="inboxOverlayOpen"
-          (detach)="closeInboxOverlay()">
+          (overlayOutsideClick)="closeInboxOverlay()"
+          [cdkConnectedOverlayPositions]="[
+            {
+              originX: 'end',
+              originY: 'bottom',
+              overlayX: 'end',
+              overlayY: 'top'
+            }
+          ]">
         <app-inbox-overlay></app-inbox-overlay>
         </ng-template>
     </div>

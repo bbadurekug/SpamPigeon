@@ -29,8 +29,9 @@
   "friendships": [
     [
       {
-        "UserId": 1,
-        "FriendId": 2
+        "Id": 1,
+        "UserId": 2,
+        "FriendId": 1
       }
     ]
   ],

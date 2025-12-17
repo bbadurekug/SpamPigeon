@@ -169,8 +169,12 @@ server.post('/api/friendships/invitations/approval', (req, res) => {
     return res.status(400).jsonp({error: "Invitation not found"});
   }
 
+  const friendships = router.db.get('friendships').value();
+  const newId = (friendships.length ? Math.max(...friendships.map(i => i.Id)) : 0) + 1;
+
   const newFriendship = [
     {
+      Id: newId,
       UserId: senderId,
       FriendId: receiverId
     }
@@ -178,9 +182,9 @@ server.post('/api/friendships/invitations/approval', (req, res) => {
 
   router.db.get('friendships').push(newFriendship).write();
 
-  router.db.get('invitations').remove({Id: invitation.Id}).write();
+  router.db.get('invitations').remove({senderId, receiverId}).write();
 
-  res.status(200);
+  res.status(200).jsonp(newFriendship);
 })
 
 server.use(router);

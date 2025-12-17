@@ -1,6 +1,6 @@
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { enviroment } from '../../../enviroments/enviroment';
-import { BehaviorSubject, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
+import { forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { UserService } from './user';
 import { send } from 'ionicons/icons';
@@ -28,21 +28,19 @@ export interface FriendshipInvitationViewModel {
 })
 
 export class Invitations {
-
+  
+  private http = inject(HttpClient);
   private userService = inject(UserService);
   private apiUrl = enviroment.apiUrl;
 
-  private userInvitationIncomingSubject = new BehaviorSubject<FriendshipInvitationViewModel[]>([]);
-  public userInvitationsIncoming$ = this.userInvitationIncomingSubject.asObservable();
+  private invitationsSignal = signal<FriendshipInvitationViewModel[]>([]);
+  invitations = this.invitationsSignal.asReadonly();
 
-
-  constructor(private http: HttpClient) {}
-
-  addInvitation(senderId: number | null, receiverNick: string): Observable<FriendshipInvitationOutgoing> {
+  addInvitation(senderId: number, receiverNick: string): Observable<FriendshipInvitationOutgoing> {
     return this.http.post<FriendshipInvitationOutgoing>(`${this.apiUrl}/friendships/invitations`, { senderId, receiverNick });
   }
 
-  getInvitationsIncoming(receiverId: number | null): Observable<FriendshipInvitationViewModel[]> {
+  fetchInvitationsIncoming(receiverId: number): Observable<FriendshipInvitationViewModel[]> {
     return this.http.get<FriendshipInvitationIncoming[]>(`${this.apiUrl}/friendships/invitations?ReceiverId=${receiverId}`)
       .pipe(
         switchMap(invitations => {
@@ -60,11 +58,14 @@ export class Invitations {
             )
           )
         }),
-        tap(viewModels => this.userInvitationIncomingSubject.next(viewModels))
+        tap(viewModels => this.invitationsSignal.set(viewModels))
       );
   }
 
-  approveInvitation(senderId: number | null, receiverId: number | null) : Observable<FriendshipInvitationIncoming> {
-    return this.http.post<FriendshipInvitationIncoming>(`${this.apiUrl}/friendships/invitations/approval`, {senderId, receiverId});
+  approveInvitation(senderId: number, receiverId: number) : Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/friendships/invitations/approval`, {senderId, receiverId})
+      .pipe(
+        tap(() => this.fetchInvitationsIncoming(receiverId))
+      );
   }
 }

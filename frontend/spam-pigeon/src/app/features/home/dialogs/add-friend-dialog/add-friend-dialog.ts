@@ -19,7 +19,7 @@ export class AddFriendDialog {
 
   async onAddFriend(): Promise<void> {
     const userId = this.authService.getUserId();
-    console.log(userId);
+    if (userId == null) return;
     this.invitationsService.addInvitation(userId, this.receiverNick).subscribe({
       next: () => this.dialogRef.close('added'),
       error: err => console.error("Error ", err)
