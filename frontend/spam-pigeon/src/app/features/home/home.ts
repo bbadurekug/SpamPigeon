@@ -8,22 +8,23 @@ import { SettingsModal } from './settings-modal/settings-modal';
 import { MatDialog } from '@angular/material/dialog';
 import { TopBarContent } from '../../core/services/top-bar-content';
 import { Subscription } from 'rxjs';
+import { FriendsView } from "./views/friends-view/friends-view";
 
 @Component({
   selector: 'app-home',
-  imports: [TopBar, SideBar, SearchBar, MessageBar, UserBar],
+  imports: [TopBar, SideBar, SearchBar, MessageBar, UserBar, FriendsView],
   templateUrl: './home.html',
   styleUrl: './home.scss'
 })
 export class Home {
-  
+
   private originalTopBarMessage : string = '';
-  
+
   private messageSubscription = new Subscription();
-  
+
   constructor(
-    public dialog: MatDialog, 
-    private topBarContent : TopBarContent, 
+    public dialog: MatDialog,
+    private topBarContent : TopBarContent,
     private cdr : ChangeDetectorRef,
   ) {}
 

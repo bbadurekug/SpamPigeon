@@ -1,6 +1,5 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
-import { Invitations } from '../../../../core/services/invitations';
-import { Auth } from '../../../../core/services/auth';
+import { InvitationsService } from '../../../../core/services/invitations';
 
 @Component({
   selector: 'app-inbox-overlay',
@@ -10,25 +9,16 @@ import { Auth } from '../../../../core/services/auth';
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 
-export class InboxOverlay implements OnInit{
-  invitationsService = inject(Invitations);
-  authService = inject(Auth);
+export class InboxOverlay implements OnInit {
+  private invitationsService = inject(InvitationsService);
+  protected invitationsResource = this.invitationsService.invitationsResource;
 
-  invitations = this.invitationsService.invitations;
-
-  ngOnInit() : void {
-    const userId = this.authService.getUserId();
-    if (userId == null) return;
-    this.invitationsService.fetchInvitationsIncoming(userId).subscribe();
+  ngOnInit(): void {
+    this.invitationsResource.reload();
   }
 
-  acceptInvitationFrom(senderId : number) : void {
-    const receiverId = this.authService.getUserId();
-    if (receiverId == null) return;
-
-    this.invitationsService
-      .approveInvitation(senderId, receiverId)
-      .subscribe();
+  acceptInvitation(senderId : number) : void {
+    this.invitationsService.approveInvitation(senderId).subscribe();
   }
 
   rejectInvitationFrom(senderId: number) : void {

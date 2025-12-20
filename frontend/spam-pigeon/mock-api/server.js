@@ -130,8 +130,8 @@ server.post('/api/friendships/invitations', (req, res) => {
 
   const newInvitation = {
     Id: newId,
-    senderId,
-    receiverId,
+    SenderId: senderId,
+    ReceiverId: receiverId,
   }
 
   router.db.get('invitations').push(newInvitation).write();
@@ -148,7 +148,7 @@ server.get('/api/friendships/invitations', (req, res) => {
   }
 
   const receiverInvitations = router.db.get('invitations')
-    .filter(invitation => invitation.receiverId === receiverId)
+    .filter(invitation => invitation.ReceiverId === receiverId)
     .value();
 
   res.jsonp(receiverInvitations);
@@ -159,10 +159,10 @@ server.get('/api/friendships/invitations', (req, res) => {
 //Endpoint /api/friendships/invitations/approval
 server.post('/api/friendships/invitations/approval', (req, res) => {
   const { senderId, receiverId }= req.body;
-
+  console.log(senderId, receiverId);
   const invitation = router.db
     .get('invitations')
-    .find({senderId, receiverId})
+    .find({SenderId: senderId, ReceiverId: receiverId})
     .value();
 
   if (!invitation) {
@@ -172,20 +172,40 @@ server.post('/api/friendships/invitations/approval', (req, res) => {
   const friendships = router.db.get('friendships').value();
   const newId = (friendships.length ? Math.max(...friendships.map(i => i.Id)) : 0) + 1;
 
-  const newFriendship = [
-    {
+  const newFriendship = {
       Id: newId,
-      UserId: senderId,
-      FriendId: receiverId
-    }
-  ]
+      UserId: receiverId,
+      FriendId: senderId
+  }
+
 
   router.db.get('friendships').push(newFriendship).write();
 
-  router.db.get('invitations').remove({senderId, receiverId}).write();
+  router.db.get('invitations').remove({SenderId: senderId, ReceiverId: receiverId}).write();
 
   res.status(200).jsonp(newFriendship);
 })
+
+//Endpoint /api/friendships
+server.get('/api/friendships', (req, res) => {
+  const userId = parseInt(req.query.UserId, 10);
+
+  if (!userId) {
+    return res.status(400).jsonp({error: "Missing UserId parameter"});
+  }
+
+  const userFriendships = router.db.get('friendships')
+    .filter(friendship => friendship.UserId === userId || friendship.FriendId === userId)
+    .value();
+
+  for (const friendship of userFriendships) {
+    if (friendship.FriendId === userId) {
+      friendship.FriendId = friendship.UserId;
+      friendship.UserId = userId;
+    }
+  }
+  res.jsonp(userFriendships);
+});
 
 server.use(router);
 

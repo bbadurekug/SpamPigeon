@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { FormsModule } from "@angular/forms";
 import { MatDialogRef } from '@angular/material/dialog'
-import { Invitations } from '../../../../core/services/invitations';
+import { InvitationsService } from '../../../../core/services/invitations';
 import { Auth } from '../../../../core/services/auth';
 
 @Component({
@@ -13,7 +13,7 @@ import { Auth } from '../../../../core/services/auth';
 export class AddFriendDialog {
   receiverNick: string = '';
 
-  private invitationsService = inject(Invitations);
+  private invitationsService = inject(InvitationsService);
   private authService = inject(Auth);
   private dialogRef = inject(MatDialogRef<AddFriendDialog>)
 

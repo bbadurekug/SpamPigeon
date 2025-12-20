@@ -1,71 +1,62 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { enviroment } from '../../../enviroments/enviroment';
+import { rxResource } from '@angular/core/rxjs-interop';
 import { forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
-import { UserService } from './user';
+import { UserViewModelService } from './user-view-model-service';
 import { send } from 'ionicons/icons';
+import { Auth } from './auth';
+import { FriendshipEventsService } from './events/friendship-events-service';
 
 export interface FriendshipInvitationOutgoing {
-  senderId: number;
-  receiverNick: string;
+  SenderId: number;
+  ReceiverNick: string;
 }
 
 export interface FriendshipInvitationIncoming {
-  senderId: number;
-  receiverId: number;
-  createdAt: string;
-}
-
-export interface FriendshipInvitationViewModel {
-  senderId: number;
-  senderDisplayedName: string;
-  senderImageData: string;
-  createdAt: string;
+  SenderId: number;
+  ReceiverId: number;
+  CreatedAt: string;
 }
 
 @Injectable({
   providedIn: 'root'
 })
 
-export class Invitations {
-  
-  private http = inject(HttpClient);
-  private userService = inject(UserService);
-  private apiUrl = enviroment.apiUrl;
+export class InvitationsService {
 
-  private invitationsSignal = signal<FriendshipInvitationViewModel[]>([]);
-  invitations = this.invitationsSignal.asReadonly();
+  private http = inject(HttpClient);
+  private userViewModelService = inject(UserViewModelService);
+  private auth = inject(Auth);
+  private friendshipEventsService = inject(FriendshipEventsService);
+  private apiUrl = enviroment.apiUrl;
 
   addInvitation(senderId: number, receiverNick: string): Observable<FriendshipInvitationOutgoing> {
     return this.http.post<FriendshipInvitationOutgoing>(`${this.apiUrl}/friendships/invitations`, { senderId, receiverNick });
   }
 
-  fetchInvitationsIncoming(receiverId: number): Observable<FriendshipInvitationViewModel[]> {
-    return this.http.get<FriendshipInvitationIncoming[]>(`${this.apiUrl}/friendships/invitations?ReceiverId=${receiverId}`)
-      .pipe(
-        switchMap(invitations => {
-          if (!invitations.length) return of([]);
-          return forkJoin(
-            invitations.map(inv =>
-              this.userService.getUserData(inv.senderId).pipe(
-                map(user => ({
-                  senderId : inv.senderId,
-                  senderDisplayedName: user.DisplayedName,
-                  senderImageData: user.ImageData,
-                  createdAt: inv.createdAt
-                }))
-              )
-            )
-          )
-        }),
-        tap(viewModels => this.invitationsSignal.set(viewModels))
-      );
-  }
+  readonly invitationsResource = rxResource({
+    params: () => ({
+      userId: this.auth.getUserId(),
+      v: this.friendshipEventsService.version()
+    }),
 
-  approveInvitation(senderId: number, receiverId: number) : Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/friendships/invitations/approval`, {senderId, receiverId})
+    stream: ({ params }) => {
+      if (!params.userId) return of([]);
+
+      return this.http.get<FriendshipInvitationIncoming[]>(`${this.apiUrl}/friendships/invitations`, {
+        params: { ReceiverId: params.userId.toString() }
+      }).pipe(
+        switchMap(list => this.userViewModelService.enrichList(list, inv => inv.SenderId))
+      );
+    }
+  });
+
+
+  approveInvitation(senderId: number) : Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/friendships/invitations/approval`, {senderId, receiverId: this.auth.getUserId()})
       .pipe(
-        tap(() => this.fetchInvitationsIncoming(receiverId))
+        tap(() => this.friendshipEventsService.notifyDataChange())
       );
   }
 }

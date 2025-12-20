@@ -19,7 +19,7 @@ export interface User {
 export class UserService {
 
   private apiUrl = enviroment.apiUrl;
-  
+
   constructor(private http: HttpClient) {}
 
   getUserData(userId: number): Observable<User> {

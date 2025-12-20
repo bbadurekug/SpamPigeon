@@ -1,24 +1,33 @@
 <div>
   <div class="invitations-container">
-    @if (invitations().length === 0) {
-      <div class="invitations-username">Brak zaproszeń!</div>
-    } @else {
-      @for (invitation of invitations(); track invitation.senderId) {
-        <div class="invitations-item">
-          <img class="invitation-image" [src]="invitation.senderImageData">
-          <div class="invitation-username">{{invitation.senderDisplayedName}}</div>
-          <button class="icon-button" (click)="acceptInvitationFrom(invitation.senderId)">
-            <svg xmlns="http://www.w3.org/2000/svg" class="accept-icon" viewBox="0 0 512 512">
-              <path fill="currentColor" d="M256 48C141.31 48 48 141.31 48 256s93.31 208 208 208 208-93.31 208-208S370.69 48 256 48zm108.25 138.29l-134.4 160a16 16 0 01-12 5.71h-.27a16 16 0 01-11.89-5.3l-57.6-64a16 16 0 1123.78-21.4l45.29 50.32 122.59-145.91a16 16 0 0124.5 20.58z"/>
-            </svg>
-          </button>
-          <button class="icon-button" (click)="rejectInvitationFrom(invitation.senderId)">
-            <svg xmlns="http://www.w3.org/2000/svg" class="reject-icon" viewBox="0 0 512 512">
-              <path fill="currentColor" d="M256 48C141.31 48 48 141.31 48 256s93.31 208 208 208 208-93.31 208-208S370.69 48 256 48zm75.31 260.69a16 16 0 11-22.62 22.62L256 278.63l-52.69 52.68a16 16 0 01-22.62-22.62L233.37 256l-52.68-52.69a16 16 0 0122.62-22.62L256 233.37l52.69-52.68a16 16 0 0122.62 22.62L278.63 256z"/>
-            </svg>
-          </button>
-        </div>
+    @if (invitationsResource.isLoading()) {
+      <p>loading...</p>
+    }
+    @if (invitationsResource.error()) {
+      <div class="error-indicator">Error loading invitations.</div>
+    }
+
+
+    @for (invitation of invitationsResource.value(); track invitation.SenderId) {
+      <div class="invitations-item">
+        <img class="invitation-image" [src]="invitation.user.imageData">
+        <div class="invitation-username">{{invitation.user.displayedName}}</div>
+        <button class="icon-button" (click)="acceptInvitation(invitation.SenderId)">
+          <svg xmlns="http://www.w3.org/2000/svg" class="accept-icon" viewBox="0 0 512 512">
+            <path fill="currentColor" d="M256 48C141.31 48 48 141.31 48 256s93.31 208 208 208 208-93.31 208-208S370.69 48 256 48zm108.25 138.29l-134.4 160a16 16 0 01-12 5.71h-.27a16 16 0 01-11.89-5.3l-57.6-64a16 16 0 1123.78-21.4l45.29 50.32 122.59-145.91a16 16 0 0124.5 20.58z"/>
+          </svg>
+        </button>
+        <button class="icon-button" (click)="rejectInvitationFrom(invitation.SenderId)">
+          <svg xmlns="http://www.w3.org/2000/svg" class="reject-icon" viewBox="0 0 512 512">
+            <path fill="currentColor" d="M256 48C141.31 48 48 141.31 48 256s93.31 208 208 208 208-93.31 208-208S370.69 48 256 48zm75.31 260.69a16 16 0 11-22.62 22.62L256 278.63l-52.69 52.68a16 16 0 01-22.62-22.62L233.37 256l-52.68-52.69a16 16 0 0122.62-22.62L256 233.37l52.69-52.68a16 16 0 0122.62 22.62L278.63 256z"/>
+          </svg>
+        </button>
+      </div>
+    } @empty {
+      @if (!invitationsResource.isLoading()) {
+        <div class="invitation-item">Brak nowych zaproszeń</div>
       }
     }
+
   </div>
 </div>
