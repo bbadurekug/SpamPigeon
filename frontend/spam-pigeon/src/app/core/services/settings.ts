@@ -5,7 +5,8 @@ import { HttpClient } from '@angular/common/http';
 
 export interface ISettingsJSON {
   TestFeature1: boolean,
-  TestFeature2: boolean
+  TestFeature2: number,
+  TestFeature3: string
 }
 
 export interface ISettings {
@@ -26,8 +27,8 @@ export class Settings {
 
   //nie jest pewien, czy tak jest OK
 
-  getUserSettings(id: number): void {
-    this.http.get<ISettings>(`${this.apiUrl}/users/${id}/settings`).subscribe(settings => this.settingsData.set(settings));
+  getUserSettings(id: number): Observable<ISettings> {
+    return this.http.get<ISettings>(`${this.apiUrl}/users/${id}/settings`);
   }
 
   updateUserSettings(newSettings: ISettings): Observable<ISettings> {
