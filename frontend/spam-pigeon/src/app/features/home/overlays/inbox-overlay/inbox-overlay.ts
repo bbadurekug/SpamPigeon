@@ -1,9 +1,12 @@
 import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { InvitationsService } from '../../../../core/services/invitations';
+import { IonIcon } from "@ionic/angular/standalone";
+import {MatTabsModule} from '@angular/material/tabs';
+
 
 @Component({
   selector: 'app-inbox-overlay',
-  imports: [],
+  imports: [IonIcon, MatTabsModule],
   templateUrl: './inbox-overlay.html',
   styleUrl: './inbox-overlay.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

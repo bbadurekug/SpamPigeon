@@ -1,18 +1,20 @@
-<div class="friendship-container">
 
-@if (friendshipsResource.isLoading()) {
-  <p>loading...</p>
-}
-@if (friendshipsResource.error()) {
-  <div class="error-indicator">Error loading friendships.</div>
-}
+<div class="friendships-container">
 
-@for (friendship of friendshipsResource.value(); track friendship.user.id) {
-  <div class="friendship-item">
-    <img class="friendship-image" [src]="friendship.user.imageData">
-    <div class="friendship-username">{{friendship.user.displayedName}}</div>
-  </div>
-}
+  <header class="friendships-header">Znajomi</header>
+
+  @if (friendshipsResource.isLoading()) {
+    <p>loading...</p>
+  }
+  @if (friendshipsResource.error()) {
+    <div class="error-indicator">Error loading friendships.</div>
+  }
+
+  @for (friendship of friendshipsResource.value(); track friendship.user.id) {
+    <div class="friendship-item">
+      <img class="friendship-image" [src]="friendship.user.imageData">
+      <div class="friendship-username">{{friendship.user.displayedName}}</div>
+    </div>
+  }
 
 </div>
-<p>Works!</p>

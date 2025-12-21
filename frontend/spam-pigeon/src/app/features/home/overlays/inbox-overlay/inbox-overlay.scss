@@ -1,38 +1,61 @@
 @use 'variables' as *;
 
+.inbox-container {
+  background-color: $color-surface;
+}
+
 .invitations-container {
-    display: flex;
-    flex-direction: column;
-    height: fit-content;
-    font-size: 1em;
-    background-color: $color-surface;
-    border-radius: 10px;
-    
+  display: flex;
+  flex-direction: column;
+  height: fit-content;
+  font-size: 1em;
+  background-color: $color-surface;
+  border-radius: 10px;
+  width: 15vw;
+  height: 20vh;
+  overflow-y: auto;
+}
+
+.notifications-container {
+  width: 15vw;
+  height: 20vh;
+  background-color: $color-surface;
 }
 
 .invitations-item {
-    display: flex;
-    align-items: center;
-    justify-content: center;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  border-bottom: 0.1em solid $color-secondary;
+  padding-bottom: 0.5em;
+  margin: 0.5em;
 }
 
-.invitation-image{
-    box-sizing: border-box;
-    height: 3vh;
-    width: auto;
-    margin: 1vw;
+.invitation-image {
+  box-sizing: border-box;
+  height: 3vh;
+  width: auto;
+  margin: 0.5vw;
+}
+
+.invitation-username {
+  margin-right: 1em;
+}
+
+.invitation-none {
+  margin: 1em;
 }
 
 .accept-icon, .reject-icon {
-    color: $color-primary;
-    width: 4vh;
-    height: 4vh;
+  color: $color-primary;
+  height: 3vh;
+  width: 3vh;
 }
 
 .accept-icon:hover {
-    color: green;
+  color: $color-accent;
 }
 
 .reject-icon:hover {
-    color: red;
+  color: red;
 }
