@@ -8,6 +8,8 @@ using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
+using SpamPigeon.Application.Authentication;
+using SpamPigeon.Application.Extensions;
 
 namespace SpamPigeon.Application.Requests.Users
 {
@@ -18,11 +20,11 @@ namespace SpamPigeon.Application.Requests.Users
 
     public class DeleteUserCommandValidator : AbstractValidator<DeleteUserCommand>
     {
-        public DeleteUserCommandValidator(IAppDbContext dbContext)
+        public DeleteUserCommandValidator(IAuthenticatedUserContext userContext)
         {
             RuleFor(x => x.Id)
-                .MustAsync(async (id, _) => await dbContext.Users.AnyAsync(x => x.Id == id))
-                .WithMessage("Not found user with given id");
+                .MustAsync(async (id, _) => await userContext.IsLoggedUserOrAdmin(id))
+                .WithAccessDeniedMessage();
         }
     }
 

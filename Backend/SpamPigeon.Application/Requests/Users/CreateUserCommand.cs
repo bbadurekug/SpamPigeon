@@ -32,7 +32,7 @@ namespace SpamPigeon.Application.Requests.Users
             RuleFor(x => x.Nick)
                 .NotEmpty()
                 .MustAsync(async (nick, _) => await dbContext.Users.AllAsync(u => u.Nick != nick))
-                .WithMessage("Pole '{PropertyName}' musi być unikalnym i niepustym tekstem")
+                .WithMessage("Property '{PropertyName}' must be unique and non-empty text")
                 .WithErrorCode("USER_JUST_EXISTS");
 
             RuleFor(x => x.Email).EmailAddress();

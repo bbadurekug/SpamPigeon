@@ -2,7 +2,9 @@
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.DTOs.Users;
+using SpamPigeon.Application.Extensions;
 using SpamPigeon.Database;
 using SpamPigeon.Database.Models;
 using System;
@@ -20,11 +22,11 @@ namespace SpamPigeon.Application.Requests.Users
 
     public class GetUserQueryValidator : AbstractValidator<GetUserQuery>
     {
-        public GetUserQueryValidator(IAppDbContext dbContext)
+        public GetUserQueryValidator(IAuthenticatedUserContext userContext)
         {
             RuleFor(x => x.Id)
-                .MustAsync(async (id, _) => await dbContext.Users.AnyAsync(x => x.Id == id))
-                .WithMessage("Not found user with given id");
+                .MustAsync(async (id, _) => await userContext.IsLoggedUserOrAdmin(id))
+                .WithAccessDeniedMessage();
         }
     }
 
