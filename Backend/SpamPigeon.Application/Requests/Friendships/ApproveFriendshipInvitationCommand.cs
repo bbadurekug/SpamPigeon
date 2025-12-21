@@ -30,7 +30,7 @@ namespace SpamPigeon.Application.Requests.Friendships
                 .DependentRules(() =>
                     RuleFor(x => x)
                         .MustAsync(async (command, _) => await dbContext.FriendshipInvitations.AnyAsync(x => x.SenderId == command.SenderId && x.ReceiverId == command.ReceiverId))
-                        .WithMessage("Invitation from sender to receiver does not exist")
+                        .WithAccessDeniedMessage()
                 );
         }
     }
