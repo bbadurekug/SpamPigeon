@@ -2,7 +2,9 @@
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.DTOs.PrivateChats;
+using SpamPigeon.Application.Extensions;
 using SpamPigeon.Database;
 using SpamPigeon.Database.Models;
 using System;
@@ -21,11 +23,16 @@ namespace SpamPigeon.Application.Requests.PrivateChats
 
     public class GetPrivateChatsQueryValidator : AbstractValidator<GetPrivateChatsQuery>
     {
-        public GetPrivateChatsQueryValidator()
+        public GetPrivateChatsQueryValidator(IAppDbContext dbContext, IAuthenticatedUserContext userContext)
         {
             RuleFor(x => x)
                 .Must(x => !(x.User1Id is null && x.User2Id != null))
-                .WithMessage($"Proeprty '{nameof(GetPrivateChatsQuery.User2Id)}' must be provided with '{nameof(GetPrivateChatsQuery.User1Id)}'");
+                .WithMessage($"Proeprty '{nameof(GetPrivateChatsQuery.User2Id)}' must be provided with '{nameof(GetPrivateChatsQuery.User1Id)}'")
+                .DependentRules(() =>
+                    RuleFor(x => x)
+                        .MustAsync(async (command, _) => await userContext.IsLoggedUserOrAdmin(command.User1Id, command.User2Id))
+                        .WithAccessDeniedMessage()
+                );
         }
     }
 

@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SpamPigeon.Application.Requests.PrivateChats;
-using SpamPigeon.WebAPI.AuthorizationAttributes;
 
 namespace SpamPigeon.WebAPI.Controllers
 {
@@ -17,7 +16,6 @@ namespace SpamPigeon.WebAPI.Controllers
             _mediator = mediator;
         }
 
-        //[AdminAuthorize]
         [HttpGet]
         public async Task<IActionResult> GetPrivateChats([FromQuery] GetPrivateChatsQuery query)
         {
@@ -25,7 +23,6 @@ namespace SpamPigeon.WebAPI.Controllers
             return Ok(result);
         }
 
-        //[ResourceOwnerOrAdminAuhorize]
         [HttpGet("{id}")]
         public async Task<IActionResult> GetPrivateChat([FromRoute] long id)
         {
@@ -47,7 +44,6 @@ namespace SpamPigeon.WebAPI.Controllers
             return Ok();
         }
 
-        //[ResourceOwnerOrAdminAuhorize]
         [HttpGet("messages")]
         public async Task<IActionResult> GetPrivateChatMessages([FromQuery] GetPrivateChatMessagesQuery query)
         {
@@ -55,7 +51,6 @@ namespace SpamPigeon.WebAPI.Controllers
             return Ok(result);
         }
 
-        //[ResourceOwnerOrAdminAuhorize]
         [HttpGet("messages/{id}")]
         public async Task<IActionResult> GetPrivateChatMessage([FromRoute] long id)
         {
@@ -63,7 +58,6 @@ namespace SpamPigeon.WebAPI.Controllers
             return Ok(result);
         }
 
-        //[ResourceOwnerOrAdminAuhorize]
         [HttpPost("messages")]
         public async Task<IActionResult> CreatePrivateChatMessage([FromBody] CreatePrivateChatMessageCommand command)
         {
@@ -71,7 +65,6 @@ namespace SpamPigeon.WebAPI.Controllers
             return Ok(new { messageId = id });
         }
 
-        //[ResourceOwnerOrAdminAuhorize]
         [HttpPut("messages")]
         public async Task<IActionResult> UpdatePrivateChatMessage([FromBody] UpdatePrivateChatMessageCommand command)
         {
@@ -79,7 +72,6 @@ namespace SpamPigeon.WebAPI.Controllers
             return Ok();
         }
 
-        //[ResourceOwnerOrAdminAuhorize]
         [HttpDelete("messages/{id}")]
         public async Task<IActionResult> DeletePrivateChatMessage([FromRoute] long id)
         {

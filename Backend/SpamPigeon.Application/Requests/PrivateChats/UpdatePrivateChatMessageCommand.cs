@@ -2,6 +2,8 @@
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using SpamPigeon.Application.Authentication;
+using SpamPigeon.Application.Extensions;
 using SpamPigeon.Database;
 using SpamPigeon.Database.Models;
 using System;
@@ -24,44 +26,50 @@ namespace SpamPigeon.Application.Requests.PrivateChats
 
     public class UpdatePrivateChatMessageCommandValidator : AbstractValidator<UpdatePrivateChatMessageCommand>
     {
-        public UpdatePrivateChatMessageCommandValidator(IAppDbContext dbContext)
+        public UpdatePrivateChatMessageCommandValidator(IAppDbContext dbContext, IAuthenticatedUserContext userContext)
         {
-            RuleFor(x => x.Id)
-                .MustAsync(async (id, _) => await dbContext.PrivateChatMessages.AnyAsync(x => x.Id == id))
-                .WithMessage("Message does not exist");
-
-            RuleFor(x => x).CustomAsync(async (command, ctx, _) =>
-            {
-                var chatOwners = await dbContext.PrivateChats
-                    .Where(x => x.Id == command.PrivateChatId)
-                    .Select(x => new { x.User1Id, x.User2Id })
-                    .FirstOrDefaultAsync();
-
-                if (chatOwners is null)
+            RuleFor(x => x.AuthorId)
+                .MustAsync(async (authorId, _) => await userContext.IsLoggedUserOrAdmin(authorId))
+                .WithAccessDeniedMessage()
+                .DependentRules(() =>
                 {
-                    ctx.AddFailure("Destination private chat does not exist");
-                    return;
-                }
+                    RuleFor(x => x.Id)
+                        .MustAsync(async (id, _) => await dbContext.PrivateChatMessages.AnyAsync(x => x.Id == id))
+                        .WithAccessDeniedMessage();
 
-                if (chatOwners.User1Id != command.AuthorId && chatOwners.User2Id != command.AuthorId)
-                    ctx.AddFailure("Author does not belong to destination private chat");
-            });
+                    RuleFor(x => x).CustomAsync(async (command, ctx, _) =>
+                    {
+                        var chatOwners = await dbContext.PrivateChats
+                            .Where(x => x.Id == command.PrivateChatId)
+                            .Select(x => new { x.User1Id, x.User2Id })
+                            .FirstOrDefaultAsync();
 
-            RuleFor(x => x.Content).NotEmpty();
+                        if (chatOwners is null)
+                        {
+                            ctx.AddFailure("Destination private chat does not exist");
+                            return;
+                        }
 
-            RuleFor(x => x.EditedAt)
-                .LessThanOrEqualTo(DateTime.UtcNow)
-                .WithMessage("Message cannot be edited in the future")
-                .When(x => x.EditedAt != null);
+                        if (chatOwners.User1Id != command.AuthorId && chatOwners.User2Id != command.AuthorId)
+                            ctx.AddFailure("Author does not belong to destination private chat");
+                    });
 
-            RuleFor(x => x.ReplyToMessageId)
-                .NotEqual(x => x.Id)
-                .WithMessage($"'{nameof(UpdatePrivateChatMessageCommand.ReplyToMessageId)}' cannot be the same as '{nameof(UpdatePrivateChatMessageCommand.Id)}'");
+                    RuleFor(x => x.Content).NotEmpty();
 
-            RuleFor(x => x.ReplyToMessageId)
-                .MustAsync(async (command, id, _) => await dbContext.PrivateChatMessages.AnyAsync(x => x.Id == id && x.PrivateChatId == command.PrivateChatId))
-                .WithMessage("Original message to reply does not exist in destination private chat")
-                .When(x => x.ReplyToMessageId != null);
+                    RuleFor(x => x.EditedAt)
+                        .LessThanOrEqualTo(DateTime.UtcNow)
+                        .WithMessage("Message cannot be edited in the future")
+                        .When(x => x.EditedAt != null);
+
+                    RuleFor(x => x.ReplyToMessageId)
+                        .NotEqual(x => x.Id)
+                        .WithMessage($"'{nameof(UpdatePrivateChatMessageCommand.ReplyToMessageId)}' cannot be the same as '{nameof(UpdatePrivateChatMessageCommand.Id)}'");
+
+                    RuleFor(x => x.ReplyToMessageId)
+                        .MustAsync(async (command, id, _) => await dbContext.PrivateChatMessages.AnyAsync(x => x.Id == id && x.PrivateChatId == command.PrivateChatId))
+                        .WithMessage("Original message to reply does not exist in destination private chat")
+                        .When(x => x.ReplyToMessageId != null);
+                });
         }
     }
 
