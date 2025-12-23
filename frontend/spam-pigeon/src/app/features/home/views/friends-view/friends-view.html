@@ -4,7 +4,9 @@
   <header class="friendships-header">Znajomi</header>
 
   @if (friendshipsResource.isLoading()) {
-    <p>loading...</p>
+    <div class="spinner-container">
+    <mat-spinner></mat-spinner>
+    </div>
   }
   @if (friendshipsResource.error()) {
     <div class="error-indicator">Error loading friendships.</div>

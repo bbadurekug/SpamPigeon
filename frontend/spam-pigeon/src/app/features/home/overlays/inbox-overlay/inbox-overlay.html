@@ -2,31 +2,32 @@
   <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="center">
     <mat-tab label="Zaproszenia">
       <div class="invitations-container">
+
         @if (invitationsResource.isLoading()) {
-          <div class="loading-container">
-            <ion-icon name="refresh-outline" class="loading-icon"></ion-icon>
+          <div class="spinner-container">
+          <mat-spinner></mat-spinner>
           </div>
         }
-        @if (invitationsResource.error()) {
+        @else if (invitationsResource.error()) {
           <div class="error-indicator">Error loading invitations.</div>
         }
-
-        @for (invitation of invitationsResource.value(); track invitation.SenderId) {
-          <div class="invitations-item">
-            <img class="invitation-image" [src]="invitation.user.imageData">
-            <div class="invitation-username">{{invitation.user.displayedName}}</div>
-            <button class="icon-button" (click)="acceptInvitation(invitation.SenderId)">
-              <ion-icon class="accept-icon" name="checkmark-circle"></ion-icon>
-            </button>
-            <button class="icon-button" (click)="rejectInvitationFrom(invitation.SenderId)">
-              <ion-icon class="reject-icon" name="close-circle"></ion-icon>
-            </button>
-          </div>
-        } @empty {
-            <div class="invitation-none">Brak nowych zaproszeń</div>
+        @else if (invitationsResource.value()?.length === 0) {
+          <div class="invitation-none">Brak nowych zaproszeń</div>
+        } 
+        @else {
+          @for (invitation of invitationsResource.value(); track invitation.SenderId) {
+            <div class="invitations-item">
+              <img class="invitation-image" [src]="invitation.user.imageData">
+              <div class="invitation-username">{{invitation.user.displayedName}}</div>
+              <button class="icon-button" (click)="acceptInvitation(invitation.SenderId)">
+                <ion-icon class="accept-icon" name="checkmark-circle"></ion-icon>
+              </button>
+              <button class="icon-button" (click)="rejectInvitationFrom(invitation.SenderId)">
+                <ion-icon class="reject-icon" name="close-circle"></ion-icon>
+              </button>
+            </div>
+          }
         }
-
-
       </div>
     </mat-tab>
     <mat-tab label="Powiadomienia">

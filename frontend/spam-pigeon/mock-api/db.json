@@ -39,22 +39,38 @@
   ],
   "invitations": [
     {
-      "Id": 1,
+      "Id": 4,
       "SenderId": 2,
       "ReceiverId": 1
     },
     {
-      "Id": 2,
-      "SenderId": 3,
+      "Id": 5,
+      "SenderId": 2,
       "ReceiverId": 1
     },
     {
-      "Id": 3,
-      "SenderId": 3,
+      "Id": 6,
+      "SenderId": 2,
+      "ReceiverId": 1
+    },
+    {
+      "Id": 7,
+      "SenderId": 2,
       "ReceiverId": 1
     }
   ],
-  "friendships": [],
+  "friendships": [
+    {
+      "Id": 1,
+      "UserId": 1,
+      "FriendId": 2
+    },
+    {
+      "Id": 2,
+      "UserId": 1,
+      "FriendId": 3
+    }
+  ],
   "nests": [
     {
       "Id": 1,

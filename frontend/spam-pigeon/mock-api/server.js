@@ -9,6 +9,14 @@ const middlewares = jsonServer.defaults();
 server.use(jsonServer.bodyParser);
 server.use(middlewares);
 
+
+
+// ⏱ GLOBALNE OPÓŹNIENIE – np. 1.5s
+server.use((req, res, next) => {
+  setTimeout(() => {
+    next()
+  }, 1500) });
+
 // Endpoint /api/tokens
 server.post('/api/tokens', (req, res) => {
   const { login, password } = req.body;
@@ -150,6 +158,7 @@ server.get('/api/friendships/invitations', (req, res) => {
   const receiverInvitations = router.db.get('invitations')
     .filter(invitation => invitation.ReceiverId === receiverId)
     .value();
+
 
   res.jsonp(receiverInvitations);
 

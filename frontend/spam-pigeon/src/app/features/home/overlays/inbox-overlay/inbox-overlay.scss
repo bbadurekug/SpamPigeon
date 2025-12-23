@@ -1,5 +1,6 @@
 @use 'variables' as *;
 
+
 .inbox-container {
   background-color: $color-surface;
 }
@@ -7,13 +8,16 @@
 .invitations-container {
   display: flex;
   flex-direction: column;
+  gap: 0.5em;
   height: fit-content;
   font-size: 1em;
   background-color: $color-surface;
   border-radius: 10px;
   width: 15vw;
   height: 20vh;
+  padding: 1em;
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 .notifications-container {
@@ -22,13 +26,15 @@
   background-color: $color-surface;
 }
 
+.spinner-container {
+  margin: auto;
+}
 .invitations-item {
   display: flex;
   align-items: center;
+  width: 100%;
   justify-content: flex-start;
   border-bottom: 0.1em solid $color-secondary;
-  padding-bottom: 0.5em;
-  margin: 0.5em;
 }
 
 .invitation-image {
@@ -40,6 +46,7 @@
 
 .invitation-username {
   margin-right: 1em;
+  flex: 1
 }
 
 .invitation-none {

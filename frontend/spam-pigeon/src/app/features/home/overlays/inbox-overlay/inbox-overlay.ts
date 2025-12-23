@@ -2,11 +2,12 @@ import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit }
 import { InvitationsService } from '../../../../core/services/invitations';
 import { IonIcon } from "@ionic/angular/standalone";
 import {MatTabsModule} from '@angular/material/tabs';
+import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
 
 
 @Component({
   selector: 'app-inbox-overlay',
-  imports: [IonIcon, MatTabsModule],
+  imports: [IonIcon, MatTabsModule, MatProgressSpinnerModule],
   templateUrl: './inbox-overlay.html',
   styleUrl: './inbox-overlay.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
