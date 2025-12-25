@@ -21,12 +21,12 @@ server.use((req, res, next) => {
 server.post('/api/tokens', (req, res) => {
   const { login, password } = req.body;
 
-  const user = router.db.get('users').find({ Nick: login, PasswordHash: password }).value();
+  const user = router.db.get('users').find({ nick: login, passwordHash: password }).value();
 
   if (user) {
     res.jsonp({
       token: 'fake-jwt-token-' + user.nick,
-      userId: user.Id
+      userId: user.id
     })
   } else {
     res.status(400).jsonp({ error: 'Bad request' });
@@ -38,7 +38,7 @@ server.post('/api/tokens', (req, res) => {
 server.get('/api/users/:id', (req, res) => {
   const userId = parseInt(req.params.id, 10);
 
-  const user = router.db.get('users').find({Id: userId}).value();
+  const user = router.db.get('users').find({id: userId}).value();
 
   if (!user) {
     return res.status(400).jsonp({ error: 'User not found' });
@@ -51,7 +51,7 @@ server.get('/api/users/:id', (req, res) => {
 server.get('/api/users/:id/settings', (req, res) => {
   const userId = parseInt(req.params.id, 10);
 
-  const user = router.db.get('users').find({Id: userId}).value();
+  const user = router.db.get('users').find({id: userId}).value();
 
   if (!user) {
     return res.status(400).jsonp({ error: 'User not found' });
@@ -131,15 +131,15 @@ server.post('/api/friendships/invitations', (req, res) => {
   const { senderId, receiverNick } = req.body;
 
   const invitations = router.db.get('invitations').value();
-  const newId = (invitations.length ? Math.max(...invitations.map(i => i.Id)) : 0) + 1;
+  const newId = (invitations.length ? Math.max(...invitations.map(i => i.id)) : 0) + 1;
 
-  const receiver = router.db.get('users').find({Nick: receiverNick}).value();
-  const receiverId = receiver.Id;
+  const receiver = router.db.get('users').find({nick: receiverNick}).value();
+  const receiverId = receiver.id;
 
   const newInvitation = {
-    Id: newId,
-    SenderId: senderId,
-    ReceiverId: receiverId,
+    id: newId,
+    senderId,
+    receiverId,
   }
 
   router.db.get('invitations').push(newInvitation).write();
@@ -155,7 +155,7 @@ server.delete('/api/friendships/invitations', (req, res) => {
 
   const invitation = router.db
     .get('invitations')
-    .find({ SenderId: senderId, ReceiverId: receiverId })
+    .find({ senderId, receiverId })
     .value();
 
   if (!invitation) {
@@ -164,7 +164,7 @@ server.delete('/api/friendships/invitations', (req, res) => {
 
   router.db
     .get('invitations')
-    .remove({ SenderId: senderId, ReceiverId: receiverId })
+    .remove({ senderId, receiverId })
     .write();
 
   res.status(204).send();
@@ -172,14 +172,14 @@ server.delete('/api/friendships/invitations', (req, res) => {
 });
 
 server.get('/api/friendships/invitations', (req, res) => {
-  const receiverId = parseInt(req.query.ReceiverId, 10);
+  const receiverId = parseInt(req.query.receiverId, 10);
 
   if (!receiverId) {
     return res.status(400).jsonp({error: "Missing ReceiverId parameter"});
   }
 
   const receiverInvitations = router.db.get('invitations')
-    .filter(invitation => invitation.ReceiverId === receiverId)
+    .filter(invitation => invitation.receiverId === receiverId)
     .value();
 
 
@@ -193,10 +193,9 @@ server.get('/api/friendships/invitations', (req, res) => {
 //Endpoint /api/friendships/invitations/approval
 server.post('/api/friendships/invitations/approval', (req, res) => {
   const { senderId, receiverId }= req.body;
-  console.log(senderId, receiverId);
   const invitation = router.db
     .get('invitations')
-    .find({SenderId: senderId, ReceiverId: receiverId})
+    .find({ senderId, receiverId })
     .value();
 
   if (!invitation) {
@@ -204,38 +203,38 @@ server.post('/api/friendships/invitations/approval', (req, res) => {
   }
 
   const friendships = router.db.get('friendships').value();
-  const newId = (friendships.length ? Math.max(...friendships.map(i => i.Id)) : 0) + 1;
+  const newId = (friendships.length ? Math.max(...friendships.map(i => i.id)) : 0) + 1;
 
   const newFriendship = {
-      Id: newId,
-      UserId: receiverId,
-      FriendId: senderId
+      id: newId,
+      userId: receiverId,
+      friendId: senderId
   }
 
 
   router.db.get('friendships').push(newFriendship).write();
 
-  router.db.get('invitations').remove({SenderId: senderId, ReceiverId: receiverId}).write();
+  router.db.get('invitations').remove({ senderId, receiverId}).write();
 
   res.status(200).jsonp(newFriendship);
 })
 
 //Endpoint /api/friendships
 server.get('/api/friendships', (req, res) => {
-  const userId = parseInt(req.query.UserId, 10);
+  const userId = parseInt(req.query.userId, 10);
 
   if (!userId) {
     return res.status(400).jsonp({error: "Missing UserId parameter"});
   }
 
   const userFriendships = router.db.get('friendships')
-    .filter(friendship => friendship.UserId === userId || friendship.FriendId === userId)
+    .filter(friendship => friendship.userId === userId || friendship.friendId === userId)
     .value();
 
   for (const friendship of userFriendships) {
-    if (friendship.FriendId === userId) {
-      friendship.FriendId = friendship.UserId;
-      friendship.UserId = userId;
+    if (friendship.friendId === userId) {
+      friendship.friendId = friendship.userId;
+      friendship.userId = userId;
     }
   }
   res.jsonp(userFriendships);

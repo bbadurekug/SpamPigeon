@@ -22,9 +22,6 @@ export interface FriendshipViewModel extends Friendship {
 })
 
 export class FriendshipsService {
-
-
-
   private http = inject(HttpClient);
   private userService = inject(UserViewModelService);
   private auth = inject(Auth);

@@ -1,48 +1,68 @@
 {
   "users": [
     {
-      "Id": 1,
-      "Nick": "testUser",
-      "DisplayedName": "testUser",
-      "Email": "example@mail.com",
-      "PasswordHash": "test",
-      "Bio": "example bio",
-      "Gender": 2,
-      "DateOfBirth": "2025-10-20T20:52:17.605Z",
-      "ImageData": "https://picsum.photos/200",
-      "IsAdmin": "false"
+      "id": 1,
+      "nick": "testUser",
+      "displayedName": "testUser",
+      "email": "example@mail.com",
+      "passwordHash": "test",
+      "bio": "example bio",
+      "gender": 2,
+      "dateOfBirth": "2025-10-20T20:52:17.605Z",
+      "imageData": "https://picsum.photos/200",
+      "isAdmin": "false"
     },
     {
-      "Id": 2,
-      "Nick": "hacker",
-      "DisplayedName": "hacker",
-      "Email": "example@mail.com",
-      "PasswordHash": "test",
-      "Bio": "example bio",
-      "Gender": 2,
-      "DateOfBirth": "2025-10-20T20:52:17.605Z",
-      "ImageData": "https://picsum.photos/200",
-      "IsAdmin": "false"
+      "id": 2,
+      "nick": "hacker",
+      "displayedName": "hacker",
+      "email": "example@mail.com",
+      "passwordHash": "test",
+      "bio": "example bio",
+      "gender": 2,
+      "dateOfBirth": "2025-10-20T20:52:17.605Z",
+      "imageData": "https://picsum.photos/200",
+      "isAdmin": "false"
     },
     {
-      "Id": 3,
-      "Nick": "pigeon",
-      "DisplayedName": "pigeon",
-      "Email": "example@mail.com",
-      "PasswordHash": "test",
-      "Bio": "example bio",
-      "Gender": 2,
-      "DateOfBirth": "2025-10-20T20:52:17.605Z",
-      "ImageData": "https://picsum.photos/200",
-      "IsAdmin": "false"
+      "id": 3,
+      "nick": "pigeon",
+      "displayedName": "pigeon",
+      "email": "example@mail.com",
+      "passwordHash": "test",
+      "bio": "example bio",
+      "gender": 2,
+      "dateOfBirth": "2025-10-20T20:52:17.605Z",
+      "imageData": "https://picsum.photos/200",
+      "isAdmin": "false"
     }
   ],
   "invitations": [],
   "friendships": [
     {
+      "id": 1,
+      "userId": 1,
+      "friendId": 3
+    },
+    {
+      "id": 2,
+      "userId": 1,
+      "friendId": 2
+    },
+    {
+      "id": 3,
+      "userId": 3,
+      "friendId": 2
+    }
+  ],
+  "settings": [
+    {
       "Id": 1,
-      "UserId": 1,
-      "FriendId": 2
+      "OwnerId": 1,
+      "Settings": {
+        "TestFeature1": true,
+        "TestFeature2": true
+      }
     }
   ],
   "nests": [
