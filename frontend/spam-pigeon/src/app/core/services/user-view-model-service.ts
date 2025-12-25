@@ -8,6 +8,7 @@ export interface UserViewModel {
   imageData: string;
 }
 
+
 @Injectable({
   providedIn: 'root',
 })
@@ -20,8 +21,8 @@ export class UserViewModelService {
       take(1),
       map(user => ({
         id,
-        displayedName: user.DisplayedName,
-        imageData: user.ImageData
+        displayedName: user.displayedName,
+        imageData: user.imageData
       }))
     );
   }

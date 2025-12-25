@@ -4,13 +4,13 @@ import { Observable } from 'rxjs';
 import { enviroment } from '../../../enviroments/enviroment';
 
 export interface User {
-  Nick: string;
-  DisplayedName: string;
-  Email: string;
-  Bio: string;
-  Gender: number;
-  DateOfBirth: string;
-  ImageData: string;
+  nick: string;
+  displayedName: string;
+  email: string;
+  bio: string;
+  gender: number;
+  dateOfBirth: string;
+  imageData: string;
 }
 
 @Injectable({

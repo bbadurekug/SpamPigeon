@@ -9,14 +9,14 @@ import { Auth } from './auth';
 import { FriendshipEventsService } from './events/friendship-events-service';
 
 export interface FriendshipInvitationOutgoing {
-  SenderId: number;
-  ReceiverNick: string;
+  senderId: number;
+  receiverNick: string;
 }
 
 export interface FriendshipInvitationIncoming {
-  SenderId: number;
-  ReceiverId: number;
-  CreatedAt: string;
+  senderId: number;
+  receiverId: number;
+  createdAt: string;
 }
 
 @Injectable({
@@ -45,9 +45,9 @@ export class InvitationsService {
       if (!params.userId) return of([]);
 
       return this.http.get<FriendshipInvitationIncoming[]>(`${this.apiUrl}/friendships/invitations`, {
-        params: { ReceiverId: params.userId.toString() }
+        params: { receiverId: params.userId.toString() }
       }).pipe(
-        switchMap(list => this.userViewModelService.enrichList(list, inv => inv.SenderId))
+        switchMap(list => this.userViewModelService.enrichList(list, inv => inv.senderId))
       );
     }
   });
@@ -58,5 +58,15 @@ export class InvitationsService {
       .pipe(
         tap(() => this.friendshipEventsService.notifyDataChange())
       );
+  }
+
+  rejectInvitation(senderId: number) : Observable<void> {
+    
+    const receiverId = this.auth.getUserId();
+
+    return this.http.delete<void>(`${this.apiUrl}/friendships/invitations`, {body: { senderId, receiverId }})
+    .pipe(
+      tap(() => this.friendshipEventsService.notifyDataChange())
+    )
   }
 }

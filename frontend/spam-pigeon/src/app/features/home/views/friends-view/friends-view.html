@@ -13,10 +13,7 @@
   }
 
   @for (friendship of friendshipsResource.value(); track friendship.user.id) {
-    <div class="friendship-item">
-      <img class="friendship-image" [src]="friendship.user.imageData">
-      <div class="friendship-username">{{friendship.user.displayedName}}</div>
-    </div>
+    <app-friendship-item-component [friendship]="friendship" (deleteFriend)="onDeleteFriend($event)"/>
   }
 
 </div>

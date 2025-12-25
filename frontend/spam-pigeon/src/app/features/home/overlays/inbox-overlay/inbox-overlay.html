@@ -15,14 +15,14 @@
           <div class="invitation-none">Brak nowych zaproszeń</div>
         } 
         @else {
-          @for (invitation of invitationsResource.value(); track invitation.SenderId) {
+          @for (invitation of invitationsResource.value(); track invitation.senderId) {
             <div class="invitations-item">
               <img class="invitation-image" [src]="invitation.user.imageData">
               <div class="invitation-username">{{invitation.user.displayedName}}</div>
-              <button class="icon-button" (click)="acceptInvitation(invitation.SenderId)">
+              <button class="icon-button" (click)="acceptInvitation(invitation.senderId)">
                 <ion-icon class="accept-icon" name="checkmark-circle"></ion-icon>
               </button>
-              <button class="icon-button" (click)="rejectInvitationFrom(invitation.SenderId)">
+              <button class="icon-button" (click)="rejectInvitationFrom(invitation.senderId)">
                 <ion-icon class="reject-icon" name="close-circle"></ion-icon>
               </button>
             </div>

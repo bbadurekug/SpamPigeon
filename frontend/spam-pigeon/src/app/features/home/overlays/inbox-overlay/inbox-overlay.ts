@@ -26,6 +26,6 @@ export class InboxOverlay implements OnInit {
   }
 
   rejectInvitationFrom(senderId: number) : void {
-    console.log(senderId);
+    this.invitationsService.rejectInvitation(senderId).subscribe();
   }
 }

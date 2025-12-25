@@ -1,5 +1,5 @@
 import { inject, Injectable } from '@angular/core';
-import { UserViewModelService } from './user-view-model-service';
+import { UserViewModel, UserViewModelService } from './user-view-model-service';
 import { enviroment } from '../../../enviroments/enviroment';
 import { BehaviorSubject, of, switchMap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
@@ -9,8 +9,12 @@ import { FriendshipEventsService } from './events/friendship-events-service';
 
 
 export interface Friendship {
-  UserId: number;
-  FriendId: number;
+  userId: number;
+  friendId: number;
+}
+
+export interface FriendshipViewModel extends Friendship {
+  user: UserViewModel;
 }
 
 @Injectable({
@@ -18,6 +22,9 @@ export interface Friendship {
 })
 
 export class FriendshipsService {
+
+
+
   private http = inject(HttpClient);
   private userService = inject(UserViewModelService);
   private auth = inject(Auth);
@@ -35,10 +42,15 @@ export class FriendshipsService {
       if (!params.userId) return of([]);
 
       return this.http.get<Friendship[]>(`${this.apiUrl}/friendships`, {
-        params: { UserId: params.userId.toString() }
+        params: { userId: params.userId.toString() }
       }).pipe(
-        switchMap(list => this.userService.enrichList(list, friend => friend.FriendId))
+        switchMap(list => this.userService.enrichList(list, friend => friend.friendId))
       );
       }
   });
+
+  
+  deleteFriend(friendId: number) {
+    throw new Error('Method not implemented.');
+  }
 }

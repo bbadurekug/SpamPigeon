@@ -11,11 +11,11 @@ server.use(middlewares);
 
 
 
-// ⏱ GLOBALNE OPÓŹNIENIE – np. 1.5s
+//GLOBALNE OPÓŹNIENIE – 0.5s
 server.use((req, res, next) => {
   setTimeout(() => {
     next()
-  }, 1500) });
+  }, 500) });
 
 // Endpoint /api/tokens
 server.post('/api/tokens', (req, res) => {
@@ -148,6 +148,29 @@ server.post('/api/friendships/invitations', (req, res) => {
 
 });
 
+server.delete('/api/friendships/invitations', (req, res) => {
+  
+  const { senderId, receiverId } = req.body;
+
+
+  const invitation = router.db
+    .get('invitations')
+    .find({ SenderId: senderId, ReceiverId: receiverId })
+    .value();
+
+  if (!invitation) {
+    return res.status(404).jsonp({ message: 'Invitation not found' });
+  }
+
+  router.db
+    .get('invitations')
+    .remove({ SenderId: senderId, ReceiverId: receiverId })
+    .write();
+
+  res.status(204).send();
+
+});
+
 server.get('/api/friendships/invitations', (req, res) => {
   const receiverId = parseInt(req.query.ReceiverId, 10);
 
@@ -163,6 +186,8 @@ server.get('/api/friendships/invitations', (req, res) => {
   res.jsonp(receiverInvitations);
 
 });
+
+
 
 
 //Endpoint /api/friendships/invitations/approval
