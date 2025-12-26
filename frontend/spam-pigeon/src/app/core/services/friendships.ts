@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { UserViewModel, UserViewModelService } from './user-view-model-service';
 import { enviroment } from '../../../enviroments/enviroment';
-import { BehaviorSubject, map, of, switchMap } from 'rxjs';
+import { BehaviorSubject, map, of, switchMap, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Auth } from './auth';
@@ -58,6 +58,11 @@ export class FriendshipsService {
 
   
   deleteFriend(friendId: number) {
-    throw new Error('Method not implemented.');
+    const userId = this.auth.getUserId();
+
+    return this.http.delete<void>(`${this.apiUrl}/friendships`, {body: { userId, friendId }})
+    .pipe(
+      tap(() => this.friendshipEventsService.notifyDataChange())
+    )
   }
 }

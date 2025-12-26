@@ -40,11 +40,6 @@
   "invitations": [],
   "friendships": [
     {
-      "id": 1,
-      "userId": 1,
-      "friendId": 3
-    },
-    {
       "id": 2,
       "userId": 1,
       "friendId": 2

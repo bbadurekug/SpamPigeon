@@ -20,8 +20,7 @@ export class FriendsView {
   }
 
   onDeleteFriend(friendId: number) {
-    // not implemented
-    //this.friendshipService.deleteFriend(friendId).subscribe();
+    this.friendshipService.deleteFriend(friendId).subscribe();
   }
 
 

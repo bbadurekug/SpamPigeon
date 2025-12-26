@@ -240,6 +240,36 @@ server.get('/api/friendships', (req, res) => {
   res.jsonp(userFriendships);
 });
 
+
+server.delete('/api/friendships', (req, res) => {
+  
+  const { userId, friendId } = req.body;
+
+
+  const friendship = router.db
+    .get('friendships')
+    .find(f => 
+      f.userId === userId && f.friendId === friendId ||
+      f.userId === friendId && f.friendId === userId
+    )
+    .value();
+
+  if (!friendship) {
+    return res.status(404).jsonp({ message: 'friendship not found' });
+  }
+
+  router.db
+    .get('friendships')
+    .remove(f => 
+      f.userId === userId && f.friendId === friendId ||
+      f.userId === friendId && f.friendId === userId
+    )
+    .write();
+
+  res.status(204).send();
+
+});
+
 server.use(router);
 
 server.listen(3000, () => {
