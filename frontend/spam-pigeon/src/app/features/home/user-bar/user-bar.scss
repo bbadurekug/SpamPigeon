@@ -12,11 +12,11 @@
 }
 
 .user-bar-background {
-    width: calc(100% - 2vh);
-    height: 5vh;
+    width: calc(100% - 6vh);
+    height: 3vh;
     background-color: $color-surface;
     border-radius: 3vh;
-    gap: 2vh;
+    gap: 1vh;
     padding: 2vh;
     display: flex;
     flex-direction: row;
@@ -33,14 +33,18 @@
     align-items: center;
 }
 
+.user-bar-user-name p {
+    font-size: 0.8em;
+}
+
 .user-bar-user:hover {
     background-color: $color-secondary;
     cursor: pointer;
 }
 
 .user-bar-user-icon {
-    width: 4vh;
-    height: 4vh;
+    width: 3vh;
+    height: 3vh;
 }
 
 .user-bar-icon {

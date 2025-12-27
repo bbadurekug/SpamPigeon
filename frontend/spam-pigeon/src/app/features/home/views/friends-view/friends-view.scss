@@ -1,14 +1,14 @@
 @use 'variables' as *;
 
 :host {
-  display: block;
-  width: 100%;
-  height: 100%;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
 }
 
 .friendships-container {
-  height: 100%;
-  width: 100%;
+  flex: 1;
   display: flex;
   flex-direction: column;
   font-size: 1em;
@@ -22,13 +22,20 @@
 }
 
 .friendships-header {
+  flex: 0 0 auto;
   font-size: 1.5em;
   font-weight: bold;
   margin: 1em;
   border-bottom: 0.1em solid $color-surface;
-  height: fit-content;
   padding: 0.5em 0.5em;
   padding-bottom: 1em;
+}
+
+.friedships-body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0 1em 1em;
 }
 
 .friendship-none {
