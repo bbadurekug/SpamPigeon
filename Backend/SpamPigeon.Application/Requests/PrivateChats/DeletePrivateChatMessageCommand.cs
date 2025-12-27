@@ -1,6 +1,8 @@
 ﻿using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using SpamPigeon.Application.Authentication;
+using SpamPigeon.Application.Extensions;
 using SpamPigeon.Database;
 using System;
 using System.Collections.Generic;
@@ -17,11 +19,28 @@ namespace SpamPigeon.Application.Requests.PrivateChats
 
     public class DeletePrivateChatMessageCommandValidator : AbstractValidator<DeletePrivateChatMessageCommand>
     {
-        public DeletePrivateChatMessageCommandValidator(IAppDbContext dbContext)
+        public DeletePrivateChatMessageCommandValidator(IAppDbContext dbContext, IAuthenticatedUserContext userContext)
         {
-            RuleFor(x => x.Id)
-                .MustAsync(async (id, _) => await dbContext.PrivateChatMessages.AnyAsync(x => x.Id == id))
-                .WithMessage("Private chat message does not exist");
+            RuleFor(x => x)
+                .CustomAsync(async (command, ctx, _) =>
+                {
+                    var authorId = await dbContext.PrivateChatMessages
+                        .Where(x => x.Id == command.Id)
+                        .Select(x => (long?)x.AuthorId)
+                        .FirstOrDefaultAsync();
+
+                    if (authorId is null)
+                    {
+                        ctx.AddAccessDeniedFailure();
+                        return;
+                    }
+
+                    var loggedUserId = userContext.UserId;
+                    var authorizationPassed = authorId == loggedUserId || await userContext.IsAdminLogged();
+
+                    if (!authorizationPassed)
+                        ctx.AddAccessDeniedFailure();
+                });
         }
     }
 

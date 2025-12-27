@@ -2,7 +2,9 @@
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.DTOs.Friendships;
+using SpamPigeon.Application.Extensions;
 using SpamPigeon.Database;
 using SpamPigeon.Database.Models;
 using System;
@@ -21,7 +23,7 @@ namespace SpamPigeon.Application.Requests.Friendships
 
     public class CreateFriendshipInvitationCommandValidator : AbstractValidator<CreateFriendshipInvitationCommand>
     {
-        public CreateFriendshipInvitationCommandValidator(IAppDbContext dbContext)
+        public CreateFriendshipInvitationCommandValidator(IAppDbContext dbContext, IAuthenticatedUserContext userContext)
         {
             RuleFor(x => x).CustomAsync(async (command, ctx, _) =>
             {
@@ -39,6 +41,13 @@ namespace SpamPigeon.Application.Requests.Friendships
                 if (command.SenderId == receiverId)
                 {
                     ctx.AddFailure("Receiver cannot be sender");
+                    return;
+                }
+
+                var authorizationPassed = command.SenderId == userContext.UserId || await userContext.IsAdminLogged();
+                if (!authorizationPassed)
+                {
+                    ctx.AddAccessDeniedFailure();
                     return;
                 }
 

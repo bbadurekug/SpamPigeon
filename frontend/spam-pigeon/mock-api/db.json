@@ -55,7 +55,7 @@
       "Id": 1,
       "OwnerId": 1,
       "Settings": {
-        "TestFeature1": true,
+        "TestFeature1": false,
         "TestFeature2": true
       }
     }
