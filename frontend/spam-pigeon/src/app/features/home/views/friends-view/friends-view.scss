@@ -18,7 +18,11 @@
 }
 
 .spinner-container {
-  margin: auto
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  margin: 5em;
 }
 
 .friendships-header {
