@@ -30,11 +30,20 @@
       "Id": 1,
       "OwnerId": 1,
       "Settings": {
-        "TestFeature1": true,
+        "TestFeature1": false,
         "TestFeature2": true
       }
     }
   ],
   "nests": [
+    {
+      "Id": 1,
+      "Name": "a",
+      "ImageData": null,
+      "OwnerId": 1,
+      "Members": [
+        1
+      ]
+    }
   ]
 }
