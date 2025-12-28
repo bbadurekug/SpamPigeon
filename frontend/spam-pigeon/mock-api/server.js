@@ -86,7 +86,7 @@ server.put('/api/users/:id/settings', (req, res) => {
 
 // Endpoint /api/nests
 server.get('/api/nests', (req, res) => {
-  const userId = parseInt(req.query.Members, 10);
+  const userId = parseInt(req.query.members, 10);
 
   if (!userId) {
     return res.status(400).jsonp({error: "Missing parameter"})

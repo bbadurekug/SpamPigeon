@@ -3,7 +3,7 @@
         <img class="side-bar-switch-button-icon" (click)="switchToOverviewScreen()" src="/assets/icons/logo.svg" alt="Switch between nests and private messages">
     </div>
     <div class="side-bar-group-list">
-        @for (nest of (userNests$ | async); track nest.Id) {
+        @for ( nest of nestsResource.value(); track nest.Id) {
             <div class="nest-item" (click)="selectNest(nest.Id)">
             @if (nest.Id === selectedNestId) {
                 <img class="selected-wing" src="/assets/icons/wing.svg"/>
