@@ -8,11 +8,11 @@
 .home-overview-side-bar {
     display: flex;
     flex-direction: column;
-    width: 15%;
-    height: 100%;
+    min-width: 15vw;
+    min-height: 95vh;
 }
 
 .home-overview-body {
-    width: 85%;
-    height: 100%;
+    min-width: 85%;
+    min-height: 100%;
 }

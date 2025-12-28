@@ -1,0 +1,49 @@
+<div class="private-chat-container">
+    <div class="message-screen-container">
+        <!--tutaj wiadomosci-->
+        <div class="message-top-bar">
+            <img class="message-top-bar-picture" src="/assets/icons/logo.svg" alt="User Icon"/>
+            <p class="message-top-bar-username">TestUser</p>
+            <ion-icon class="message-top-bar-icon" name="call"></ion-icon>
+            <ion-icon class="message-top-bar-icon" name="videocam"></ion-icon>
+        </div>
+        <div class="message-chat-history">
+            
+            <!--TODO for loop na kazda wiadomosc-->
+            @for (message of messages; track $index) {
+
+            }
+
+            <div class="message-single">
+                <div class="message-single-side">
+                    <img class="message-single-side-picture" src="/assets/icons/logo.svg" alt="User Icon"/>
+                </div>
+                <div class="message-single-content">
+                    <div class="message-single-content-info">
+                        <div class="message-single-content-name">
+                            TestUser
+                        </div>
+                        <div class="message-single-content-date">
+                            28.12.2025
+                        </div>
+                    </div>
+                    <div class="message-single-content-message">
+                        Witam!
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="message-send">
+            Send
+        </div>
+    </div>
+    <div class="chatter-info-container">
+        <!--infomacje o uzytkowniku z ktorym piszemy-->
+        <div class="chatter-info">
+            Other user
+        </div>
+        <div class="description-box">
+            Bio
+        </div>
+    </div>
+</div>
