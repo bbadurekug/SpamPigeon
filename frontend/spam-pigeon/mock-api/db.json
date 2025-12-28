@@ -37,14 +37,13 @@
       "isAdmin": "false"
     }
   ],
-  "invitations": [
-    {
-      "id": 1,
-      "senderId": 3,
-      "receiverId": 1
-    }
-  ],
+  "invitations": [],
   "friendships": [
+    {
+      "id": 2,
+      "userId": 1,
+      "friendId": 2
+    },
     {
       "id": 3,
       "userId": 3,

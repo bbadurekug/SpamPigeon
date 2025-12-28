@@ -32,7 +32,7 @@ export class InvitationsService {
   private apiUrl = enviroment.apiUrl;
 
   addInvitation(senderId: number, receiverNick: string): Observable<FriendshipInvitationOutgoing> {
-    return this.http.post<FriendshipInvitationOutgoing>(`${this.apiUrl}/friendships/invitations`, { senderId, receiverNick });
+    return this.http.post<FriendshipInvitationOutgoing>(`${this.apiUrl}/friendships/invitations`, { senderId, receiverNick }, {withCredentials: true});
   }
 
   readonly invitationsResource = rxResource({
@@ -45,7 +45,7 @@ export class InvitationsService {
       if (!params.userId) return of([]);
 
       return this.http.get<FriendshipInvitationIncoming[]>(`${this.apiUrl}/friendships/invitations`, {
-        params: { receiverId: params.userId.toString() }
+        params: { receiverId: params.userId.toString() }, withCredentials: true
       }).pipe(
         switchMap(list => this.userViewModelService.enrichList(list, inv => inv.senderId))
       );
@@ -54,7 +54,7 @@ export class InvitationsService {
 
 
   approveInvitation(senderId: number) : Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/friendships/invitations/approval`, {senderId, receiverId: this.auth.getUserId()})
+    return this.http.post<void>(`${this.apiUrl}/friendships/invitations/approval`, {senderId, receiverId: this.auth.getUserId()}, {withCredentials: true})
       .pipe(
         tap(() => this.friendshipEventsService.notifyDataChange())
       );
@@ -64,7 +64,7 @@ export class InvitationsService {
     
     const receiverId = this.auth.getUserId();
 
-    return this.http.delete<void>(`${this.apiUrl}/friendships/invitations`, {body: { senderId, receiverId }})
+    return this.http.delete<void>(`${this.apiUrl}/friendships/invitations`, {body: { senderId, receiverId }, withCredentials: true},)
     .pipe(
       tap(() => this.friendshipEventsService.notifyDataChange())
     )

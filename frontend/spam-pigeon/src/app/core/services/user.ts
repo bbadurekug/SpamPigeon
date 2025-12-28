@@ -23,7 +23,7 @@ export class UserService {
   constructor(private http: HttpClient) {}
 
   getUserData(userId: number): Observable<User> {
-    return this.http.get<User>(`${this.apiUrl}/users/${userId}`);
+    return this.http.get<User>(`${this.apiUrl}/users/${userId}`, {withCredentials: true});
   }
 
 }

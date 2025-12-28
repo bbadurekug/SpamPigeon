@@ -43,7 +43,7 @@ export class FriendshipsService {
       if (!params.userId) return of([]);
 
       return this.http.get<Friendship[]>(`${this.apiUrl}/friendships`, {
-        params: { userId: params.userId.toString() }
+        params: { userId: params.userId.toString() }, withCredentials: true
       }).pipe(
         map(list => 
           list.map(f => ({
@@ -60,7 +60,7 @@ export class FriendshipsService {
   deleteFriend(friendId: number) {
     const userId = this.auth.getUserId();
 
-    return this.http.delete<void>(`${this.apiUrl}/friendships`, {body: { userId, friendId }})
+    return this.http.delete<void>(`${this.apiUrl}/friendships`, {body: { userId, friendId }, withCredentials: true})
     .pipe(
       tap(() => this.friendshipEventsService.notifyDataChange())
     )
