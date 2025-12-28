@@ -1,0 +1,11 @@
+<div class="home-screen-outlet-container">
+    @switch (activeScreen()) {
+        @case ("overview") {
+            <app-home-overview-outlet />
+        }
+        @case ("channel") {
+            <app-channel-screen />
+        }
+    }
+    <!--if pressed on channel, load channel-screen, else load home-overview-outlet-->
+</div>

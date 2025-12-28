@@ -16,7 +16,6 @@ namespace SpamPigeon.WebAPI.Controllers
             _mediator = mediator;
         }
 
-        [AllowAnonymous]
         [HttpPost]
         public async Task<IActionResult> CreateToken([FromBody] CreateTokenCommand command)
         {
@@ -24,7 +23,6 @@ namespace SpamPigeon.WebAPI.Controllers
             return Ok(new { userId });
         }
 
-        [Authorize]
         [HttpDelete]
         public async Task<IActionResult> DeleteToken()
         {

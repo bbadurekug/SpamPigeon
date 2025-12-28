@@ -1,6 +1,8 @@
 ﻿using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using SpamPigeon.Application.Authentication;
+using SpamPigeon.Application.Extensions;
 using SpamPigeon.Database;
 using System;
 using System.Collections.Generic;
@@ -18,11 +20,16 @@ namespace SpamPigeon.Application.Requests.Friendships
 
     public class DeleteFriendshipInvitationCommandValidator : AbstractValidator<DeleteFriendshipInvitationCommand>
     {
-        public DeleteFriendshipInvitationCommandValidator(IAppDbContext dbContext)
+        public DeleteFriendshipInvitationCommandValidator(IAppDbContext dbContext, IAuthenticatedUserContext userContext)
         {
             RuleFor(x => x)
-                .MustAsync(async (command, _) => await dbContext.FriendshipInvitations.AnyAsync(x => x.SenderId == command.SenderId && x.ReceiverId == command.ReceiverId))
-                .WithMessage("Invitation from sender to receiver does not exist");
+                .MustAsync(async (command, _) => await userContext.IsLoggedUserOrAdmin(command.SenderId, command.ReceiverId))
+                .WithAccessDeniedMessage()
+                .DependentRules(() =>
+                    RuleFor(x => x)
+                        .MustAsync(async (command, _) => await dbContext.FriendshipInvitations.AnyAsync(x => x.SenderId == command.SenderId && x.ReceiverId == command.ReceiverId))
+                        .WithAccessDeniedMessage()
+                );
         }
     }
 
