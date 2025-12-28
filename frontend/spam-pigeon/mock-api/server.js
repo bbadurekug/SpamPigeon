@@ -130,14 +130,10 @@ server.post('/api/nests', (req, res) => {
 server.post('/api/friendships/invitations', (req, res) => {
   const { senderId, receiverNick } = req.body;
 
-  const invitations = router.db.get('invitations').value();
-  const newId = (invitations.length ? Math.max(...invitations.map(i => i.id)) : 0) + 1;
-
   const receiver = router.db.get('users').find({nick: receiverNick}).value();
   const receiverId = receiver.id;
 
   const newInvitation = {
-    id: newId,
     senderId,
     receiverId,
   }
@@ -231,12 +227,6 @@ server.get('/api/friendships', (req, res) => {
     .filter(friendship => friendship.userId === userId || friendship.friendId === userId)
     .value();
 
-  for (const friendship of userFriendships) {
-    if (friendship.friendId === userId) {
-      friendship.friendId = friendship.userId;
-      friendship.userId = userId;
-    }
-  }
   res.jsonp(userFriendships);
 });
 

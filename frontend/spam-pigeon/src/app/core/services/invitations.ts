@@ -64,7 +64,7 @@ export class InvitationsService {
     
     const receiverId = this.auth.getUserId();
 
-    return this.http.delete<void>(`${this.apiUrl}/friendships/invitations`, {body: { senderId, receiverId }, withCredentials: true},)
+    return this.http.delete<void>(`${this.apiUrl}/friendships/invitations`, {body: { senderId, receiverId }, withCredentials: true})
     .pipe(
       tap(() => this.friendshipEventsService.notifyDataChange())
     )

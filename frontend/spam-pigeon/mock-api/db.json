@@ -40,14 +40,19 @@
   "invitations": [],
   "friendships": [
     {
-      "id": 2,
+      "id": 3,
+      "userId": 3,
+      "friendId": 2
+    },
+    {
+      "id": 4,
       "userId": 1,
       "friendId": 2
     },
     {
-      "id": 3,
+      "id": 5,
       "userId": 3,
-      "friendId": 2
+      "friendId": 1
     }
   ],
   "settings": [
