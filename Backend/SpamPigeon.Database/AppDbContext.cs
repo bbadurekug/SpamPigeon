@@ -16,6 +16,10 @@ namespace SpamPigeon.Database
         public DbSet<FriendshipInvitation> FriendshipInvitations { get; set; }
         public DbSet<PrivateChat> PrivateChats { get; set; }
         public DbSet<PrivateChatMessage> PrivateChatMessages { get; set; }
+        public DbSet<Nest> Nests { get; set; }
+        public DbSet<NestUser> NestUsers { get; set; }
+        public DbSet<NestTextChannel> NestTextChannels { get; set; }
+        public DbSet<NestTextChannelMessage> NestTextChannelMessages { get; set; }
 
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) 
         { 

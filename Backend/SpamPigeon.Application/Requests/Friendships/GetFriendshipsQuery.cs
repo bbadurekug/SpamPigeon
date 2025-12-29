@@ -31,7 +31,7 @@ namespace SpamPigeon.Application.Requests.Friendships
                 .WithMessage($"Property '{nameof(GetFriendshipsQuery.FriendId)}' must be provided with '{nameof(GetFriendshipsQuery.UserId)}'")
                 .DependentRules(() =>
                     RuleFor(x => x)
-                        .MustAsync(async (command, _) => await userContext.IsLoggedUserOrAdmin(command.UserId, command.FriendId))
+                        .MustAsync(async (query, _) => await userContext.IsLoggedUserOrAdmin(query.UserId, query.FriendId))
                         .WithAccessDeniedMessage()
                 );
         }

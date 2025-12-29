@@ -1,8 +1,10 @@
 ﻿using AutoMapper;
 using SpamPigeon.Application.DTOs.Friendships;
+using SpamPigeon.Application.DTOs.Nests;
 using SpamPigeon.Application.DTOs.PrivateChats;
 using SpamPigeon.Application.DTOs.Users;
 using SpamPigeon.Application.Requests.Friendships;
+using SpamPigeon.Application.Requests.Nests;
 using SpamPigeon.Application.Requests.PrivateChats;
 using SpamPigeon.Application.Requests.Users;
 using SpamPigeon.Database.Models;
@@ -31,6 +33,13 @@ namespace SpamPigeon.Application.Mapping
             CreateMap<InitPrivateChatMessageDTO, PrivateChatMessage>();
             CreateMap<CreatePrivateChatMessageCommand, PrivateChatMessage>();
             CreateMap<UpdatePrivateChatMessageCommand, PrivateChatMessage>();
+
+            CreateMap<Nest, NestDTO>();
+            CreateMap<NestUser, NestUserDTO>();
+            CreateMap<NestTextChannel, NestTextChannelDTO>();
+            CreateMap<NestTextChannelMessage, NestTextChannelMessageDTO>();
+            CreateMap<CreateNestCommand, Nest>();
+            // TODO: Add mappings
         }
     }
 }

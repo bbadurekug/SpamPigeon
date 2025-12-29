@@ -25,21 +25,21 @@ namespace SpamPigeon.Application.Requests.PrivateChats
         public GetPrivateChatMessagesQueryValidator(IAppDbContext dbContext, IAuthenticatedUserContext userContext)
         {
             RuleFor(x => x)
-                .CustomAsync(async (command, ctx, _) =>
+                .CustomAsync(async (query, ctx, _) =>
                 {
                     var authorizationPassed = false;
 
-                    if (command.PrivateChatId is null)
+                    if (query.PrivateChatId is null)
                     {
-                        authorizationPassed = await userContext.IsLoggedUserOrAdmin(command.UserId);
+                        authorizationPassed = await userContext.IsLoggedUserOrAdmin(query.UserId);
                     }
                     else
                     {
-                        var isChatExist = await dbContext.PrivateChats.AnyAsync(x => x.Id == command.PrivateChatId);
+                        var isChatExist = await dbContext.PrivateChats.AnyAsync(x => x.Id == query.PrivateChatId);
                         if (!isChatExist)
                             return; // query returns empty collection when filters are ids which are not related to existing entities so validation should pass in this case
 
-                        var isLoggedUserMemberOfChat = await dbContext.PrivateChats.AnyAsync(x => x.Id == command.PrivateChatId && (x.User1Id == userContext.UserId || x.User2Id == userContext.UserId));
+                        var isLoggedUserMemberOfChat = await dbContext.PrivateChats.AnyAsync(x => x.Id == query.PrivateChatId && (x.User1Id == userContext.UserId || x.User2Id == userContext.UserId));
                         authorizationPassed = isLoggedUserMemberOfChat || await userContext.IsAdminLogged();
                     }
 

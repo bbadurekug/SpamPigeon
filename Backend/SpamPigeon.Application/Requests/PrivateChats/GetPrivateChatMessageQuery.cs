@@ -24,10 +24,10 @@ namespace SpamPigeon.Application.Requests.PrivateChats
         public GetPrivateChatMessageQueryValidator(IAppDbContext dbContext, IAuthenticatedUserContext userContext)
         {
             RuleFor(x => x)
-                .CustomAsync(async (command, ctx, _) =>
+                .CustomAsync(async (query, ctx, _) =>
                 {
                     var usersIds = await dbContext.PrivateChats
-                        .Where(x => x.Messages.Any(y => y.Id == command.Id))
+                        .Where(x => x.Messages.Any(y => y.Id == query.Id))
                         .Select(x => new { x.User1Id, x.User2Id })
                         .FirstOrDefaultAsync();
 
