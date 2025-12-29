@@ -1,0 +1,20 @@
+<div class="nest-sidebar-container">
+    <div class="nest-info-container">
+        <div class="nest-title">{{ nestResource.value()?.Name }}</div>
+    </div>
+    <div class="channels-container">
+        <div class="channels-header">
+            <div class="channels-title">Kanały tekstowe</div>
+            <button class="icon-button" (click)="openAddChannelDialog()" >
+                <ion-icon class="channel-add-icon" name="add"></ion-icon>
+            </button>
+        </div>
+        
+        @for ( channel of channelsResource.value() ; track channel.Name ) {
+            <div class="channel-item">
+                <div class="channel-name">{{ channel.Name }}</div>
+            </div>
+            
+        }
+    </div>
+</div>

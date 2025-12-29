@@ -4,6 +4,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { AddNestDialog } from '../dialogs/add-nest-dialog/add-nest-dialog';
 import { HomeScreen } from '../../../core/services/home-screen';
 import { IonIcon } from "@ionic/angular/standalone";
+import { NestsEventsService } from '../../../core/services/events/nests-events-service';
 
 @Component({
   selector: 'app-side-bar',
@@ -18,30 +19,30 @@ export class SideBar implements OnInit {
   private nestsService = inject(Nests);
   private matDialog = inject(MatDialog);
   private homeScreen = inject(HomeScreen);
+  private nestEventsService = inject(NestsEventsService);
 
   protected nestsResource = this.nestsService.nestsResource;
-
-  selectedNestId: number | null = null;
+  protected selectedNestId = this.nestEventsService.selectedNest;
 
   ngOnInit(): void {
     this.nestsResource.reload();
   }
 
   switchToOverviewScreen(): void {
-    this.selectedNestId = null;
+    this.nestEventsService.changeSelectedNest(null);
     this.homeScreen.activeScreen.set("overview");
   }
 
-  swtichToChannelScreen(): void {
-    this.homeScreen.activeScreen.set("channel");
+  swtichToNestScreen(): void {
+    this.homeScreen.activeScreen.set("nest");
   }
 
   openAddNestDialog(): void {
     this.matDialog.open(AddNestDialog);
   }
 
-  selectNest(NestId: number): void {
-    this.selectedNestId = NestId;
+  selectNest(nestId: number): void {
+    this.nestEventsService.changeSelectedNest(nestId);
   }
 
 }

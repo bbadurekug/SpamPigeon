@@ -1,7 +1,7 @@
 import { Component, inject } from '@angular/core';
 import { SearchBar } from '../search-bar/search-bar';
 import { MessageBar } from '../message-bar/message-bar';
-import { HomeOverview } from '../../../core/services/home-overview';
+import { HomeOverview } from '../../../../core/services/home-overview';
 
 @Component({
   selector: 'app-home-overview-outlet',

@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ChannelScreen } from './channel-screen';
+import { NestOutlet } from './nest-outlet';
 
-describe('ChannelScreen', () => {
-  let component: ChannelScreen;
-  let fixture: ComponentFixture<ChannelScreen>;
+describe('NestOutlet', () => {
+  let component: NestOutlet;
+  let fixture: ComponentFixture<NestOutlet>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [ChannelScreen]
+      imports: [NestOutlet]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(ChannelScreen);
+    fixture = TestBed.createComponent(NestOutlet);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

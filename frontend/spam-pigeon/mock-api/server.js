@@ -105,6 +105,22 @@ server.get('/api/nests', (req, res) => {
   res.jsonp(userNests);
 });
 
+server.get('/api/nests/:id', (req, res) => {
+  const nestId = parseInt(req.params.id, 10);
+
+  if (Number.isNaN(nestId)) {
+    return res.status(400).jsonp({ error: 'Invalid parameters' });
+  }
+
+  const nest = router.db.get('nests').find({ Id: nestId }).value();
+
+  if (!nest) {
+    return res.status(404).jsonp({ error: 'Nest not found' });
+  }
+
+  res.jsonp(nest);
+});
+
 server.post('/api/nests', (req, res) => {
   const { ownerId, nestImageData, nestName } = req.body;
 
@@ -230,6 +246,58 @@ server.post('/api/nests/join', (req, res) => {
 
   res.status(200).jsonp(newMember);
 })
+
+server.get('/api/nests/:nestId/channels', (req, res) => {
+  const nestId = parseInt(req.params.nestId, 10);
+
+  if (Number.isNaN(nestId)) {
+    return res.status(400).jsonp({ error: 'Invalid parameters' });
+  }
+
+  const nest = router.db.get('nests')
+    .find({ Id: nestId })
+    .value();
+
+  if (!nest) {
+    return res.status(404).jsonp({ error: 'Nest not found' });
+  }
+
+  const channels = router.db.get('channels')
+    .filter({ NestId: nestId })
+    .value()
+
+  
+  res.jsonp(channels);
+})
+
+server.post('/api/nests/:nestId/channels', (req, res) => {
+  const nestId = parseInt(req.params.nestId, 10);
+  const { channelName, channelType } = req.body;
+  console.log("name" + channelName);
+
+  if (Number.isNaN(nestId)) {
+    return res.status(400).jsonp({ error: 'Invalid parameters' });
+  }
+
+  const nest = router.db.get('nests')
+    .find({ Id: nestId })
+    .value();
+
+  if (!nest) {
+    return res.status(404).jsonp({ error: 'Nest not found' });
+  }
+
+  const newChannel = {
+    NestId: nestId,
+    Name: channelName,
+    Type: channelType
+  }
+
+  router.db.get('channels').push(newChannel).write();
+
+  res.status(200).jsonp(newChannel);
+}) 
+
 
 server.use(router);
 

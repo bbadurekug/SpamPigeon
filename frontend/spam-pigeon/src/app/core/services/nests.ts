@@ -42,10 +42,18 @@ export class Nests {
     }
   });
 
+  readonly nestResource = rxResource({
+    params: () => ({ nestId: this.nestsEventsService.selectedNest() }),
+    stream: ({ params }) => {
+      if (!params.nestId || params.nestId == null) return of(null);
+      return this.http.get<Nest>(`${this.apiUrl}/nests/${params.nestId}`, {withCredentials: true});
+    }
+  });
+
   addNest(ownerId: number | null, nestName: string, nestImageData: string | null): Observable<void> {
     return this.http.post<void>(`${this.apiUrl}/nests`, { ownerId, nestName, nestImageData }, { withCredentials: true })
     .pipe(
-      tap(() => this.nestsEventsService.notifyDataChange())
+      tap(() => this.nestsEventsService.notifyNestDataChange())
     )
   }
 

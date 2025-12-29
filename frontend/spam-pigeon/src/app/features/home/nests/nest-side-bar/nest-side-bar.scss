@@ -1,0 +1,19 @@
+@use 'variables' as *;
+
+.nest-sidebar-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+}
+
+.channels-container {
+    display: flex;
+    flex-direction: column;
+    gap: 1em;
+}
+
+.channels-header {
+    display: flex;
+    flex-direction: row;
+    gap: 1em;
+}
