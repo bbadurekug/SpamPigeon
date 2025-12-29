@@ -1,10 +1,10 @@
 import { Component, inject, OnInit } from '@angular/core';
 import { Nests } from '../../../core/services/nests';
 import { MatDialog } from '@angular/material/dialog';
-import { AddNestDialog } from '../dialogs/add-nest-dialog/add-nest-dialog';
 import { HomeScreen } from '../../../core/services/home-screen';
 import { IonIcon } from "@ionic/angular/standalone";
 import { NestsEventsService } from '../../../core/services/events/nests-events-service';
+import { AddNestDialog } from '../dialogs/add-nest-dialog/add-nest-dialog';
 
 @Component({
   selector: 'app-side-bar',

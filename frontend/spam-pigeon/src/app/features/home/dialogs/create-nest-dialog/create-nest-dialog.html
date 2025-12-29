@@ -1,0 +1,17 @@
+<div class="page">
+  <p>Stwórz <span class="accent">gniazdko!</span></p>
+  <form class="form-container" (ngSubmit)="onAddNest()">
+
+    <input type="text" placeholder="Nazwa gniazda" [(ngModel)]="nestName" name="nestName" required="">
+    <input id="fileInput" type="file" accept="image/*" (change)="onFileSelected($event)" hidden/>
+    <label for="fileInput" class="button clickable custom-file-button">
+      Wybierz obraz
+    </label>
+    @if (nestImage) {
+      <p>Wybrany <span class="accent">obraz:</span></p>
+      <img class="preview" [src]="previewImageData"/>
+    }
+
+    <button class="button clickable" type="submit">Stwórz gniazdko</button>
+  </form>
+</div>

@@ -53,12 +53,7 @@
     {
       "MemberId": 1,
       "NestId": 1,
-      "Role": "owner"
-    },
-    {
-      "MemberId": 1,
-      "NestId": 2,
-      "Role": "owner"
+      "Role": "member"
     }
   ],
   "channels": [

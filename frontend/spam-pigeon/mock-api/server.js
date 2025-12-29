@@ -213,8 +213,7 @@ server.get('/api/nests/:nestId/members', (req, res) => {
 })
 
 server.post('/api/nests/join', (req, res) => {
-  const { joinCode } = req.body;
-  const userId = parseInt(req.query.userId, 10);
+  const { userId, joinCode } = req.body;
 
   if (!joinCode || Number.isNaN(userId)) {
     return res.status(400).jsonp({ error: 'Invalid parameters' });

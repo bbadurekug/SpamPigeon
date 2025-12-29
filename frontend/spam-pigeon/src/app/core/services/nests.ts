@@ -57,4 +57,12 @@ export class Nests {
     )
   }
 
+  joinToNest(joinCode: string): Observable<void> {
+    const userId = this.auth.getUserId();
+    return this.http.post<void>(`${this.apiUrl}/nests/join`, { userId, joinCode }, {withCredentials: true})
+    .pipe(
+      tap(() => this.nestsEventsService.notifyNestDataChange())
+    );
+  }
+
 }
