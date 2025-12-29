@@ -1,6 +1,7 @@
 const { channel } = require('diagnostics_channel');
 const jsonServer = require('json-server');
 const path = require('path');
+const crypto = require('crypto');
 
 const server = jsonServer.create();
 const router = jsonServer.router(path.join(__dirname, 'db.json'));
@@ -86,14 +87,19 @@ server.put('/api/users/:id/settings', (req, res) => {
 
 // Endpoint /api/nests
 server.get('/api/nests', (req, res) => {
-  const userId = parseInt(req.query.members, 10);
+  const userId = parseInt(req.query.userId, 10);
 
   if (!userId) {
     return res.status(400).jsonp({error: "Missing parameter"})
   }
 
+  const userNestsIds = router.db.get('nestsMembers')
+    .filter(member => member.MemberId === userId)
+    .map(m => m.NestId)
+    .value();
+
   const userNests = router.db.get('nests')
-    .filter(nest => nest.Members.includes(userId))
+    .filter(nest => userNestsIds.includes(nest.Id))
     .value();
 
   res.jsonp(userNests);
@@ -103,19 +109,126 @@ server.post('/api/nests', (req, res) => {
   const { ownerId, nestImageData, nestName } = req.body;
 
   const nests = router.db.get('nests').value();
-  const newId = (nests.length ? Math.max(...nests.map(c => c.Id)) : 0) + 1;
+  const newNestId = (nests.length ? Math.max(...nests.map(n => n.Id)) : 0) + 1;
+  const joinCode = crypto.randomBytes(4).toString('hex');
 
   const newNest = {
-    Id: newId,
+    Id: newNestId,
     Name: nestName,
     ImageData: nestImageData,
-    OwnerId: ownerId,
-    Members: [ownerId]
+    JoinCode: joinCode
+  }
+
+  const newNestMember = {
+    MemberId: ownerId,
+    NestId: newNestId,
+    Role: "owner"
+  }
+
+  const newChannel = {
+    NestId: newNestId,
+    Name: "general",
+    Type: "text"
   }
 
   router.db.get('nests').push(newNest).write();
+  router.db.get('nestsMembers').push(newNestMember).write();
+  router.db.get('channels').push(newChannel).write();
 
   res.status(201).jsonp(newNest);
+})
+
+server.delete('/api/nests/:nestId', (req, res) => {
+  const nestId = parseInt(req.params.nestId, 10);
+  const userId = parseInt(req.query.userId, 10);
+
+  if (Number.isNaN(nestId) || Number.isNaN(userId)) {
+    return res.status(400).jsonp({ error: 'Invalid parameters' });
+  }
+
+  const nest = router.db.get('nests')
+    .find({ Id: nestId })
+    .value();
+
+  if (!nest) {
+    return res.status(404).jsonp({ error: 'Nest not found' });
+  }
+
+  const ownerRelation = router.db.get('nestsMembers')
+    .find({ NestId: nestId, MemberId: userId, Role: 'owner' })
+    .value();
+
+  if (!ownerRelation) {
+    return res.status(400).jsonp({ error: 'Access denied' });
+  }
+
+  router.db.get('nests')
+    .remove({ Id: nestId })
+    .write();
+
+  router.db.get('nestsMembers')
+    .remove({ NestId: nestId })
+    .write();
+
+  res.status(200).send()
+})
+
+server.get('/api/nests/:nestId/members', (req, res) => {
+  const nestId = parseInt(req.params.nestId, 10);
+
+  if (Number.isNaN(nestId)) {
+    return res.status(400).jsonp({ error: 'Invalid parameters' });
+  }
+
+  const nest = router.db.get('nests')
+    .find({ Id: nestId })
+    .value();
+
+  if (!nest) {
+    return res.status(404).jsonp({ error: 'Nest not found' });
+  }
+
+  const members = router.db.get('nestsMembers')
+    .filter({ NestId: nestId })
+    .value()
+
+  
+  res.jsonp(members);
+})
+
+server.post('/api/nests/join', (req, res) => {
+  const { joinCode } = req.body;
+  const userId = parseInt(req.query.userId, 10);
+
+  if (!joinCode || Number.isNaN(userId)) {
+    return res.status(400).jsonp({ error: 'Invalid parameters' });
+  }
+
+  const nest = router.db.get('nests')
+    .find({ JoinCode: joinCode })
+    .value();
+
+  if (!nest) {
+    return res.status(404).jsonp({ error: 'Nest not found' });
+  }
+
+  const existingMember = router.db.get('nestsMembers')
+    .find({ NestId: nest.Id, MemberId: userId })
+    .value();
+  
+  if (existingMember) {
+    return res.status(400).jsonp({ error: 'Already a member' });
+  }
+
+  const newMember = {
+    MemberId: userId,
+    NestId: nest.Id,
+    Role: "member"
+  }
+
+  router.db.get('nestsMembers').push(newMember).write();
+
+  res.status(200).jsonp(newMember);
 })
 
 server.use(router);
