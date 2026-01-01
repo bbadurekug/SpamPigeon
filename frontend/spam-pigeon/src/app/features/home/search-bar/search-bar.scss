@@ -35,3 +35,7 @@
     border: none;
     outline: none;
 }
+
+.search-bar-message:not(:placeholder-shown) {
+    color: $color-primary;
+}
