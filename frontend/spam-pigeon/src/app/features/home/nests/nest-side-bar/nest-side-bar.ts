@@ -16,6 +16,7 @@ export class NestSideBar implements OnInit{
   private nestsService = inject(Nests);
   private channelsService = inject(Channels);
   private matDialog = inject(MatDialog);
+  private nestEventsService = inject(NestsEventsService);
 
   protected nestResource = this.nestsService.nestResource;
   protected channelsResource = this.channelsService.channelsResource;
@@ -25,7 +26,11 @@ export class NestSideBar implements OnInit{
     this.channelsResource.reload();
   }
 
-  openAddChannelDialog() {
+  openAddChannelDialog() : void {
     this.matDialog.open(AddChannelDialog);
+  }
+
+  selectChannel(channelId: number) : void {
+    this.nestEventsService.changeSelectedChannel(channelId);
   }
 }

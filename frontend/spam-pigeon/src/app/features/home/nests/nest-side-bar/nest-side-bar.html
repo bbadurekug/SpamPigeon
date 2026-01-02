@@ -2,19 +2,24 @@
     <div class="nest-info-container">
         <div class="nest-title">{{ nestResource.value()?.Name }}</div>
     </div>
-    <div class="channels-container">
-        <div class="channels-header">
-            <div class="channels-title">Kanały tekstowe</div>
-            <button class="icon-button" (click)="openAddChannelDialog()" >
-                <ion-icon class="channel-add-icon" name="add"></ion-icon>
-            </button>
+    <div class="spacer"></div>
+    <div class="channels-header">
+        <div class="channels-title">Kanały</div>
+        <div role="button" class="channel-add-icon-background" (click)="openAddChannelDialog()" >
+            <ion-icon class="channel-add-icon" name="add-circle"></ion-icon>
         </div>
-        
-        @for ( channel of channelsResource.value() ; track channel.Name ) {
-            <div class="channel-item">
+    </div>
+    <div class="spacer"></div>
+    <div class="channels-container">
+        @for ( channel of channelsResource.value() ; track channel.Type ) {
+            <div class="channel-item" [class.selected]="channel.Name ">
+                @if ( channel.Type === "text") {
+                    <img class="channel-icon" src="/assets/icons/wing.svg"/>
+                } @else { 
+                    <img class="channel-icon" src="/assets/icons/beak.svg"/>
+                }
                 <div class="channel-name">{{ channel.Name }}</div>
             </div>
-            
         }
     </div>
 </div>

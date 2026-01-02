@@ -54,6 +54,11 @@
       "MemberId": 1,
       "NestId": 1,
       "Role": "member"
+    },
+    {
+      "MemberId": 1,
+      "NestId": 2,
+      "Role": "member"
     }
   ],
   "channels": [
@@ -86,6 +91,11 @@
       "NestId": 2,
       "Name": "channeltest",
       "Type": "text"
+    },
+    {
+      "NestId": 2,
+      "Name": "fajnyChannel",
+      "Type": "voice"
     }
   ]
 }
