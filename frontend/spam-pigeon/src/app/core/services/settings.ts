@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { enviroment } from '../../../enviroments/enviroment';
 import { Observable, tap } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpRequest, httpResource } from '@angular/common/http';
 
 export interface ISettingsJSON {
   TestFeature1: boolean,
@@ -25,11 +25,13 @@ export class Settings {
 
   private http = inject(HttpClient)
 
-  //nie jest pewien, czy tak jest OK
-
   getUserSettings(id: number): Observable<ISettings> {
     return this.http.get<ISettings>(`${this.apiUrl}/users/${id}/settings`);
   }
+
+  userSettingsResource = (id : number) => httpResource<ISettings>(
+    () => `${this.apiUrl}/users/${id}/settings`
+  );
 
   updateUserSettings(newSettings: ISettings): Observable<ISettings> {
     return this.http.put<ISettings>(`${this.apiUrl}/users/${newSettings.OwnerId}/settings`, newSettings);
