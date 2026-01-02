@@ -95,22 +95,23 @@ server.put('/api/users/:id/settings', (req, res) => {
 
 // Endpoint /api/nests
 server.get('/api/nests', (req, res) => {
-  const userId = parseInt(req.query.userId, 10);
+  const ownerId = parseInt(req.query.ownerId, 10);
+  const memberId = parseInt(req.query.memberId, 10);
 
-  if (!userId) {
-    return res.status(400).jsonp({error: "Missing parameter"})
+  if (!ownerId && !memberId) {
+    return res.status(400).jsonp({error: "Missing parameters"})
   }
 
-  const userNestsIds = router.db.get('nestsMembers')
-    .filter(member => member.MemberId === userId)
-    .map(m => m.NestId)
-    .value();
+  const nests = router.db.get('nests').value();
+  const nestsUsers = router.db.get('nestsUsers').value();
 
-  const userNests = router.db.get('nests')
-    .filter(nest => userNestsIds.includes(nest.Id))
-    .value();
+  const filteredNests = nests.filter(nest => {
+    const ownerMatch = !ownerId || nest.OwnerId === ownerId;
+    const memberMatch = !memberId || nestsUsers.some(u => u.NestId === nest.Id && u.MemberId === memberId);
+    return ownerMatch && memberMatch
+  })
 
-  res.jsonp(userNests);
+  res.jsonp(filteredNests);
 });
 
 server.get('/api/nests/:id', (req, res) => {
@@ -129,35 +130,56 @@ server.get('/api/nests/:id', (req, res) => {
   res.jsonp(nest);
 });
 
+server.put('/api/nests/', (req, res) => {
+  const { id, name, ownerId, imageData } = req.body;
+
+  const nest = router.db.get('nests').find({ Id: id }).value();
+
+  if (!nest) {
+    return res.status(404).jsonp({ error: 'Nest not found' })
+  }
+
+  if (name !== undefined) nest.Name = name;
+  if (ownerId !== undefined) nest.OwnerId = ownerId;
+  if (imageData !== undefined) nest.ImageData = nestImageData;
+
+  router.db.get('nests').find({ Id: id }).assign(nest).write();
+
+  res.jsonp(nest);
+})
+
 server.post('/api/nests', (req, res) => {
   const { ownerId, nestImageData, nestName } = req.body;
 
   const nests = router.db.get('nests').value();
   const newNestId = (nests.length ? Math.max(...nests.map(n => n.Id)) : 0) + 1;
-  const joinCode = crypto.randomBytes(4).toString('hex');
+  const channels = router.db.get('textChannels').value();
+  const newChannelId = (channels.length ? Math.max(...channels.map(c => c.Id)) : 0) + 1;
+  const joinCode = crypto.randomUUID().slice(0, 6);
 
   const newNest = {
     Id: newNestId,
     Name: nestName,
+    OwnerId: ownerId,
     ImageData: nestImageData,
     JoinCode: joinCode
   }
 
-  const newNestMember = {
-    MemberId: ownerId,
+  const newNestUser = {
     NestId: newNestId,
-    Role: "owner"
+    MemberId: ownerId,
+    JoinedAt: new Date().toISOString()
   }
 
-  const newChannel = {
+  const newTextChannel = {
+    Id: newChannelId,
     NestId: newNestId,
     Name: "general",
-    Type: "text"
   }
 
   router.db.get('nests').push(newNest).write();
-  router.db.get('nestsMembers').push(newNestMember).write();
-  router.db.get('channels').push(newChannel).write();
+  router.db.get('nestsUsers').push(newNestUser).write();
+  router.db.get('textChannels').push(newTextChannel).write();
 
   res.status(201).jsonp(newNest);
 })

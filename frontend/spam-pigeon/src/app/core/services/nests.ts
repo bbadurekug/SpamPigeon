@@ -37,7 +37,7 @@ export class Nests {
       if (!params.userId) return of([]);
 
       return this.http.get<Nest[]>(`${this.apiUrl}/nests`, {
-        params: { userId: params.userId.toString() }, withCredentials: true
+        params: { memberId: params.userId.toString() }, withCredentials: true
       })
     }
   });
