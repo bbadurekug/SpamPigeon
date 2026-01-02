@@ -6,9 +6,9 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { of, tap } from 'rxjs';
 
 export interface Channel {
+  Id: number;
   NestId: number;
   Name: string;
-  Type: string;
 }
 
 @Injectable({
@@ -21,20 +21,11 @@ export class Channels {
   private http = inject(HttpClient);
   private nestsEventsService = inject(NestsEventsService);
 
-  readonly channelsResource = rxResource({
-    params: () => ({
-      nestId: this.nestsEventsService.selectedNest(),
-      v : this.nestsEventsService.channelsVersion()
-    }),
-    stream: ({ params }) => {
-      if (!params.nestId) return of(null);
-      return this.http.get<Channel[]>(`${this.apiUrl}/nests/${params.nestId}/channels`, {withCredentials: true});
-    }
-  });
 
-  addChannel(nestId: number, channelName: string, channelType: string) {
-    return this.http.post<void>(`${this.apiUrl}/nests/${nestId}/channels`, { channelName, channelType }, { withCredentials: true }).pipe(
-      tap(() => this.nestsEventsService.notifyChannelDataChange())
+  addChannel(nestId: number, name: string, channelType: string) {
+    // if (channelType === 'text') {
+    return this.http.post<void>(`${this.apiUrl}/nests/text-channels`, { nestId, name }, { withCredentials: true }).pipe(
+      tap(() => this.nestsEventsService.notifyDataChange())
     )
   }
 }

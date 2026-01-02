@@ -6,6 +6,7 @@ import { IonIcon } from "@ionic/angular/standalone";
 import { MatDialog } from '@angular/material/dialog';
 import { AddChannelDialog } from '../../dialogs/add-channel-dialog/add-channel-dialog';
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
+import { InviteNestDialog } from '../../dialogs/invite-nest-dialog/invite-nest-dialog';
 
 @Component({
   selector: 'app-nest-side-bar',
@@ -15,24 +16,19 @@ import { MatProgressSpinner } from "@angular/material/progress-spinner";
 })
 export class NestSideBar implements OnInit{
   private nestsService = inject(Nests);
-  private channelsService = inject(Channels);
   private matDialog = inject(MatDialog);
   private nestEventsService = inject(NestsEventsService);
 
   protected nestResource = this.nestsService.nestResource;
-  protected channelsResource = this.channelsService.channelsResource;
-
-  protected textChannels = computed(() =>
-    this.channelsResource.value()?.filter(c => c.Type === 'text') ?? []
-  );
-
-  protected voiceChannels = computed(() =>
-    this.channelsResource.value()?.filter(c => c.Type === 'voice') ?? []
-  );
 
   ngOnInit(): void {
     this.nestResource.reload();
-    this.channelsResource.reload();
+  }
+
+  openInviteNestDialog() : void {
+    const joinCode = this.nestResource.value()?.JoinCode;
+    console.log(joinCode);
+    this.matDialog.open(InviteNestDialog, {data: joinCode });
   }
 
   openAddChannelDialog() : void {

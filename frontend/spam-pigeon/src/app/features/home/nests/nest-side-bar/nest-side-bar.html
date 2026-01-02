@@ -11,7 +11,7 @@
     <div class="nest-info-container">
         <div class="nest-title">{{ nestResource.value()?.Name }}</div>
         <div class="nest-buttons">
-          <div role="button" class="nest-add-members-button">
+          <div role="button" class="nest-add-members-button" (click)="openInviteNestDialog()" >
             <ion-icon class="nest-add-members-icon" name="person-add"></ion-icon>
           </div>
           <div role="button" class="nest-options-button">
@@ -29,7 +29,7 @@
         </div>
       </div>
 
-      @for ( channel of textChannels(); track channel.Name ) {
+      @for ( channel of nestResource.value()?.TextChannels; track channel.Name ) {
         <div class="channel-item" [class.selected]="channel.Name ">
           <img class="channel-icon" src="/assets/icons/wing.svg"/>
           <div class="channel-name">{{ channel.Name }}</div>
@@ -43,12 +43,12 @@
         </div>
       </div>
 
-      @for ( channel of voiceChannels(); track channel.Name) {
+      <!-- @for ( channel of voiceChannels(); track channel.Name) {
         <div class="channel-item" [class.selected]="channel.Name ">
           <img class="channel-icon" src="/assets/icons/beak.svg"/>
           <div class="channel-name">{{ channel.Name }}</div>
         </div>
-      }
+      } -->
     </div>
   }
 </div>
