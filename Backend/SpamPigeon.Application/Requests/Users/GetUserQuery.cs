@@ -22,10 +22,10 @@ namespace SpamPigeon.Application.Requests.Users
 
     public class GetUserQueryValidator : AbstractValidator<GetUserQuery>
     {
-        public GetUserQueryValidator(IAuthenticatedUserContext userContext)
+        public GetUserQueryValidator(IAppDbContext dbContext, IAuthenticatedUserContext userContext)
         {
             RuleFor(x => x.Id)
-                .MustAsync(async (id, _) => await userContext.IsLoggedUserOrAdmin(id))
+                .MustAsync(async (id, _) => userContext.IsAuthenticated && await dbContext.Users.AnyAsync(x => x.Id == id))
                 .WithAccessDeniedMessage();
         }
     }

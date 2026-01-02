@@ -15,11 +15,11 @@ import { HomeScreenOutlet } from "./home-screen-outlet/home-screen-outlet";
   styleUrl: './home.scss'
 })
 export class Home {
-  
+
   private originalTopBarMessage : string = '';
-  
+
   private messageSubscription = new Subscription();
-  
+
   constructor(
     public dialog: MatDialog,
     private topBarContent : TopBarContent,

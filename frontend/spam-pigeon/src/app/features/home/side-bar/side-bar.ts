@@ -5,6 +5,7 @@ import { HomeScreen } from '../../../core/services/home-screen';
 import { IonIcon } from "@ionic/angular/standalone";
 import { NestsEventsService } from '../../../core/services/events/nests-events-service';
 import { AddNestDialog } from '../dialogs/add-nest-dialog/add-nest-dialog';
+import { HomeOverview } from '../../../core/services/home-overview';
 
 @Component({
   selector: 'app-side-bar',
@@ -20,6 +21,7 @@ export class SideBar implements OnInit {
   private matDialog = inject(MatDialog);
   private homeScreen = inject(HomeScreen);
   private nestEventsService = inject(NestsEventsService);
+  private homeOverview = inject(HomeOverview)
 
   protected nestsResource = this.nestsService.nestsResource;
   protected selectedNestId = this.nestEventsService.selectedNest;
@@ -31,6 +33,7 @@ export class SideBar implements OnInit {
   switchToOverviewScreen(): void {
     this.nestEventsService.changeSelectedNest(null);
     this.homeScreen.activeScreen.set("overview");
+    this.homeOverview.activeOverviewScreen.set("friends");
   }
 
   swtichToNestScreen(): void {
