@@ -1,6 +1,13 @@
 @use 'variables' as *;
 
+:host {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
 .nest-sidebar-container {
+    position: relative;
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -9,15 +16,36 @@
     margin-left: 1em;
     padding: 2vh;
     box-sizing: border-box;
-    overflow-y: auto;
     align-items: flex-start;
     border: 1px solid $color-surface;
-    border-radius: 10px;
-    color: $color-secondary,
+    border-bottom: none;
+    border-radius: 10px 10px 0 0;
+    color: $color-secondary;
+    margin-top: 1em;
+    font-size: 0.8em;
+}
+
+
+.nest-info-container {
+  display: flex;
+  flex-direction: row;
+  gap: 1em;
+  align-items: center;
+  width: 100%;
+}
+
+
+.nest-buttons {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+  gap: 1em;
+  color: $color-secondary;
 }
 
 .channel-add-icon {
-    color: $color-surface;
+    color: inherit;
     height: 1.5em;
     width: 1.5em;
 }
@@ -39,6 +67,7 @@
     flex-direction: column;
     gap: 2em;
     margin-top: 1em;
+    overflow-y: auto;
 }
 
 .channels-header {
@@ -49,10 +78,13 @@
 }
 
 .nest-title {
-    margin: 1em 0 1em 0;
-    font-size: 1.5em;
-    color: $color-primary
-}
+    font-size: 1em;
+    color: $color-primary;
+    flex: 1 1 auto;
+    white-space: normal;
+    word-wrap: break-word;
+    line-height: 1.3em;
+  }
 
 .channel-item {
     display: flex;
@@ -64,9 +96,10 @@
 
 .channel-name {
     font-size: 0.8em;
+    color: $color-secondary;
 }
 
-.channel-item:hover, .channels-header:hover, .channel-add-icon:hover {
+.channel-name:hover, .channels-header:hover, .nest-add-members-button:hover, .nest-options-button:hover {
     color: $color-primary;
     cursor: pointer;
 }
@@ -79,3 +112,5 @@
 .selected {
     color: $color-primary;
 }
+
+

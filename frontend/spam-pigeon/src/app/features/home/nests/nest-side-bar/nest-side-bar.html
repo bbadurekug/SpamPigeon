@@ -1,25 +1,54 @@
 <div class="nest-sidebar-container">
+  @if (nestResource.isLoading()) {
+    <div class="spinner-container">
+      <mat-spinner></mat-spinner>
+    </div>
+  }
+  @else if (nestResource.error()) {
+    <div class="error-indicator">Error loading nests</div>
+  }
+  @else {
     <div class="nest-info-container">
         <div class="nest-title">{{ nestResource.value()?.Name }}</div>
-    </div>
-    <div class="spacer"></div>
-    <div class="channels-header">
-        <div class="channels-title">Kanały</div>
-        <div role="button" class="channel-add-icon-background" (click)="openAddChannelDialog()" >
-            <ion-icon class="channel-add-icon" name="add-circle"></ion-icon>
+        <div class="nest-buttons">
+          <div role="button" class="nest-add-members-button">
+            <ion-icon class="nest-add-members-icon" name="person-add"></ion-icon>
+          </div>
+          <div role="button" class="nest-options-button">
+            <ion-icon class="nest-options-icon" name="settings"></ion-icon>
+          </div>
         </div>
     </div>
     <div class="spacer"></div>
     <div class="channels-container">
-        @for ( channel of channelsResource.value() ; track channel.Type ) {
-            <div class="channel-item" [class.selected]="channel.Name ">
-                @if ( channel.Type === "text") {
-                    <img class="channel-icon" src="/assets/icons/wing.svg"/>
-                } @else { 
-                    <img class="channel-icon" src="/assets/icons/beak.svg"/>
-                }
-                <div class="channel-name">{{ channel.Name }}</div>
-            </div>
-        }
+
+      <div class="channels-header">
+        <div class="channels-title">Kanały tekstowe</div>
+        <div role="button" class="channel-add-icon-background" (click)="openAddChannelDialog()" >
+            <ion-icon class="channel-add-icon" name="add-circle"></ion-icon>
+        </div>
+      </div>
+
+      @for ( channel of textChannels(); track channel.Name ) {
+        <div class="channel-item" [class.selected]="channel.Name ">
+          <img class="channel-icon" src="/assets/icons/wing.svg"/>
+          <div class="channel-name">{{ channel.Name }}</div>
+        </div>
+      }
+
+      <div class="channels-header">
+        <div class="channels-title">Kanały głosowe</div>
+        <div role="button" class="channel-add-icon-background" (click)="openAddChannelDialog()" >
+            <ion-icon class="channel-add-icon" name="add-circle"></ion-icon>
+        </div>
+      </div>
+
+      @for ( channel of voiceChannels(); track channel.Name) {
+        <div class="channel-item" [class.selected]="channel.Name ">
+          <img class="channel-icon" src="/assets/icons/beak.svg"/>
+          <div class="channel-name">{{ channel.Name }}</div>
+        </div>
+      }
     </div>
+  }
 </div>

@@ -6,11 +6,13 @@ import { IonIcon } from "@ionic/angular/standalone";
 import { NestsEventsService } from '../../../core/services/events/nests-events-service';
 import { AddNestDialog } from '../dialogs/add-nest-dialog/add-nest-dialog';
 import { HomeOverview } from '../../../core/services/home-overview';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { TopBarContent } from '../../../core/services/top-bar-content';
 
 @Component({
   selector: 'app-side-bar',
   standalone: true,
-  imports: [IonIcon],
+  imports: [IonIcon, MatProgressSpinnerModule],
   templateUrl: './side-bar.html',
   styleUrl: './side-bar.scss'
 })
@@ -21,7 +23,7 @@ export class SideBar implements OnInit {
   private matDialog = inject(MatDialog);
   private homeScreen = inject(HomeScreen);
   private nestEventsService = inject(NestsEventsService);
-  private homeOverview = inject(HomeOverview)
+  private homeOverview = inject(HomeOverview);
 
   protected nestsResource = this.nestsService.nestsResource;
   protected selectedNestId = this.nestEventsService.selectedNest;

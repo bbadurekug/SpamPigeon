@@ -22,9 +22,9 @@ export class Channels {
   private nestsEventsService = inject(NestsEventsService);
 
   readonly channelsResource = rxResource({
-    params: () => ({ 
+    params: () => ({
       nestId: this.nestsEventsService.selectedNest(),
-      v : this.nestsEventsService.version()
+      v : this.nestsEventsService.channelsVersion()
     }),
     stream: ({ params }) => {
       if (!params.nestId) return of(null);

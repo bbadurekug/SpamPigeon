@@ -30,7 +30,7 @@ export class Nests {
   readonly nestsResource = rxResource({
     params: () => ({
       userId: this.auth.getUserId(),
-      v: this.nestsEventsService.version()
+      v: this.nestsEventsService.nestsVersion()
     }),
 
     stream: ({ params }) => {

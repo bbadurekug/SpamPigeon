@@ -4,20 +4,22 @@ import { Injectable, signal } from '@angular/core';
   providedIn: 'root'
 })
 export class NestsEventsService {
-  private _version = signal(0);
+  private _nestsVersion = signal(0);
+  private _channelsVersion = signal(0);
   private _selectedNest = signal<number | null>(null);
   private _selectedChannel = signal<number | null>(null);
 
-  readonly version = this._version.asReadonly();
+  readonly nestsVersion = this._nestsVersion.asReadonly();
+  readonly channelsVersion = this._channelsVersion.asReadonly();
   readonly selectedNest = this._selectedNest.asReadonly();
   readonly selectedChannel = this._selectedChannel.asReadonly();
 
   notifyNestDataChange() {
-    this._version.update(v => v + 1);
+    this._nestsVersion.update(v => v + 1);
   }
 
   notifyChannelDataChange() {
-    this._version.update(v => v + 1);
+    this._channelsVersion.update(v => v + 1);
   }
 
   changeSelectedNest(id: number | null) {

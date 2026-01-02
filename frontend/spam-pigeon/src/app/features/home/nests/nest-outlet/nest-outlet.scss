@@ -1,7 +1,22 @@
-.nest-sidebar-container {
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  min-width: 0;
+}
+
+.nest-container {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
+}
+
+.nest-app-sidebar-container {
     display: flex;
     flex-direction: column;
-    flex: 0 0 10%;
+    flex: 0 0 15%;
     gap: 1vh;
     box-sizing: border-box;
     padding: 0;
