@@ -1,28 +1,49 @@
 .home-fixed-container {
-    width: 100%;
-    height: 100%;
+    width: 100vw;
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
 }
 
 .home-fixed-top-bar {
-    width: 100%;
-    height: 5%;
+    height: 5vh;
+    flex-shrink: 0;
 }
 
 .home-body-container {
     display: flex;
-    flex-direction: row;
-    width: 100%;
-    height: 95%;
+    flex: 1;
+    min-height: 0;
 }
 
 .home-fixed-side-bar {
-    width: 5%;
-    height: 95%;
+    flex: 0 0 5%;
 }
 
 .home-body-main-container {
-    width: 95%;
-    height: 95%;
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.home-fixed-bars-left {
+    display: flex;
+    width: 5vw;
+    height: 80vh;
+}
+
+.home-fixed-bars-right {
+    display: flex;
+    flex-direction: column;
+    width: 15vw;
+    height: 80vh;
+}
+
+p, input {
+    font-size: clamp(0vw, 1vw, 1vw);
+    text-overflow: ellipsis;
+    white-space: nowrap;
 }
 
 .home-fixed-user-bar {

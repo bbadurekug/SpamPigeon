@@ -7,6 +7,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { AddNestDialog } from '../dialogs/add-nest-dialog/add-nest-dialog';
 import { HomeScreen } from '../../../core/services/home-screen';
 import { IonIcon } from "@ionic/angular/standalone";
+import { HomeOverview } from '../../../core/services/home-overview';
 
 @Component({
   selector: 'app-side-bar',
@@ -22,6 +23,7 @@ export class SideBar implements OnInit {
   private authService = inject(Auth);
   private matDialog = inject(MatDialog);
   private homeScreen = inject(HomeScreen);
+  private homeOverview = inject(HomeOverview)
 
   userNests$: Observable<Nest[]> = this.nestsService.userNests$;
   selectedNestId: number | null = null;
@@ -34,6 +36,7 @@ export class SideBar implements OnInit {
   switchToOverviewScreen(): void {
     this.selectedNestId = null;
     this.homeScreen.activeScreen.set("overview");
+    this.homeOverview.activeOverviewScreen.set("friends");
   }
 
   swtichToChannelScreen(): void {
