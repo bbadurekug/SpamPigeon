@@ -1,4 +1,7 @@
-import { Injectable } from '@angular/core';
+import { HttpClient, httpResource } from '@angular/common/http';
+import { inject, Injectable } from '@angular/core';
+import { Observable } from 'rxjs';
+import { enviroment } from '../../../enviroments/enviroment';
 
 export interface PrivateChatMessage {
   Id : number;
@@ -22,5 +25,11 @@ export interface PrivateChat {
 })
 
 export class PrivateChatService {
+
+  private apiUrl = enviroment.apiUrl;
+
+  privateChatMessagesResource = (id : number) => httpResource<PrivateChatMessage[]>(
+    () => `${this.apiUrl}/private-chats/messages/${id}`
+  )
 
 }

@@ -3,8 +3,8 @@
         <!--tutaj wiadomosci-->
         <div class="message-top-bar">
             <div class="message-top-bar-info">
-                <img class="message-top-bar-picture" src="/assets/icons/logo.svg" alt="User Icon"/>
-                <p class="message-top-bar-username">TestUser</p>
+                <img class="message-top-bar-picture" [src]="chatterResource.value()?.ImageData" alt="User Icon"/>
+                <p class="message-top-bar-username">{{ chatterResource.value()?.DisplayedName }}</p>
             </div>
             <div class="message-top-bar-action">
                 <ion-icon class="message-top-bar-icon" name="call"></ion-icon>
@@ -18,16 +18,17 @@
 
             @if (true) {
                 <div class="message-initial">
-                    <img class="message-initial-picture" src="/assets/icons/logo.svg" alt="User Icon"/>
+                    <img class="message-initial-picture" [src]="chatterResource.value()?.ImageData" alt="User Icon"/>
                     <div class="message-initial-displayed-name">
-                        Test User
+                        {{ chatterResource.value()?.DisplayedName }}
                     </div>
                     <div class="message-initial-nick-name">
-                        testuser1
+                        {{ chatterResource.value()?.Nick }}
                     </div>
                     <div class="message-initial-message">
-                        This is the beginning of your chat history with <b>Test User</b>.
+                        This is the beginning of your chat history with <b>{{ chatterResource.value()?.DisplayedName }}</b>.
                     </div>
+                    <!--TODO znajdowanie wspolnych serwerow-->
                     <div class="message-initial-common-nests">
                         <div class="message-initial-common-nests-message">
                             Common nests:
@@ -40,124 +41,36 @@
                 </div>
             }
 
-            <!--TODO for loop na kazda wiadomosc-->
-            @for (message of messages(); track $index) {
-
+            @for (message of privateChatMessagesResource.value(); track message.Id) {
+                <div class="message-single">
+                    <div class="message-single-side">
+                        @if ( message.AuthorId == 1 ) {
+                            <img class="message-single-side-picture" [src]="user1Resource.value()?.ImageData" alt="User Image"/>
+                        }
+                        @else {
+                            <img class="message-single-side-picture" [src]="user2Resource.value()?.ImageData" alt="User Image"/>
+                        }
+                    </div>
+                    <div class="message-single-content">
+                        <div class="message-single-content-info">
+                            <div class="message-single-content-name">
+                                @if ( message.AuthorId == 1 ) {
+                                    {{ user1Resource.value()?.DisplayedName }}
+                                }
+                                @else {
+                                    {{ user2Resource.value()?.DisplayedName }}
+                                }
+                            </div> 
+                            <div class="message-single-content-date">
+                                {{ message.CreatedAt | date: 'dd.MM.yyyy HH:mm' }}
+                            </div>
+                        </div>
+                        <div class="message-single-content-message">
+                            {{ message.Content }}
+                        </div>
+                    </div>
+                </div>
             }
-
-            <div class="message-single">
-                <div class="message-single-side">
-                    <img class="message-single-side-picture" src="/assets/icons/logo.svg" alt="User Icon"/>
-                </div>
-                <div class="message-single-content">
-                    <div class="message-single-content-info">
-                        <div class="message-single-content-name">
-                            TestUser
-                        </div> 
-                        <div class="message-single-content-date">
-                            28.12.2025
-                        </div>
-                    </div>
-                    <div class="message-single-content-message">
-                        Witam!
-                    </div>
-                </div>
-            </div>
-
-            <div class="message-single">
-                <div class="message-single-side">
-                    <img class="message-single-side-picture" src="/assets/icons/logo.svg" alt="User Icon"/>
-                </div>
-                <div class="message-single-content">
-                    <div class="message-single-content-info">
-                        <div class="message-single-content-name">
-                            TestUser
-                        </div> 
-                        <div class="message-single-content-date">
-                            28.12.2025
-                        </div>
-                    </div>
-                    <div class="message-single-content-message">
-                        Lorem ipsum dolor sit amet, consectetur adipiscing elit. Suspendisse sit amet lectus accumsan, tincidunt libero in, ullamcorper nisi. Vestibulum dignissim, nunc at egestas consectetur, ipsum nisl volutpat dui, ut ultrices eros urna sit amet nunc. Aenean sit amet ultrices tortor. Sed porta velit at interdum euismod. Proin faucibus id magna vel ultrices. Ut sit amet mattis risus, eget tincidunt nisl. Aliquam eget odio posuere, scelerisque velit nec, sagittis lectus. Sed vel sagittis ipsum. Suspendisse eget purus ut tortor cursus tempus. Cras faucibus in dui ac efficitur. Mauris eget efficitur neque. Quisque dignissim vulputate urna et congue.    
-                    </div>
-                </div>
-            </div>
-
-            <div class="message-single">
-                <div class="message-single-side">
-                    <img class="message-single-side-picture" src="/assets/icons/logo.svg" alt="User Icon"/>
-                </div>
-                <div class="message-single-content">
-                    <div class="message-single-content-info">
-                        <div class="message-single-content-name">
-                            TestUser
-                        </div> 
-                        <div class="message-single-content-date">
-                            28.12.2025
-                        </div>
-                    </div>
-                    <div class="message-single-content-message">
-                        Donec pulvinar dolor id nulla sagittis, vel efficitur dolor vulputate. Etiam pretium fringilla dui a mollis. Aliquam mollis et risus at cursus. Maecenas venenatis ut diam ut egestas. Nullam ut lorem sit amet augue rutrum pulvinar. Donec at rutrum ante, vitae volutpat augue. Fusce pharetra sodales varius. Orci varius natoque penatibus et magnis dis parturient montes, nascetur ridiculus mus. Nam a eros in nibh luctus eleifend eu ut dolor. Proin pharetra ligula ac sem varius, eu porta felis tincidunt.
-                    </div>
-                </div>
-            </div>
-
-            <div class="message-single">
-                <div class="message-single-side">
-                    <img class="message-single-side-picture" src="/assets/icons/logo.svg" alt="User Icon"/>
-                </div>
-                <div class="message-single-content">
-                    <div class="message-single-content-info">
-                        <div class="message-single-content-name">
-                            TestUser
-                        </div> 
-                        <div class="message-single-content-date">
-                            28.12.2025
-                        </div>
-                    </div>
-                    <div class="message-single-content-message">
-                        Nunc velit velit, ultrices et leo a, suscipit egestas lacus. Nulla bibendum metus eu magna elementum, sit amet aliquet orci ullamcorper. Donec quis ante iaculis, placerat felis in, faucibus metus. Suspendisse potenti. Pellentesque pretium a mauris vitae lobortis. Aenean tempus risus non tempor molestie. Nam ut sem vestibulum, egestas enim nec, pulvinar magna. Maecenas eros tellus, pretium nec gravida at, pellentesque a elit. In a feugiat massa. Nam sodales volutpat purus convallis iaculis. Vestibulum tincidunt porta condimentum. Nullam iaculis consectetur ultrices. Donec feugiat faucibus ullamcorper. Nunc pellentesque volutpat congue. Aliquam non vulputate purus.
-                    </div>
-                </div>
-            </div>
-
-            <div class="message-single">
-                <div class="message-single-side">
-                    <img class="message-single-side-picture" src="/assets/icons/logo.svg" alt="User Icon"/>
-                </div>
-                <div class="message-single-content">
-                    <div class="message-single-content-info">
-                        <div class="message-single-content-name">
-                            TestUser
-                        </div> 
-                        <div class="message-single-content-date">
-                            28.12.2025
-                        </div>
-                    </div>
-                    <div class="message-single-content-message">
-                        In finibus, arcu at ultrices finibus, arcu justo tincidunt nulla, quis pulvinar est nisl non sapien. Fusce cursus massa justo, id auctor dolor vehicula rutrum. Aliquam hendrerit cursus velit, non pellentesque turpis. Aenean mattis at purus et rutrum. Pellentesque ac lorem nec nulla lacinia eleifend. Aenean posuere laoreet nisi et maximus. Aenean vel hendrerit elit, sit amet imperdiet odio. Nam imperdiet tellus nec bibendum ornare. Etiam sit amet venenatis augue, eget eleifend diam. Vivamus varius tellus vitae dui ullamcorper bibendum. Suspendisse ac sagittis leo. Pellentesque a ornare libero.
-                    </div>
-                </div>
-            </div>
-
-            <div class="message-single">
-                <div class="message-single-side">
-                    <img class="message-single-side-picture" src="/assets/icons/logo.svg" alt="User Icon"/>
-                </div>
-                <div class="message-single-content">
-                    <div class="message-single-content-info">
-                        <div class="message-single-content-name">
-                            TestUser
-                        </div> 
-                        <div class="message-single-content-date">
-                            28.12.2025
-                        </div>
-                    </div>
-                    <div class="message-single-content-message">
-                        Fusce blandit lectus arcu, rutrum porta lacus imperdiet id. Etiam ante arcu, mattis eu orci ut, vehicula tempor nisi. Nam nisl augue, vehicula eget arcu vitae, finibus maximus ex. Suspendisse potenti. Vestibulum scelerisque dolor vitae sodales ultricies. Vestibulum molestie rhoncus lectus sit amet lacinia. Etiam rutrum elementum sapien, tempor bibendum tellus vestibulum in. Sed feugiat turpis nec lectus luctus, et vulputate justo imperdiet. Vivamus suscipit erat et luctus vehicula. Nulla a lectus vehicula dolor hendrerit porttitor vel vitae nibh. Vestibulum non pellentesque mi, eu porttitor orci. Etiam facilisis massa vel felis congue, vel lobortis magna mattis. Etiam venenatis nunc a augue ullamcorper, vel viverra mauris posuere. Quisque est augue, viverra ac commodo a, auctor eu dui. Nulla sed scelerisque felis. Donec lobortis elit eget commodo laoreet.
-                    </div>
-                </div>
-            </div>
 
         </div>
         <div class="message-send">
@@ -174,21 +87,21 @@
     <div class="chatter-info-container">
         <!--infomacje o uzytkowniku z ktorym piszemy-->
         <div class="chatter-top">
-            <img class="chatter-top-picture" src="/assets/icons/logo.svg" alt="User Icon"/>
+            <img class="chatter-top-picture" [src]="chatterResource.value()?.ImageData" alt="User Icon"/>
         </div>
         <div class="chatter-info">
             <div class="chatter-info-displayed-name">
-                Test User
+                {{ chatterResource.value()?.DisplayedName }}
             </div>
             <div class="chatter-info-nick-name">
-                testuser1
+                {{ chatterResource.value()?.Nick }}
             </div>
             <div class="chatter-info-description-box">
                 <div class="chatter-info-description-box-header">
                     Bio:
                 </div>
                 <div class="chatter-info-description-box-body">
-                    Just a test user.
+                    {{ chatterResource.value()?.Bio }}
                 </div>
             </div>
         </div>

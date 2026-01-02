@@ -118,6 +118,26 @@ server.post('/api/nests', (req, res) => {
   res.status(201).jsonp(newNest);
 })
 
+// Endpoint /api/private-chats
+
+server.get('/api/private-chats/messages/:id', (req, res) => {
+  const privateChatId = parseInt(req.params.id, 10);
+
+  if (!privateChatId) {
+    return res.status(400).jsonp({error: "Missing parameter: Id"});
+  }
+
+  const privateChat = router.db.get('privateChat')
+    .find(privateChat => privateChat.Id === privateChatId)
+    .value();
+
+  if (!privateChat) {
+    return res.status(404).jsonp({error: "Private chat not found!"});
+  }
+
+  res.json(privateChat.Messages);
+});
+
 server.use(router);
 
 server.listen(3000, () => {

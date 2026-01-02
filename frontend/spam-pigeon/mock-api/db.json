@@ -45,5 +45,27 @@
         1
       ]
     }
+  ],
+  "privateChat": [
+    {
+      "Id": 1,
+      "User1Id": 1,
+      "User2Id": 2,
+      "CreatedAt": "2025-12-27T20:00:00.000Z",
+      "Messages": [
+        {
+          "Id": 1,
+          "AuthorId": 1,
+          "Content": "Siema, tu Test User!",
+          "CreatedAt": "2025-12-27T20:00:00.000Z"
+        },
+        {
+          "Id": 2,
+          "AuthorId": 2,
+          "Content": "Siema, Test User! Tutaj Hacker!",
+          "CreatedAt": "2025-12-27T20:01:00.000Z"
+        }
+      ]
+    }
   ]
 }

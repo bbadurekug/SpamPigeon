@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, httpResource } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { enviroment } from '../../../enviroments/enviroment';
@@ -25,5 +25,11 @@ export class UserService {
   getUserData(userId: number): Observable<User> {
     return this.http.get<User>(`${this.apiUrl}/users/${userId}`);
   }
+
+  //Dodalem zeby byla spojnosc z serwisem private chat
+
+  userDataResource = (id : number) => httpResource<User>(
+    () => `${this.apiUrl}/users/${id}`
+  )
 
 }
