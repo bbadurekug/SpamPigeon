@@ -136,7 +136,7 @@ server.get('/api/nests', (req, res) => {
 });
 
 server.post('/api/nests', (req, res) => {
-  const { ownerId, nestImageData, nestName } = req.body;
+  const { name, ownerId, imageData } = req.body;
 
   const nests = router.db.get('nests').value();
   const newNestId = (nests.length ? Math.max(...nests.map(n => n.Id)) : 0) + 1;
@@ -147,9 +147,9 @@ server.post('/api/nests', (req, res) => {
 
   const newNest = {
     Id: newNestId,
-    Name: nestName,
+    Name: name,
     OwnerId: ownerId,
-    ImageData: nestImageData,
+    ImageData: imageData,
     JoinCode: joinCode
   }
 

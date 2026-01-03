@@ -32,7 +32,7 @@ export class NestSideBar implements OnInit{
   }
 
   openInviteNestDialog() : void {
-    const joinCode = this.nestResource.value()?.JoinCode;
+    const joinCode = this.nestResource.value()?.joinCode;
     this.matDialog.open(InviteNestDialog, {data: joinCode });
   }
 

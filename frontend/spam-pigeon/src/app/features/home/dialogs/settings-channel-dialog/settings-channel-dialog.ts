@@ -2,11 +2,10 @@ import { Component, inject, OnInit } from '@angular/core';
 import { Channels } from '../../../../core/services/channels';
 import { MatDialogRef } from '@angular/material/dialog';
 import { FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
-import { MatProgressSpinner } from "@angular/material/progress-spinner";
 
 @Component({
   selector: 'app-settings-channel-dialog',
-  imports: [ReactiveFormsModule, MatProgressSpinner],
+  imports: [ReactiveFormsModule],
   templateUrl: './settings-channel-dialog.html',
   styleUrl: './settings-channel-dialog.scss',
 })
@@ -22,14 +21,14 @@ export class SettingsChannelDialog implements OnInit {
   });
 
   ngOnInit() : void {
-    this.form.patchValue({ name: this.channelResource.value()?.Name });
+    this.form.patchValue({ name: this.channelResource.value()?.name });
   }
 
   onModifyChannel() {
     const channelName = this.form.value.name;
-    const channelId = this.channelResource.value()?.Id;
+    const channelId = this.channelResource.value()?.id;
 
-    if (!channelName || !channelId || channelName === this.channelResource.value()?.Name) {
+    if (!channelName || !channelId || channelName === this.channelResource.value()?.name) {
       this.dialogRef.close()
       return;
     }

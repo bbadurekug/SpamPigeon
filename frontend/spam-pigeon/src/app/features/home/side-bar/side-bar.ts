@@ -7,12 +7,12 @@ import { NestsEventsService } from '../../../core/services/events/nests-events-s
 import { AddNestDialog } from '../dialogs/add-nest-dialog/add-nest-dialog';
 import { HomeOverview } from '../../../core/services/home-overview';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { TopBarContent } from '../../../core/services/top-bar-content';
+import { Base64ImagePipe } from '../../../shared/pipes/base64-image-pipe';
 
 @Component({
   selector: 'app-side-bar',
   standalone: true,
-  imports: [IonIcon, MatProgressSpinnerModule],
+  imports: [IonIcon, MatProgressSpinnerModule, Base64ImagePipe],
   templateUrl: './side-bar.html',
   styleUrl: './side-bar.scss'
 })

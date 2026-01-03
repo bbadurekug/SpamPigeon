@@ -6,6 +6,7 @@ import { Nests } from '../../../../core/services/nests';
 import { ImageConverter } from '../../../../core/services/utils/image-converter';
 import { MemberItemComponent } from "./member-item-component/member-item-component";
 import { NestMembersService } from '../../../../core/services/nest-members-service';
+import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
 
 export interface ModifyNestPayload {
   id: number;
@@ -16,7 +17,7 @@ export interface ModifyNestPayload {
 
 @Component({
   selector: 'app-settings-nest-dialog',
-  imports: [MatTabsModule, ReactiveFormsModule, MemberItemComponent],
+  imports: [MatTabsModule, ReactiveFormsModule, MemberItemComponent, Base64ImagePipe],
   templateUrl: './settings-nest-dialog.html',
   styleUrl: './settings-nest-dialog.scss'
 })
@@ -45,25 +46,25 @@ export class SettingsNestDialog implements OnInit{
     if (!nest) return;
 
     this.form.patchValue({
-      name: nest.Name,
-      ownerId: nest.OwnerId
+      name: nest.name,
+      ownerId: nest.ownerId
     });
 
-    this.previewImageData = nest.ImageData;
+    this.previewImageData = nest.imageData;
   }
 
   async onModifyNest() : Promise<void> {
     const nest = this.nestResource.value();
     if (!nest) return;
 
-    const payload: ModifyNestPayload = { id: nest.Id };
+    const payload: ModifyNestPayload = { id: nest.id };
     const { name, ownerId } = this.form.value;
 
-    if ( name !== null && name !== nest.Name) {
+    if ( name !== null && name !== nest.name) {
       payload.name = name;
     }
 
-    if (ownerId !== null && ownerId !== nest.OwnerId) {
+    if (ownerId !== null && ownerId !== nest.ownerId) {
       payload.ownerId = ownerId
     }
 
@@ -85,14 +86,14 @@ export class SettingsNestDialog implements OnInit{
   }
 
   onDeleteMember(userId: number) {
-    const nestId = this.nestResource.value()?.Id;
+    const nestId = this.nestResource.value()?.id;
     if (nestId) {
       this.membersService.deleteMember(nestId, userId).subscribe();
     }
   }
 
   onNestDelete() {
-    const nestId = this.nestResource.value()?.Id;
+    const nestId = this.nestResource.value()?.id;
     if (nestId) {
       this.nestsService.deleteNest(nestId).subscribe();
     }

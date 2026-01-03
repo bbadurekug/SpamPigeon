@@ -8,26 +8,26 @@ import { NestsEventsService } from './events/nests-events-service';
 import { ModifyNestPayload } from '../../features/home/dialogs/settings-nest-dialog/settings-nest-dialog';
 
 export interface NestUser {
-  NestId: number;
-  UserId: number;
-  JoinedAt: string;
+  nestId: number;
+  userId: number;
+  joinedAt: string;
 }
 
 export interface NestTextChannel {
-  Id: number;
-  NestId: number;
-  Name: string;
+  id: number;
+  nestId: number;
+  name: string;
 }
 
 export interface Nest {
-  Id: number;
-  Name: string;
-  OwnerId: number;
-  ImageData: string;
-  CreatedAt: string;
-  JoinCode: string;
-  Members: NestUser[];
-  TextChannels: NestTextChannel[]
+  id: number;
+  name: string;
+  ownerId: number;
+  imageData: string;
+  createdAt: string;
+  joinCode: string;
+  members: NestUser[];
+  textChannels: NestTextChannel[]
 }
 
 
@@ -68,8 +68,8 @@ export class Nests {
     }
   });
 
-  addNest(ownerId: number | null, nestName: string, nestImageData: string | null): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/nests`, { ownerId, nestName, nestImageData }, { withCredentials: true })
+  addNest( name: string, ownerId: number | null, imageData: string | null): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/nests`, { name, ownerId, imageData }, { withCredentials: true })
     .pipe(
       tap(() => this.nestsEventsService.notifyDataChange())
     )

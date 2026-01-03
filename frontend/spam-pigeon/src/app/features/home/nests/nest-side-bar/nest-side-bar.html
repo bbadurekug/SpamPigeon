@@ -9,12 +9,12 @@
   }
   @else {
     <div class="nest-info-container">
-        <div class="nest-title">{{ nestResource.value()?.Name }}</div>
+        <div class="nest-title">{{ nestResource.value()?.name }}</div>
         <div class="nest-buttons">
           <div role="button" class="nest-add-members-button" (click)="openInviteNestDialog()" >
             <ion-icon class="nest-add-members-icon" name="person-add"></ion-icon>
           </div>
-          @if(userId === nestResource.value()?.OwnerId) {
+          @if(userId === nestResource.value()?.ownerId) {
             <div role="button" class="nest-options-button" (click)="openNestSettingsDialog()">
             <ion-icon class="nest-options-icon" name="settings"></ion-icon>
           </div>
@@ -31,11 +31,11 @@
         </div>
       </div>
 
-      @for ( channel of nestResource.value()?.TextChannels; track channel.Name ) {
-        <div class="channel-item" [class.selected]="channel.Id === selectedChannelId()" (click)="selectChannel(channel.Id)">
+      @for ( channel of nestResource.value()?.textChannels; track channel.name ) {
+        <div class="channel-item" [class.selected]="channel.id === selectedChannelId()" (click)="selectChannel(channel.id)">
           <img class="channel-icon" src="/assets/icons/wing.svg"/>
-          <div class="channel-name">{{ channel.Name }}</div>
-          @if (channel.Id === selectedChannelId() && nestResource.value()?.OwnerId == userId) {
+          <div class="channel-name">{{ channel.name }}</div>
+          @if (channel.id === selectedChannelId() && nestResource.value()?.ownerId == userId) {
             <div role="button" class="channel-settings-icon-background" (click)="openChannelSettingsDialog()">
               <ion-icon class="channel-icon" name="settings"></ion-icon>
             </div>

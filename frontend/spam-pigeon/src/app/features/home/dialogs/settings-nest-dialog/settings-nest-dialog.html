@@ -13,7 +13,7 @@
                         Zmień awatar gniazdka
                     </label>
                     @if (nestImage || previewImageData) {
-                    <img class="preview" [src]="previewImageData"/>
+                    <img class="preview" [src]="previewImageData | base64Image"/>
                     }
                 </div>
                 <button class="button clickable" type="submit" [disabled]="form.invalid">Zapisz zmiany</button>
@@ -24,11 +24,11 @@
     </mat-tab>
     <mat-tab label="Lista członków">
         <div classs="members-container">
-          @if (nestResource.value()?.Members?.length === 1) {
+          @if (nestResource.value()?.members?.length === 1) {
             <div class="members-none">Nie ma tu nikogo poza Tobą!</div>
           } @else {
-            @for (member of nestResource.value()?.Members; track member.UserId) {
-              @if(member.UserId !== nestResource.value()?.OwnerId) {
+            @for (member of nestResource.value()?.members; track member.userId) {
+              @if(member.userId !== nestResource.value()?.ownerId) {
                 <app-member-item-component [member]="member" (deleteMember)="onDeleteMember($event)"></app-member-item-component>
               }
             }

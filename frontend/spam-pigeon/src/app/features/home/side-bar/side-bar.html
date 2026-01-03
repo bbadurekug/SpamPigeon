@@ -12,13 +12,13 @@
         <div class="error-indicator">Error loading nests</div>
       }
       @else {
-        @for ( nest of nestsResource.value(); track nest.Id) {
-            <div class="nest-item" (click)="selectNest(nest.Id)">
-            @if (nest.Id === selectedNestId()) {
+        @for ( nest of nestsResource.value(); track nest.id) {
+            <div class="nest-item" (click)="selectNest(nest.id)">
+            @if (nest.id === selectedNestId()) {
                 <img class="selected-wing" src="/assets/icons/wing.svg"/>
             }
-            <img class="side-bar-group-icon" (click)="swtichToNestScreen()" [src]="nest.ImageData" [class.selected]="nest.Id === selectedNestId()"/>
-            @if (nest.Id === selectedNestId()) {
+            <img class="side-bar-group-icon" (click)="swtichToNestScreen()" [src]="nest.imageData | base64Image" [class.selected]="nest.id === selectedNestId()"/>
+            @if (nest.id === selectedNestId()) {
             <img class="selected-beak" src="/assets/icons/beak.svg"/>
             }
             </div>

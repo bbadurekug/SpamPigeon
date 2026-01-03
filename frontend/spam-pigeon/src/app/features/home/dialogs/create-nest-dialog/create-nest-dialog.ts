@@ -33,7 +33,7 @@ export class CreateNestDialog {
     }
 
 
-    this.nestsService.addNest(userId, this.nestName, nestImageData).subscribe({
+    this.nestsService.addNest(this.nestName, userId, nestImageData).subscribe({
       next: () => this.dialogRef.close('added'),
       error: err => console.error("Error: ", err)
     });

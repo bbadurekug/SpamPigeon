@@ -20,8 +20,8 @@ export class MemberItemComponent implements OnInit{
 
   // TODO: do zmiany po zmianie API
   ngOnInit(): void {
-    console.log(this.member.UserId);
-    this.userService.getUserData(this.member.UserId)
+    console.log(this.member.userId);
+    this.userService.getUserData(this.member.userId)
       .subscribe(user => this.memberView = user);
   }
 
@@ -36,7 +36,7 @@ export class MemberItemComponent implements OnInit{
   }
 
   onDeleteMemberClick() {
-    this.deleteMember.emit(this.member.UserId);
+    this.deleteMember.emit(this.member.userId);
     this.optsOverlayOpen = false;
   }
 }
