@@ -30,7 +30,7 @@ namespace SpamPigeon.Application.Requests.PrivateChats
                 .WithMessage($"Proeprty '{nameof(GetPrivateChatsQuery.User2Id)}' must be provided with '{nameof(GetPrivateChatsQuery.User1Id)}'")
                 .DependentRules(() =>
                     RuleFor(x => x)
-                        .MustAsync(async (command, _) => await userContext.IsLoggedUserOrAdmin(command.User1Id, command.User2Id))
+                        .MustAsync(async (query, _) => await userContext.IsLoggedUserOrAdmin(query.User1Id, query.User2Id))
                         .WithAccessDeniedMessage()
                 );
         }
@@ -61,6 +61,11 @@ namespace SpamPigeon.Application.Requests.PrivateChats
             }
 
             var chats = await query.ToListAsync();
+            foreach (var chat in chats) 
+            {
+                chat.Messages.Sort((a, b) => a.CreatedAt.CompareTo(b.CreatedAt));
+            }
+
             return _mapper.Map<List<PrivateChatDTO>>(chats);
         }
     }

@@ -19,7 +19,6 @@ namespace SpamPigeon.Application.Requests.PrivateChats
         public long PrivateChatId { get; set; }
         public long AuthorId { get; set; }
         public string Content { get; set; }
-        public DateTime? EditedAt { get; set; }
         public long? ReplyToMessageId { get; set; }
     }
 
@@ -50,11 +49,6 @@ namespace SpamPigeon.Application.Requests.PrivateChats
                     });
 
                     RuleFor(x => x.Content).NotEmpty();
-
-                    RuleFor(x => x.EditedAt)
-                        .LessThanOrEqualTo(DateTime.UtcNow)
-                        .WithMessage("Message cannot be edited in the future")
-                        .When(x => x.EditedAt != null);
 
                     RuleFor(x => x.ReplyToMessageId)
                         .MustAsync(async (command, id, _) => await dbContext.PrivateChatMessages.AnyAsync(x => x.Id == id && x.PrivateChatId == command.PrivateChatId))

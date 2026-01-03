@@ -25,7 +25,7 @@ namespace SpamPigeon.Application.Requests.Friendships
         public GetFriendshipInvitationsQueryValidator(IAppDbContext dbContext, IAuthenticatedUserContext userContext)
         {
             RuleFor(x => x)
-                .MustAsync(async (command, _) => await userContext.IsLoggedUserOrAdmin(command.SenderId, command.ReceiverId))
+                .MustAsync(async (query, _) => await userContext.IsLoggedUserOrAdmin(query.SenderId, query.ReceiverId))
                 .WithAccessDeniedMessage();
         }
     }

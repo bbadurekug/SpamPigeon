@@ -24,10 +24,10 @@ namespace SpamPigeon.Application.Requests.PrivateChats
         public GetPrivateChatMessageQueryValidator(IAppDbContext dbContext, IAuthenticatedUserContext userContext)
         {
             RuleFor(x => x)
-                .CustomAsync(async (command, ctx, _) =>
+                .CustomAsync(async (query, ctx, _) =>
                 {
                     var usersIds = await dbContext.PrivateChats
-                        .Where(x => x.Messages.Any(y => y.Id == command.Id))
+                        .Where(x => x.Messages.Any(y => y.Id == query.Id))
                         .Select(x => new { x.User1Id, x.User2Id })
                         .FirstOrDefaultAsync();
 
@@ -37,9 +37,7 @@ namespace SpamPigeon.Application.Requests.PrivateChats
                         return;
                     }
 
-                    var loggedUserId = userContext.UserId;
-                    var authorizationPassed = usersIds.User1Id == loggedUserId || usersIds.User2Id == loggedUserId || await userContext.IsAdminLogged();
-
+                    var authorizationPassed = await userContext.IsLoggedUserOrAdmin(usersIds.User1Id, usersIds.User2Id);
                     if (!authorizationPassed)
                         ctx.AddAccessDeniedFailure();
                 });

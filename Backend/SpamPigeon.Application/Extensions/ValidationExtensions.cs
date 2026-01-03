@@ -20,5 +20,25 @@ namespace SpamPigeon.Application.Extensions
         {
             ctx.AddFailure(_accessDeniedOrNotFoundMessage);
         }
+
+        public static IRuleBuilderOptions<T, string> Base64String<T>(this IRuleBuilder<T, string> rule)
+        {
+            return rule.Must(value =>
+            {
+                if (string.IsNullOrWhiteSpace(value))
+                    return false;
+
+                try
+                {
+                    Convert.FromBase64String(value);
+                    return true;
+                }
+                catch
+                {
+                    return false;
+                }
+            })
+            .WithMessage("Invalid base64 text");
+        }
     }
 }
