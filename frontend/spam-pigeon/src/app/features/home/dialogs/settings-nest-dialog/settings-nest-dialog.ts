@@ -1,44 +1,82 @@
-import { Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, inject, OnInit } from '@angular/core';
+import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatTabsModule } from '@angular/material/tabs';
 import { Nests } from '../../../../core/services/nests';
 import { NestsEventsService } from '../../../../core/services/events/nests-events-service';
 import { ImageConverter } from '../../../../core/services/utils/image-converter';
+import { MemberItemComponent } from "./member-item-component/member-item-component";
+
+export interface ModifyNestPayload {
+  id: number;
+  name?: string;
+  ownerId?: number;
+  imageData?: string;
+}
 
 @Component({
   selector: 'app-settings-nest-dialog',
-  imports: [MatTabsModule, FormsModule],
+  imports: [MatTabsModule, ReactiveFormsModule, MemberItemComponent],
   templateUrl: './settings-nest-dialog.html',
   styleUrl: './settings-nest-dialog.scss'
 })
-export class SettingsNestDialog {
+
+export class SettingsNestDialog implements OnInit{
 
   private nestsService = inject(Nests);
   private dialogRef = inject(MatDialogRef<SettingsNestDialog>);
-  private nestsEventService = inject(NestsEventsService);
   private imageConverter = inject(ImageConverter);
+  private fb = inject(FormBuilder);
 
   protected nestResource = this.nestsService.nestResource;
 
-  nestName: string | undefined = this.nestResource.value()?.Name;
+  form = this.fb.group({
+    name: ['', Validators.required],
+    ownerId: [null as number | null]
+  });
+
   nestImage: File | null = null;
-  previewImageData: string | undefined = this.nestResource.value()?.ImageData;
+  previewImageData?: string;
+
+  ngOnInit(): void {
+    const nest = this.nestResource.value();
+    if (!nest) return;
+
+    this.form.patchValue({
+      name: nest.Name,
+      ownerId: nest.OwnerId
+    });
+
+    this.previewImageData = nest.ImageData;
+  }
 
   async onModifyNest() : Promise<void> {
-    const nestId = this.nestResource.value()?.Id;
-    const ownerId = this.nestResource.value()?.OwnerId;
-    let nestImageData = this.nestResource.value()?.ImageData;
-    
-    if (!nestId || !ownerId || !this.nestName || !nestImageData)  {
-      return
+    const nest = this.nestResource.value();
+    if (!nest) return;
+
+    const payload: ModifyNestPayload = { id: nest.Id };
+    const { name, ownerId } = this.form.value;
+
+    if ( name !== null && name !== nest.Name) {
+      payload.name = name;
+    }
+
+    if (ownerId !== null && ownerId !== nest.OwnerId) {
+      payload.ownerId = ownerId
     }
 
     if (this.nestImage) {
-      nestImageData = await this.imageConverter.fileToBase64(this.nestImage);
+      payload.imageData = await this.imageConverter.fileToBase64(this.nestImage);
     }
 
-    this.nestsService.modifyNest(nestId, ownerId, this.nestName, nestImageData).subscribe({
+
+    const {id, ...changes} = payload;
+    if (Object.keys(changes).length === 0) {
+      this.dialogRef.close();
+      return;
+    }
+
+    this.nestsService.modifyNest(payload).subscribe({
       next: () => this.dialogRef.close(),
       error: err => console.error("Error: ", err)
     });

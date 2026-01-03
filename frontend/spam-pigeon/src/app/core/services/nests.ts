@@ -5,6 +5,7 @@ import { Observable, of, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { Auth } from './auth';
 import { NestsEventsService } from './events/nests-events-service';
+import { ModifyNestPayload } from '../../features/home/dialogs/settings-nest-dialog/settings-nest-dialog';
 
 export interface NestUser {
   NestId: number;
@@ -18,7 +19,6 @@ export interface NestTextChannel {
   Name: string;
 }
 
-
 export interface Nest {
   Id: number;
   Name: string;
@@ -28,7 +28,6 @@ export interface Nest {
   JoinCode: string;
   Members: NestUser[];
   TextChannels: NestTextChannel[]
-
 }
 
 
@@ -59,9 +58,9 @@ export class Nests {
   });
 
   readonly nestResource = rxResource({
-    params: () => ({ 
+    params: () => ({
       nestId: this.nestsEventsService.selectedNest(),
-      v: this.nestsEventsService.version() 
+      v: this.nestsEventsService.version()
     }),
     stream: ({ params }) => {
       if (!params.nestId || params.nestId == null) return of(null);
@@ -84,8 +83,8 @@ export class Nests {
     );
   }
 
-  modifyNest(id: number, ownerId: number | null, name: string | null, imageData: string | null) {
-    return this.http.put<void>(`${this.apiUrl}/nests/`, {id, name, ownerId, imageData}, {withCredentials: true})
+  modifyNest(payload: ModifyNestPayload) {
+    return this.http.put<Nest>(`${this.apiUrl}/nests/`, payload, {withCredentials: true})
     .pipe(
       tap(() => this.nestsEventsService.notifyDataChange())
     );

@@ -1,11 +1,11 @@
-<div class="page">
+<div class="dialog-page">
   <mat-tab-group>
     <mat-tab label="Ustawienia">
         <div class="settings-container">
-            <form class="form-container" (ngSubmit)="onModifyNest()">
+            <form class="form-container" [formGroup]="form" (ngSubmit)="onModifyNest()">
                 <div class="name-settings">
-                    <label for="nestName">Nazwa gniazdka: </label>
-                    <input type="text" placeholder="{{ nestName }}" [(ngModel)]="nestName" name="nestName" required="">
+                    <label class="nest-name-label">Nazwa gniazdka: </label>
+                    <input type="text" placeholder="Nowa nzwa" formControlName="name">
                 </div>
                 <div class="avatar-settings">
                     <input id="fileInput" type="file" accept="image/*" (change)="onFileSelected($event)" hidden/>
@@ -16,13 +16,21 @@
                     <img class="preview" [src]="previewImageData"/>
                     }
                 </div>
-                <button class="button clickable" type="submit">Zapisz zmiany</button>
+                <button class="button clickable" type="submit" [disabled]="form.invalid">Zapisz zmiany</button>
             </form>
         </div>
     </mat-tab>
     <mat-tab label="Lista członków">
         <div classs="members-container">
-            <p>members</p>
+          @if (nestResource.value()?.Members?.length === 1) {
+            <div class="members-none">Nie ma tu nikogo poza Tobą!</div>
+          } @else {
+            @for (member of nestResource.value()?.Members; track member.UserId) {
+              @if(member.UserId !== nestResource.value()?.OwnerId) {
+                <app-member-item-component [member]="member"></app-member-item-component>
+              }
+            }
+          }
         </div>
     </mat-tab>
   </mat-tab-group>

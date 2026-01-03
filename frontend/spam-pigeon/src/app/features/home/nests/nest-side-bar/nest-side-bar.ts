@@ -8,6 +8,7 @@ import { AddChannelDialog } from '../../dialogs/add-channel-dialog/add-channel-d
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
 import { InviteNestDialog } from '../../dialogs/invite-nest-dialog/invite-nest-dialog';
 import { SettingsNestDialog } from '../../dialogs/settings-nest-dialog/settings-nest-dialog';
+import { Auth } from '../../../../core/services/auth';
 
 @Component({
   selector: 'app-nest-side-bar',
@@ -19,10 +20,12 @@ export class NestSideBar implements OnInit{
   private nestsService = inject(Nests);
   private matDialog = inject(MatDialog);
   private nestEventsService = inject(NestsEventsService);
+  private auth = inject(Auth);
 
   protected nestResource = this.nestsService.nestResource;
   protected selectedChannelId = this.nestEventsService.selectedChannel;
-
+  protected userId = this.auth.getUserId();
+  
   ngOnInit(): void {
     this.nestResource.reload();
   }
@@ -34,7 +37,13 @@ export class NestSideBar implements OnInit{
   }
 
   openNestSettingsDialog() : void {
-    this.matDialog.open(SettingsNestDialog);
+    this.matDialog.open(SettingsNestDialog, {
+      height: '50vh',
+      width: '30vw',
+      maxWidth: '100vw',
+      maxHeight: '100vh',
+      panelClass: 'custom-dialog-panel'
+    });
   }
 
   openAddChannelDialog() : void {
