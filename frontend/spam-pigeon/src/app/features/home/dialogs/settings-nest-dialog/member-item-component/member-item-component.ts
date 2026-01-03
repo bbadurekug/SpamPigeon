@@ -1,29 +1,19 @@
 import { OverlayModule } from '@angular/cdk/overlay';
 import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { IonIcon } from '@ionic/angular/standalone';
-import { NestUser } from '../../../../../core/services/nests';
-import { User, UserService } from '../../../../../core/services/user';
+import { Base64ImagePipe } from "../../../../../shared/pipes/base64-image-pipe";
+import { NestUserViewModel } from '../../../../../core/services/nests';
 
 @Component({
   selector: 'app-member-item-component',
-  imports: [IonIcon, OverlayModule],
+  imports: [IonIcon, OverlayModule, Base64ImagePipe],
   templateUrl: './member-item-component.html',
   styleUrl: './member-item-component.scss',
 })
 
-export class MemberItemComponent implements OnInit{
-  @Input({ required: true }) member!: NestUser
+export class MemberItemComponent {
+  @Input({ required: true }) member!: NestUserViewModel
   @Output() deleteMember = new EventEmitter<number>();
-
-  private userService = inject(UserService)
-  memberView?: User;
-
-  // TODO: do zmiany po zmianie API
-  ngOnInit(): void {
-    console.log(this.member.userId);
-    this.userService.getUserData(this.member.userId)
-      .subscribe(user => this.memberView = user);
-  }
 
   optsOverlayOpen = false;
 

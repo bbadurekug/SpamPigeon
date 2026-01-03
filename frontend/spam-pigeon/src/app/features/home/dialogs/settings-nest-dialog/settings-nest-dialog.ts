@@ -38,6 +38,7 @@ export class SettingsNestDialog implements OnInit{
   });
 
   nestImage: File | null = null;
+  previewImageUrl?: string;
   previewImageData?: string;
 
   ngOnInit(): void {
@@ -59,9 +60,11 @@ export class SettingsNestDialog implements OnInit{
 
     const payload: ModifyNestPayload = { id: nest.id };
     const { name, ownerId } = this.form.value;
-
+    
     if ( name !== null && name !== nest.name) {
       payload.name = name;
+    } else {
+      payload.name = nest.name;
     }
 
     if (ownerId !== null && ownerId !== nest.ownerId) {
@@ -70,6 +73,8 @@ export class SettingsNestDialog implements OnInit{
 
     if (this.nestImage) {
       payload.imageData = await this.imageConverter.fileToBase64(this.nestImage);
+    } else {
+      payload.imageData = nest.imageData;
     }
 
 
@@ -104,9 +109,10 @@ export class SettingsNestDialog implements OnInit{
     const input = event.target as HTMLInputElement;
     if (input.files && input.files.length > 0) {
       this.nestImage = input.files[0];
-      this.previewImageData = URL.createObjectURL(this.nestImage);
+      this.previewImageUrl = URL.createObjectURL(this.nestImage);
     } else {
       this.nestImage = null;
     }
   }
+  
 }

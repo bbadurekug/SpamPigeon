@@ -13,22 +13,32 @@ export interface NestUser {
   joinedAt: string;
 }
 
+export interface NestUserViewModel extends NestUser {
+  nick: string;
+  displayedName: string;
+  imageData: string;
+}
+
 export interface NestTextChannel {
   id: number;
   nestId: number;
   name: string;
 }
 
-export interface Nest {
+interface BaseNest<TMember> {
   id: number;
   name: string;
   ownerId: number;
   imageData: string;
   createdAt: string;
   joinCode: string;
-  members: NestUser[];
-  textChannels: NestTextChannel[]
+  members: TMember[];
+  textChannels: NestTextChannel[];
 }
+
+export type Nest = BaseNest<NestUser>;
+
+export type NestViewModel = BaseNest<NestUserViewModel>;
 
 
 @Injectable({
@@ -64,7 +74,7 @@ export class Nests {
     }),
     stream: ({ params }) => {
       if (!params.nestId || params.nestId == null) return of(null);
-      return this.http.get<Nest>(`${this.apiUrl}/nests/${params.nestId}`, {withCredentials: true});
+      return this.http.get<NestViewModel>(`${this.apiUrl}/nests/${params.nestId}`, {withCredentials: true});
     }
   });
 

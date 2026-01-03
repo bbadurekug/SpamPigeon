@@ -47,6 +47,7 @@ export class NestSideBar implements OnInit{
   }
 
   openAddChannelDialog() : void {
+    if (!this.isOwner()) return;
     this.matDialog.open(AddChannelDialog);
   }
 
@@ -56,5 +57,9 @@ export class NestSideBar implements OnInit{
 
   selectChannel(channelId: number) : void {
     this.nestEventsService.changeSelectedChannel(channelId);
+  }
+
+  isOwner() {
+    return this.userId === this.nestResource.value()?.ownerId;
   }
 }

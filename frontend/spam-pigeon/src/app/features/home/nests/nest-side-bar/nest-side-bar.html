@@ -14,7 +14,7 @@
           <div role="button" class="nest-add-members-button" (click)="openInviteNestDialog()" >
             <ion-icon class="nest-add-members-icon" name="person-add"></ion-icon>
           </div>
-          @if(userId === nestResource.value()?.ownerId) {
+          @if(isOwner()) {
             <div role="button" class="nest-options-button" (click)="openNestSettingsDialog()">
             <ion-icon class="nest-options-icon" name="settings"></ion-icon>
           </div>
@@ -26,16 +26,18 @@
 
       <div class="channels-header" (click)="openAddChannelDialog()">
         <div class="channels-title">Kanały tekstowe</div>
-        <div role="button" class="channel-add-icon-background">
-            <ion-icon name="add-circle" class="channel-add-icon"></ion-icon>
-        </div>
+        @if (isOwner()) {
+          <div role="button" class="channel-add-icon-background">
+              <ion-icon name="add-circle" class="channel-add-icon"></ion-icon>
+          </div>
+        }
       </div>
 
       @for ( channel of nestResource.value()?.textChannels; track channel.name ) {
         <div class="channel-item" [class.selected]="channel.id === selectedChannelId()" (click)="selectChannel(channel.id)">
           <img class="channel-icon" src="/assets/icons/wing.svg"/>
           <div class="channel-name">{{ channel.name }}</div>
-          @if (channel.id === selectedChannelId() && nestResource.value()?.ownerId == userId) {
+          @if (channel.id === selectedChannelId() && isOwner()) {
             <div role="button" class="channel-settings-icon-background" (click)="openChannelSettingsDialog()">
               <ion-icon class="channel-icon" name="settings"></ion-icon>
             </div>
@@ -45,9 +47,11 @@
 
       <div class="channels-header" (click)="openAddChannelDialog()">
         <div class="channels-title">Kanały głosowe</div>
-        <div role="button" class="channel-add-icon-background">
-            <ion-icon name="add-circle" class="channel-add-icon"></ion-icon>
-        </div>
+        @if (isOwner()) {
+          <div role="button" class="channel-add-icon-background">
+              <ion-icon name="add-circle" class="channel-add-icon"></ion-icon>
+          </div>
+        }
       </div>
 
       <!-- @for ( channel of voiceChannels(); track channel.Name) {

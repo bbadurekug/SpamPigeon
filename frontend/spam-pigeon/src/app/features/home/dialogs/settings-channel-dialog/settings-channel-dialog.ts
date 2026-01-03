@@ -29,11 +29,25 @@ export class SettingsChannelDialog implements OnInit {
     const channelId = this.channelResource.value()?.id;
 
     if (!channelName || !channelId || channelName === this.channelResource.value()?.name) {
-      this.dialogRef.close()
+      this.dialogRef.close();
       return;
     }
 
     this.channelsSerrvice.modifyChannel(channelId, channelName).subscribe({
+      next: () => this.dialogRef.close(),
+      error: err => console.error("Error: ", err)
+    });
+  }
+
+  onDeleteChannel() {
+    const channelId = this.channelResource.value()?.id;
+
+    if (!channelId) {
+      this.dialogRef.close();
+      return;
+    }
+
+    this.channelsSerrvice.deleteChannel(channelId).subscribe({
       next: () => this.dialogRef.close(),
       error: err => console.error("Error: ", err)
     });
