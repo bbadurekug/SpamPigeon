@@ -52,8 +52,8 @@ namespace SpamPigeon.Application.Requests.Nests
 
         public async Task Handle(DeleteNestTextChannelCommand request, CancellationToken cancellationToken)
         {
-            var channel = await _dbContext.Nests.FindAsync(request.Id);
-            _dbContext.Nests.Remove(channel);
+            var channel = await _dbContext.NestTextChannels.FindAsync(request.Id);
+            _dbContext.NestTextChannels.Remove(channel);
             await _dbContext.SaveChangesAsync();
         }
     }

@@ -44,7 +44,7 @@ namespace SpamPigeon.Application.Requests.Friendships
                     return;
                 }
 
-                var authorizationPassed = command.SenderId == userContext.UserId || await userContext.IsAdminLogged();
+                var authorizationPassed = await userContext.IsLoggedUserOrAdmin(command.SenderId);
                 if (!authorizationPassed)
                 {
                     ctx.AddAccessDeniedFailure();

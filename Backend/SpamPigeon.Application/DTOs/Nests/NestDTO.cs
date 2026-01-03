@@ -16,6 +16,6 @@ namespace SpamPigeon.Application.DTOs.Nests
         public string JoinCode { get; set; }
 
         public List<NestUserDTO> Members { get; set; }
-        public List<NestTextChannelDTO> TextChannels { get; set; }
+        public List<NestTextChannelPreviewDTO> TextChannels { get; set; }
     }
 }

@@ -21,7 +21,6 @@ namespace SpamPigeon.Application.Requests.Nests
         public string ImageData { get; set; }
     }
 
-    // TODO: improve validation
     public class CreateNestCommandValidator : AbstractValidator<CreateNestCommand> 
     {
         public CreateNestCommandValidator(IAppDbContext dbContext, IAuthenticatedUserContext userContext)
@@ -32,12 +31,7 @@ namespace SpamPigeon.Application.Requests.Nests
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.Name)
-                        .NotEmpty()
-                        .DependentRules(() => 
-                            RuleFor(x => x)
-                                .MustAsync(async (command, _) => !await dbContext.Nests.AnyAsync(x => x.Members.Any(y => y.UserId == command.OwnerId) && x.Name == command.Name))
-                                .WithMessage("The owner just has nest with the name")
-                        );
+                        .NotEmpty();
 
                     RuleFor(x => x.ImageData)
                         .Base64String()
@@ -71,6 +65,10 @@ namespace SpamPigeon.Application.Requests.Nests
                     UserId = request.OwnerId,
                     JoinedAt = now
                 }
+            };
+            newNest.TextChannels = new List<NestTextChannel>
+            {
+                new NestTextChannel { Name = "general" }
             };
 
             await _dbContext.Nests.AddAsync(newNest);

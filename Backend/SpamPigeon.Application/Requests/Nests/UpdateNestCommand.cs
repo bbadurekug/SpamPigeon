@@ -17,7 +17,6 @@ namespace SpamPigeon.Application.Requests.Nests
     {
         public long Id { get; set; }
         public string Name { get; set; }
-        public long OwnerId { get; set; }
         public string ImageData { get; set; }
     }
 
@@ -45,12 +44,7 @@ namespace SpamPigeon.Application.Requests.Nests
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.Name)
-                        .NotEmpty()
-                        .DependentRules(() =>
-                            RuleFor(x => x)
-                                .MustAsync(async (command, _) => !await dbContext.Nests.AnyAsync(x => x.Members.Any(y => y.UserId == command.OwnerId) && x.Name == command.Name))
-                                .WithMessage("The owner just has nest with the name")
-                        );
+                        .NotEmpty();
 
                     RuleFor(x => x.ImageData)
                         .Base64String()

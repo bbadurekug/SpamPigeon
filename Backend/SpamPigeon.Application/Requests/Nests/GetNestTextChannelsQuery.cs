@@ -62,6 +62,11 @@ namespace SpamPigeon.Application.Requests.Nests
                 .Where(x => x.NestId == request.NestId)
                 .ToListAsync();
 
+            foreach (var channel in dbChannels)
+            {
+                channel.Messages.Sort((a, b) => a.CreatedAt.CompareTo(b.CreatedAt));
+            }
+
             var channels = _mapper.Map<List<NestTextChannelDTO>>(dbChannels);
             return channels;
         }

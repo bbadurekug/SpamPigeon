@@ -1,4 +1,9 @@
-﻿using MediatR;
+﻿using FluentValidation;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
+using SpamPigeon.Application.Authentication;
+using SpamPigeon.Application.Extensions;
+using SpamPigeon.Application.Requests.PrivateChats;
 using SpamPigeon.Database;
 using System;
 using System.Collections.Generic;
@@ -13,7 +18,31 @@ namespace SpamPigeon.Application.Requests.Nests
         public long Id { get; set; }
     }
 
-    // TODO: Add validation and authorization
+    public class DeleteNestTextChannelMessageCommandValidator : AbstractValidator<DeleteNestTextChannelMessageCommand>
+    {
+        public DeleteNestTextChannelMessageCommandValidator(IAppDbContext dbContext, IAuthenticatedUserContext userContext)
+        {
+            RuleFor(x => x)
+                .CustomAsync(async (command, ctx, _) =>
+                {
+                    var authorId = await dbContext.NestTextChannelMessages
+                        .Where(x => x.Id == command.Id)
+                        .Select(x => (long?)x.AuthorId)
+                        .FirstOrDefaultAsync();
+
+                    if (authorId is null)
+                    {
+                        ctx.AddAccessDeniedFailure();
+                        return;
+                    }
+
+                    var authPassed = await userContext.IsLoggedUserOrAdmin(authorId);
+                    if (!authPassed)
+                        ctx.AddAccessDeniedFailure();
+                });
+        }
+    }
+
     public class DeleteNestTextChannelMessageCommandHandler : IRequestHandler<DeleteNestTextChannelMessageCommand>
     {
         private readonly IAppDbContext _dbContext;

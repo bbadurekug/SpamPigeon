@@ -61,6 +61,11 @@ namespace SpamPigeon.Application.Requests.PrivateChats
             }
 
             var chats = await query.ToListAsync();
+            foreach (var chat in chats) 
+            {
+                chat.Messages.Sort((a, b) => a.CreatedAt.CompareTo(b.CreatedAt));
+            }
+
             return _mapper.Map<List<PrivateChatDTO>>(chats);
         }
     }

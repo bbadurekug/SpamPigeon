@@ -58,12 +58,23 @@ namespace SpamPigeon.Application.Requests.Nests
         {
             var nest = await _dbContext.Nests
                 .AsNoTracking()
-                .Include(x => x.TextChannels)
-                    .ThenInclude(x => x.Messages)
                 .Include(x => x.Members)
+                .Include(x => x.TextChannels)
                 .FirstAsync(x => x.Id == request.Id);
 
-            return _mapper.Map<NestDTO>(nest);
+            var dto = _mapper.Map<NestDTO>(nest);
+            var usersIds = dto.Members.Select(x => x.UserId).ToHashSet();
+            var users = await _dbContext.Users.Where(x => usersIds.Contains(x.Id)).ToDictionaryAsync(x => x.Id, x => x);
+
+            foreach (var nestUser in dto.Members)
+            {
+                var user = users[nestUser.UserId];
+                nestUser.Nick = user.Nick;
+                nestUser.DisplayedName = user.DisplayedName;
+                nestUser.ImageData = user.ImageData;
+            }
+
+            return dto;
         }
     }
 }

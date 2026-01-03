@@ -33,7 +33,7 @@ namespace SpamPigeon.Application.Extensions
                     Convert.FromBase64String(value);
                     return true;
                 }
-                catch (FormatException)
+                catch
                 {
                     return false;
                 }

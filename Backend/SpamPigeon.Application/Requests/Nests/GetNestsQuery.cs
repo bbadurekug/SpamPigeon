@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace SpamPigeon.Application.Requests.Nests
 {
-    public class GetNestsQuery : IRequest<IEnumerable<NestDTO>>
+    public class GetNestsQuery : IRequest<IEnumerable<NestPreviewDTO>>
     {
         public long? OwnerId { get; set; }
         public long? MemberId { get; set; }
@@ -31,7 +31,7 @@ namespace SpamPigeon.Application.Requests.Nests
         }
     }
 
-    public class GetNestsQueryHandler : IRequestHandler<GetNestsQuery, IEnumerable<NestDTO>>
+    public class GetNestsQueryHandler : IRequestHandler<GetNestsQuery, IEnumerable<NestPreviewDTO>>
     {
         private readonly IAppDbContext _dbContext;
         private readonly IMapper _mapper;
@@ -42,18 +42,17 @@ namespace SpamPigeon.Application.Requests.Nests
             _mapper = mapper;
         }
 
-        public async Task<IEnumerable<NestDTO>> Handle(GetNestsQuery request, CancellationToken cancellationToken)
+        public async Task<IEnumerable<NestPreviewDTO>> Handle(GetNestsQuery request, CancellationToken cancellationToken)
         {
             var nests = await _dbContext.Nests
                 .AsNoTracking()
-                .Include(x => x.TextChannels)
-                    .ThenInclude(x => x.Messages)
                 .Include(x => x.Members)
+                .Include(x => x.TextChannels)
                 .Where(x => (request.OwnerId == null || x.OwnerId == request.OwnerId) && 
                     (request.MemberId == null || x.Members.Any(y => y.UserId == request.MemberId)))
                 .ToListAsync();
 
-            return _mapper.Map<List<NestDTO>>(nests);
+            return _mapper.Map<List<NestPreviewDTO>>(nests);
         }
     }
 }

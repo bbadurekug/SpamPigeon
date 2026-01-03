@@ -53,6 +53,7 @@ namespace SpamPigeon.Application.Requests.PrivateChats
                 .Include(x => x.Messages)
                 .FirstAsync(x => x.Id == request.Id);
 
+            chat.Messages.Sort((a, b) => a.CreatedAt.CompareTo(b.CreatedAt));
             return _mapper.Map<PrivateChatDTO>(chat);
         }
     }

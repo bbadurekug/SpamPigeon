@@ -34,12 +34,19 @@ namespace SpamPigeon.Application.Mapping
             CreateMap<CreatePrivateChatMessageCommand, PrivateChatMessage>();
             CreateMap<UpdatePrivateChatMessageCommand, PrivateChatMessage>();
 
+            CreateMap<Nest, NestPreviewDTO>();
             CreateMap<Nest, NestDTO>();
+            CreateMap<NestUser, NestUserPreviewDTO>();
             CreateMap<NestUser, NestUserDTO>();
             CreateMap<NestTextChannel, NestTextChannelDTO>();
+            CreateMap<NestTextChannel, NestTextChannelPreviewDTO>();
             CreateMap<NestTextChannelMessage, NestTextChannelMessageDTO>();
             CreateMap<CreateNestCommand, Nest>();
-            // TODO: Add mappings
+            CreateMap<UpdateNestCommand, Nest>();
+            CreateMap<CreateNestTextChannelCommand, NestTextChannel>();
+            CreateMap<UpdateNestTextChannelCommand, NestTextChannel>();
+            CreateMap<CreateNestTextChannelMessageCommand, NestTextChannelMessage>();
+            CreateMap<UpdateNestTextChannelMessageCommand, NestTextChannelMessage>();
         }
     }
 }

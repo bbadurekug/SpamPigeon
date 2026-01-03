@@ -16,7 +16,6 @@ namespace SpamPigeon.Application.Requests.Nests
     public class UpdateNestTextChannelCommand : IRequest
     {
         public long Id { get; set; }
-        //public long NestId { get; set; } // TODO: to ma sens?
         public string Name { get; set; }
     }
 
