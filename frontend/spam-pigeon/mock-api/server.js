@@ -194,7 +194,7 @@ server.put('/api/nests/', (req, res) => {
 
   if (name !== undefined) nest.Name = name;
   if (ownerId !== undefined) nest.OwnerId = ownerId;
-  if (imageData !== undefined) nest.ImageData = nestImageData;
+  if (imageData !== undefined) nest.ImageData = imageData;
 
   router.db.get('nests').find({ Id: id }).assign(nest).write();
 

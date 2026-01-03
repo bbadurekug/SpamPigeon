@@ -1,0 +1,29 @@
+<div class="page">
+  <mat-tab-group>
+    <mat-tab label="Ustawienia">
+        <div class="settings-container">
+            <form class="form-container" (ngSubmit)="onModifyNest()">
+                <div class="name-settings">
+                    <label for="nestName">Nazwa gniazdka: </label>
+                    <input type="text" placeholder="{{ nestName }}" [(ngModel)]="nestName" name="nestName" required="">
+                </div>
+                <div class="avatar-settings">
+                    <input id="fileInput" type="file" accept="image/*" (change)="onFileSelected($event)" hidden/>
+                    <label for="fileInput" class="button clickable custom-file-button">
+                        Zmień awatar gniazdka
+                    </label>
+                    @if (nestImage || previewImageData) {
+                    <img class="preview" [src]="previewImageData"/>
+                    }
+                </div>
+                <button class="button clickable" type="submit">Zapisz zmiany</button>
+            </form>
+        </div>
+    </mat-tab>
+    <mat-tab label="Lista członków">
+        <div classs="members-container">
+            <p>members</p>
+        </div>
+    </mat-tab>
+  </mat-tab-group>
+</div>

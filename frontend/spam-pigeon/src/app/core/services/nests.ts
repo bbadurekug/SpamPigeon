@@ -84,4 +84,11 @@ export class Nests {
     );
   }
 
+  modifyNest(id: number, ownerId: number | null, name: string | null, imageData: string | null) {
+    return this.http.put<void>(`${this.apiUrl}/nests/`, {id, name, ownerId, imageData}, {withCredentials: true})
+    .pipe(
+      tap(() => this.nestsEventsService.notifyDataChange())
+    );
+  }
+
 }

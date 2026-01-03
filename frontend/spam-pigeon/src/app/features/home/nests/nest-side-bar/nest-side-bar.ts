@@ -7,6 +7,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { AddChannelDialog } from '../../dialogs/add-channel-dialog/add-channel-dialog';
 import { MatProgressSpinner } from "@angular/material/progress-spinner";
 import { InviteNestDialog } from '../../dialogs/invite-nest-dialog/invite-nest-dialog';
+import { SettingsNestDialog } from '../../dialogs/settings-nest-dialog/settings-nest-dialog';
 
 @Component({
   selector: 'app-nest-side-bar',
@@ -30,6 +31,10 @@ export class NestSideBar implements OnInit{
     const joinCode = this.nestResource.value()?.JoinCode;
     console.log(joinCode);
     this.matDialog.open(InviteNestDialog, {data: joinCode });
+  }
+
+  openNestSettingsDialog() : void {
+    this.matDialog.open(SettingsNestDialog);
   }
 
   openAddChannelDialog() : void {
