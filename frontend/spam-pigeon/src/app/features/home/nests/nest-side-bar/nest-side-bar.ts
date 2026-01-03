@@ -20,6 +20,7 @@ export class NestSideBar implements OnInit{
   private nestEventsService = inject(NestsEventsService);
 
   protected nestResource = this.nestsService.nestResource;
+  protected selectedChannelId = this.nestEventsService.selectedChannel;
 
   ngOnInit(): void {
     this.nestResource.reload();

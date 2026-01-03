@@ -22,24 +22,29 @@
     <div class="spacer"></div>
     <div class="channels-container">
 
-      <div class="channels-header">
+      <div class="channels-header" (click)="openAddChannelDialog()">
         <div class="channels-title">Kanały tekstowe</div>
-        <div role="button" class="channel-add-icon-background" (click)="openAddChannelDialog()" >
-            <ion-icon class="channel-add-icon" name="add-circle"></ion-icon>
+        <div role="button" class="channel-add-icon-background">
+            <ion-icon name="add-circle" class="channel-add-icon"></ion-icon>
         </div>
       </div>
 
       @for ( channel of nestResource.value()?.TextChannels; track channel.Name ) {
-        <div class="channel-item" [class.selected]="channel.Name ">
+        <div class="channel-item" [class.selected]="channel.Id === selectedChannelId()" (click)="selectChannel(channel.Id)">
           <img class="channel-icon" src="/assets/icons/wing.svg"/>
           <div class="channel-name">{{ channel.Name }}</div>
+          @if (channel.Id === selectedChannelId()) {
+            <div role="button" class="channel-settings-icon-background">
+              <ion-icon class="channel-icon" name="settings"></ion-icon>
+            </div>
+          }
         </div>
       }
 
-      <div class="channels-header">
+      <div class="channels-header" (click)="openAddChannelDialog()">
         <div class="channels-title">Kanały głosowe</div>
-        <div role="button" class="channel-add-icon-background" (click)="openAddChannelDialog()" >
-            <ion-icon class="channel-add-icon" name="add-circle"></ion-icon>
+        <div role="button" class="channel-add-icon-background">
+            <ion-icon name="add-circle" class="channel-add-icon"></ion-icon>
         </div>
       </div>
 
