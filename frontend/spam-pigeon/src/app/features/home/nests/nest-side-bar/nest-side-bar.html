@@ -35,8 +35,8 @@
         <div class="channel-item" [class.selected]="channel.Id === selectedChannelId()" (click)="selectChannel(channel.Id)">
           <img class="channel-icon" src="/assets/icons/wing.svg"/>
           <div class="channel-name">{{ channel.Name }}</div>
-          @if (channel.Id === selectedChannelId()) {
-            <div role="button" class="channel-settings-icon-background">
+          @if (channel.Id === selectedChannelId() && nestResource.value()?.OwnerId == userId) {
+            <div role="button" class="channel-settings-icon-background" (click)="openChannelSettingsDialog()">
               <ion-icon class="channel-icon" name="settings"></ion-icon>
             </div>
           }

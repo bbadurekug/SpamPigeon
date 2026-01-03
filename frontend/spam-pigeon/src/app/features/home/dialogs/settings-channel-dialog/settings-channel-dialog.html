@@ -1,0 +1,7 @@
+<div class="page">
+  <p>Zmień nazwę <span class="accent">kanału!</span></p>
+  <form class="form-container" [formGroup]="form" (ngSubmit)="onModifyChannel()">
+    <input type="text" placeholder="Nazwa kanału" formControlName="name" required="">
+    <button class="button clickable" type="submit">Zapisz</button>
+  </form>
+</div>

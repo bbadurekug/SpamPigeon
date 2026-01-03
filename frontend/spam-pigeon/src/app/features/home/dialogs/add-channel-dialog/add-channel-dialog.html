@@ -3,10 +3,12 @@
   <form class="form-container" (ngSubmit)="onAddChannel()">
 
     <input type="text" placeholder="Nazwa kanału" [(ngModel)]="channelName" name="channelName" required="">
+    <div class="radio-group">
     <input id="text" type="radio" name="channelType" value="text" [(ngModel)]="channelType">
     <label for="text">Kanał tekstowy</label>
     <input id="voice" type="radio" name="channelType" value="voice" [(ngModel)]="channelType">
     <label for="voice">Kanał głosowy</label>
+    </div>
     <button class="button clickable" type="submit">Stwórz kanał!</button>
   </form>
 </div>

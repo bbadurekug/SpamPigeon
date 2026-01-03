@@ -18,6 +18,8 @@
                 </div>
                 <button class="button clickable" type="submit" [disabled]="form.invalid">Zapisz zmiany</button>
             </form>
+            <button class="button clickable delete" (click)="onNestDelete()">Usuń gniazdko</button>
+
         </div>
     </mat-tab>
     <mat-tab label="Lista członków">
@@ -27,7 +29,7 @@
           } @else {
             @for (member of nestResource.value()?.Members; track member.UserId) {
               @if(member.UserId !== nestResource.value()?.OwnerId) {
-                <app-member-item-component [member]="member"></app-member-item-component>
+                <app-member-item-component [member]="member" (deleteMember)="onDeleteMember($event)"></app-member-item-component>
               }
             }
           }

@@ -10,8 +10,6 @@ const middlewares = jsonServer.defaults();
 server.use(jsonServer.bodyParser);
 server.use(middlewares);
 
-
-
 //GLOBALNE OPÓŹNIENIE – 0.5s
 server.use((req, res, next) => {
   setTimeout(() => {
@@ -243,9 +241,8 @@ server.get('/api/nests/:id', (req, res) => {
 
 server.delete('/api/nests/:nestId', (req, res) => {
   const nestId = parseInt(req.params.nestId, 10);
-  const userId = parseInt(req.query.userId, 10);
 
-  if (Number.isNaN(nestId) || Number.isNaN(userId)) {
+  if (Number.isNaN(nestId)) {
     return res.status(400).jsonp({ error: 'Invalid parameters' });
   }
 
@@ -255,14 +252,6 @@ server.delete('/api/nests/:nestId', (req, res) => {
 
   if (!nest) {
     return res.status(404).jsonp({ error: 'Nest not found' });
-  }
-
-  const ownerRelation = router.db.get('nests')
-    .find({ OwnerId: userId })
-    .value();
-
-  if (!ownerRelation) {
-    return res.status(400).jsonp({ error: 'Access denied' });
   }
 
   router.db.get('nests')
@@ -314,16 +303,18 @@ server.post('/api/nests/users', (req, res) => {
   res.status(200).jsonp(newMember);
 });
 
+// Z jakiegoś powodu json-server nigdy nie chce go wykonać mimo, że request jest wysyłany dobrze
 server.delete('/api/nests/users', (req, res) => {
   const { nestId, userId } = req.body;
-
-  const membership = router.db.get('nestsUsers').find({ NestId: nestId, UserId: userId});
+  const membership = router.db.get('nestsUsers').find({ NestId: nestId, MemberId: userId}).value();
 
   if (!membership) {
     return res.status(400).jsonp({ error: 'Not a member!' });
   }
 
-  router.db.get('nestsUsers').remove({ NestId: nestId, UserId: userId }).write();
+  router.db.get('nestsUsers').remove({ NestId: nestId, MemberId: userId }).write();
+
+  res.status(204).send();
 });
 
 
@@ -403,6 +394,8 @@ server.delete('/api/nests/text-channels/:id', (req, res) => {
   }
 
   router.db.get('textChannels').remove({ Id: channelId }).write();
+
+  res.status(204).send();
 })
 
 

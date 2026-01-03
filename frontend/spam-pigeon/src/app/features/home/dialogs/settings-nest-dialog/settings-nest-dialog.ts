@@ -1,11 +1,11 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatTabsModule } from '@angular/material/tabs';
 import { Nests } from '../../../../core/services/nests';
-import { NestsEventsService } from '../../../../core/services/events/nests-events-service';
 import { ImageConverter } from '../../../../core/services/utils/image-converter';
 import { MemberItemComponent } from "./member-item-component/member-item-component";
+import { NestMembersService } from '../../../../core/services/nest-members-service';
 
 export interface ModifyNestPayload {
   id: number;
@@ -24,6 +24,7 @@ export interface ModifyNestPayload {
 export class SettingsNestDialog implements OnInit{
 
   private nestsService = inject(Nests);
+  private membersService = inject(NestMembersService);
   private dialogRef = inject(MatDialogRef<SettingsNestDialog>);
   private imageConverter = inject(ImageConverter);
   private fb = inject(FormBuilder);
@@ -39,6 +40,7 @@ export class SettingsNestDialog implements OnInit{
   previewImageData?: string;
 
   ngOnInit(): void {
+    this.nestResource.reload();
     const nest = this.nestResource.value();
     if (!nest) return;
 
@@ -80,6 +82,21 @@ export class SettingsNestDialog implements OnInit{
       next: () => this.dialogRef.close(),
       error: err => console.error("Error: ", err)
     });
+  }
+
+  onDeleteMember(userId: number) {
+    const nestId = this.nestResource.value()?.Id;
+    if (nestId) {
+      this.membersService.deleteMember(nestId, userId).subscribe();
+    }
+  }
+
+  onNestDelete() {
+    const nestId = this.nestResource.value()?.Id;
+    if (nestId) {
+      this.nestsService.deleteNest(nestId).subscribe();
+    }
+    this.dialogRef.close();
   }
 
   onFileSelected(event: Event): void {

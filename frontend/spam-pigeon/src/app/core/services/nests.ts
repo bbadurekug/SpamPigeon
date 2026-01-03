@@ -90,4 +90,11 @@ export class Nests {
     );
   }
 
+  deleteNest(nestId: number) {
+    return this.http.delete<void>(`${this.apiUrl}/nests/${nestId}`, {withCredentials: true})
+    .pipe(
+      tap(() => this.nestsEventsService.notifyDataChange())
+    )
+  }
+
 }
