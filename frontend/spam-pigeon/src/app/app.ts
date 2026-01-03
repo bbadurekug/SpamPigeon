@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatDialogModule } from '@angular/material/dialog';
 import { RouterOutlet } from '@angular/router';
 import { addIcons } from 'ionicons';
-import { closeOutline, arrowBackOutline, arrowForwardOutline, mailOutline, save, addCircle, call, videocam, send, happy } from 'ionicons/icons'
+import { closeOutline, arrowBackOutline, arrowForwardOutline, mailOutline, save, addCircle, call, videocam, send, happy, pencil } from 'ionicons/icons'
 
 addIcons({
   'close-outline': closeOutline,
@@ -15,7 +15,8 @@ addIcons({
   'call': call,
   'videocam': videocam,
   'send': send,
-  'happy': happy
+  'happy': happy,
+  'pencil': pencil
 });
 
 @Component({

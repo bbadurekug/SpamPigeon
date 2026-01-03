@@ -20,6 +20,17 @@ export interface PrivateChat {
   Messages : PrivateChatMessage[];
 }
 
+export interface NewPrivateChatMessageCommand {
+  privateChatId : number,
+  authorId : number,
+  content : string,
+  replyToMessageId : number | null
+}
+
+export interface NewPrivateChatMessageResponse {
+  messageId : number
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -28,8 +39,22 @@ export class PrivateChatService {
 
   private apiUrl = enviroment.apiUrl;
 
+  private http = inject(HttpClient);
+
   privateChatMessagesResource = (id : number) => httpResource<PrivateChatMessage[]>(
     () => `${this.apiUrl}/private-chats/messages/${id}`
   )
+
+  sendPrivateChatMessage(privateChatId : number, authorId : number, content : string, replyToMessageId : number | null): Observable<NewPrivateChatMessageResponse> {
+    
+    const newPrivateChatMessageCommand : NewPrivateChatMessageCommand = {
+      privateChatId : privateChatId,
+      authorId : authorId,
+      content : content,
+      replyToMessageId : replyToMessageId
+    };
+
+    return this.http.post<NewPrivateChatMessageResponse>(`${this.apiUrl}/private-chats/messages`, newPrivateChatMessageCommand);
+  }
 
 }

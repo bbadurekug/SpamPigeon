@@ -1,13 +1,14 @@
-import { afterNextRender, Component, computed, effect, ElementRef, inject, input, signal, ViewChild } from '@angular/core';
+import { afterNextRender, afterRenderEffect, Component, computed, effect, ElementRef, inject, input, model, signal, ViewChild } from '@angular/core';
 import { IonIcon } from "@ionic/angular/standalone";
 import { PrivateChatMessage, PrivateChatService } from '../../../core/services/private-chat-service';
 import { UserService } from '../../../core/services/user';
 import { DatePipe } from '@angular/common';
 import { Auth } from '../../../core/services/auth';
+import { FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-private-chat',
-  imports: [IonIcon, DatePipe],
+  imports: [IonIcon, DatePipe, FormsModule],
   templateUrl: './private-chat.html',
   styleUrl: './private-chat.scss'
 })
@@ -15,17 +16,21 @@ export class PrivateChat {
   
   @ViewChild('messageChatHistory') private messageChatHistory! : ElementRef;
 
+  messageContent = model('');
+
   private privateCharService = inject(PrivateChatService);
   private userService = inject(UserService);
   private authService = inject(Auth);
 
   constructor() {
 
-    afterNextRender(() => {
+    afterRenderEffect(() => {
       this.scrollToBottom();
     })
   }
   
+  //TODO - przeniesc logike pobierania danych do serwisu, bo on bedzie mial sygnal, kto jest user1 i user2
+
   localUserId = this.authService.getUserId();
 
   //private chatId = input.required<number>;
@@ -48,7 +53,7 @@ export class PrivateChat {
 
   chatterResource = this.userService.userDataResource(this.chatter());
 
-  private scrollToBottom() : void{
+  private scrollToBottom() : void {
     const div = this.messageChatHistory.nativeElement;
 
     div.scrollTo({
@@ -56,4 +61,13 @@ export class PrivateChat {
     });
   }
 
+  sendMessage() : void { 
+    if(this.messageContent() != '') {
+      this.privateCharService.sendPrivateChatMessage(this.chatId, this.localUserId!, this.messageContent(), null)
+        .subscribe(() => {
+            this.privateChatMessagesResource.reload();
+            this.messageContent.set('');
+        });
+    }
+  }
 }

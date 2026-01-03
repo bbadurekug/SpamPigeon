@@ -138,6 +138,33 @@ server.get('/api/private-chats/messages/:id', (req, res) => {
   res.json(privateChat.Messages);
 });
 
+server.post('/api/private-chats/messages', (req, res ) => {
+  const { privateChatId, authorId, content, replyToMessageId } = req.body;
+
+  if (!privateChatId) {
+    return res.status(400).jsonp({error: "Missing parameter: PrivateChatId"});
+  }
+
+  const privateChat = router.db.get('privateChat')
+    .find(privateChat => privateChat.Id === privateChatId)
+    .value()
+
+  const newMessageId = (privateChat.Messages.length ? Math.max(...privateChat.Messages.map(m => m.Id)) : 0) + 1;
+
+  const newMessage = {
+    Id : newMessageId,
+    AuthorId : authorId,
+    Content : content,
+    CreatedAt : new Date().toISOString(),
+    EditedAt : null,
+    ReplyToMessageId : replyToMessageId
+  };
+
+  router.db.get('privateChat').find({ Id: privateChatId }).get('Messages').push(newMessage).write();
+
+  res.status(200).jsonp({ messageID : newMessageId});
+});
+
 server.use(router);
 
 server.listen(3000, () => {

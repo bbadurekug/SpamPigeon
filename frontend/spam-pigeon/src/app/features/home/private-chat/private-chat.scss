@@ -155,6 +155,39 @@
     border-radius: 5px;
 }
 
+//TODO message-single-action jest aktualnie ustawiane troche manulnie z -3vh. Zrobic pozniej, zeby dobieralo dystans od brzegu automatycznie
+
+.message-single-action {
+    position: relative;
+    left: -3vh;
+}
+
+.message-single-action-bar {
+    display: none;
+    position: absolute;
+    top: -1vh;
+    background-color: $color-surface;
+    border: solid $color-primary 1px;
+    border-radius: 3px;
+    gap: 3px;
+}
+
+.message-single:hover .message-single-action-bar {
+    display: flex;
+}
+
+.message-single-action-bar-icon {
+    color: $color-primary;
+    height: 2vh;
+    width: 2vh;
+}
+
+.message-single-action-bar-icon:hover {
+    color: $color-accent;
+    cursor: pointer;
+}
+
+
 .message-single-side {
     width: 5%;
     height: 100%;
@@ -243,6 +276,13 @@
 
 .message-send-send-write:not(:placeholder-shown) {
     color: $color-primary;
+}
+
+.message-send-icon-wrapper {
+    background: none;
+    border: none;
+    padding: 0;
+    display: flex;
 }
 
 .message-send-icon {

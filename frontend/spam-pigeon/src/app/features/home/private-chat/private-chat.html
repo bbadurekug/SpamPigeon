@@ -69,20 +69,29 @@
                             {{ message.Content }}
                         </div>
                     </div>
+                    <div class="message-single-action">
+                        <div class="message-single-action-bar">
+                            <div class="message-single-action-bar-edit">
+                                <ion-icon class="message-single-action-bar-icon" name="pencil"></ion-icon>
+                            </div>  
+                        </div>
+                    </div>
                 </div>
             }
 
         </div>
-        <div class="message-send">
+        <form class="message-send" (ngSubmit)="sendMessage()">
             <div class="message-send-send">
                 <ion-icon class="message-send-icon" name="add-circle"></ion-icon>
-                <input class="message-send-send-write" placeholder="Send a message...">
+                <input [(ngModel)]="messageContent" name="messageContent" class="message-send-send-write" placeholder="Send a message...">
             </div>
             <div class="message-send-action">
                 <ion-icon class="message-send-icon" name="happy"></ion-icon>
-                <ion-icon class="message-send-icon" name="send"></ion-icon>
+                <button type="submit" class="message-send-icon-wrapper">
+                    <ion-icon class="message-send-icon" name="send"></ion-icon>
+                </button>
             </div>    
-        </div>
+        </form>
     </div>
     <div class="chatter-info-container">
         <!--infomacje o uzytkowniku z ktorym piszemy-->
