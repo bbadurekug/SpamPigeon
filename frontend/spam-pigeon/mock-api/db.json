@@ -54,19 +54,11 @@
       "CreatedAt": "2025-12-27T20:00:00.000Z",
       "Messages": [
         {
-          "Id": 10,
-          "AuthorId": 1,
-          "Content": "fmsodf",
+          "Id": 11,
+          "AuthorId": 2,
+          "Content": "Siema",
           "CreatedAt": "2026-01-03T17:37:52.587Z",
           "EditedAt": null,
-          "ReplyToMessageId": null
-        },
-        {
-          "Id": 12,
-          "AuthorId": 1,
-          "Content": "siemano gitaraaaaaa",
-          "CreatedAt": "2026-01-03T22:59:23.846Z",
-          "EditedAt": "2026-01-04T00:31:26.977Z",
           "ReplyToMessageId": null
         },
         {
@@ -76,6 +68,118 @@
           "CreatedAt": "2026-01-04T01:01:34.450Z",
           "EditedAt": null,
           "ReplyToMessageId": null
+        },
+        {
+          "Id": 14,
+          "AuthorId": 1,
+          "Content": "test",
+          "CreatedAt": "2026-01-04T01:37:47.279Z",
+          "EditedAt": "2026-01-04T01:38:01.591Z",
+          "ReplyToMessageId": null
+        },
+        {
+          "Id": 15,
+          "AuthorId": 1,
+          "Content": "Im replying to your message",
+          "CreatedAt": "2026-01-04T01:46:23.707Z",
+          "EditedAt": null,
+          "ReplyToMessageId": null
+        },
+        {
+          "Id": 16,
+          "AuthorId": 2,
+          "Content": "Hejo",
+          "CreatedAt": "2026-01-04T10:25:01.390Z",
+          "EditedAt": null,
+          "ReplyToMessageId": null
+        },
+        {
+          "Id": 24,
+          "AuthorId": 1,
+          "Content": "siema 3",
+          "CreatedAt": "2026-01-04T22:36:02.921Z",
+          "EditedAt": null,
+          "ReplyToMessageId": 23
+        },
+        {
+          "Id": 25,
+          "AuthorId": 1,
+          "Content": "siema 4",
+          "CreatedAt": "2026-01-04T22:36:49.259Z",
+          "EditedAt": null,
+          "ReplyToMessageId": 24
+        },
+        {
+          "Id": 26,
+          "AuthorId": 1,
+          "Content": "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+          "CreatedAt": "2026-01-04T22:37:26.294Z",
+          "EditedAt": null,
+          "ReplyToMessageId": null
+        },
+        {
+          "Id": 27,
+          "AuthorId": 1,
+          "Content": "a",
+          "CreatedAt": "2026-01-04T22:37:34.910Z",
+          "EditedAt": null,
+          "ReplyToMessageId": 26
+        },
+        {
+          "Id": 28,
+          "AuthorId": 1,
+          "Content": "hejoo",
+          "CreatedAt": "2026-01-04T23:02:18.102Z",
+          "EditedAt": null,
+          "ReplyToMessageId": 16
+        },
+        {
+          "Id": 29,
+          "AuthorId": 1,
+          "Content": "sentient pickle monster",
+          "CreatedAt": "2026-01-04T23:11:27.778Z",
+          "EditedAt": null,
+          "ReplyToMessageId": null
+        },
+        {
+          "Id": 31,
+          "AuthorId": 1,
+          "Content": "wiadomosc 2",
+          "CreatedAt": "2026-01-04T23:38:15.186Z",
+          "EditedAt": null,
+          "ReplyToMessageId": 30
+        },
+        {
+          "Id": 32,
+          "AuthorId": 1,
+          "Content": "jeb sie na leb hacker",
+          "CreatedAt": "2026-01-04T23:39:44.274Z",
+          "EditedAt": null,
+          "ReplyToMessageId": null
+        },
+        {
+          "Id": 33,
+          "AuthorId": 2,
+          "Content": "ty kurwo",
+          "CreatedAt": "2026-01-04T23:39:57.867Z",
+          "EditedAt": null,
+          "ReplyToMessageId": null
+        },
+        {
+          "Id": 34,
+          "AuthorId": 1,
+          "Content": "pal wroty chuju",
+          "CreatedAt": "2026-01-04T23:40:14.701Z",
+          "EditedAt": null,
+          "ReplyToMessageId": null
+        },
+        {
+          "Id": 35,
+          "AuthorId": 2,
+          "Content": "chuj ci na matke ",
+          "CreatedAt": "2026-01-04T23:40:30.451Z",
+          "EditedAt": null,
+          "ReplyToMessageId": 34
         }
       ]
     }

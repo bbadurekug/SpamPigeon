@@ -87,6 +87,8 @@ export class PrivateChatService {
     return this.http.put<UpdatePrivateChatMessageResponse>(`${this.apiUrl}/private-chats/messages`, updatePrivateChatMessageCommand);
   }
 
+  //endpoint musi sie upewnic, ze zmienia replyToMessageId na null
+
   deletePrivateChatMessage(id : number, privateChatId : number) : Observable<DeletePrivateChatMessageResponse> {
 
     const deletePrivateChatMessageCommand : DeletePrivateChatMessageCommand = {

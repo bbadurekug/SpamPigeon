@@ -1,10 +1,11 @@
-import { afterNextRender, afterRenderEffect, Component, computed, effect, ElementRef, inject, input, model, signal, ViewChild } from '@angular/core';
+import { afterEveryRender, afterNextRender, afterRenderEffect, Component, computed, effect, ElementRef, inject, input, model, signal, ViewChild } from '@angular/core';
 import { IonIcon } from "@ionic/angular/standalone";
 import { PrivateChatMessage, PrivateChatService } from '../../../core/services/private-chat-service';
-import { UserService } from '../../../core/services/user';
+import { User, UserService } from '../../../core/services/user';
 import { DatePipe } from '@angular/common';
 import { Auth } from '../../../core/services/auth';
 import { FormsModule } from '@angular/forms';
+import { HttpRequest, httpResource, HttpResourceRef } from '@angular/common/http';
 
 @Component({
   selector: 'app-private-chat',
@@ -19,6 +20,7 @@ export class PrivateChat {
   messageContent = model('');
   messageEditContent = model('');
   editingMessageId = signal<number | null>(null);
+  replyingMessageId = signal<number | null>(null);
 
   private privateChatService = inject(PrivateChatService);
   private userService = inject(UserService);
@@ -26,7 +28,7 @@ export class PrivateChat {
 
   constructor() {
 
-    afterRenderEffect(() => {
+    afterEveryRender(() => {
       this.scrollToBottom();
     })
   }
@@ -53,6 +55,7 @@ export class PrivateChat {
     }
   });
 
+  localUserResource = this.userService.userDataResource(this.localUserId!);
   chatterResource = this.userService.userDataResource(this.chatter());
 
   private scrollToBottom() : void {
@@ -99,5 +102,58 @@ export class PrivateChat {
         this.privateChatMessagesResource.reload();
         console.log('delting message ' + id);
       });
+  }
+
+  replyToMessage(id : number, authorId : number) : void {
+    this.replyingMessageId.set(id);
+
+
+  }
+
+  sendReplyMessage() : void {
+    if(this.messageContent() != '') {
+      this.privateChatService.sendPrivateChatMessage(this.chatId, this.localUserId!, this.messageContent(), this.replyingMessageId())
+        .subscribe(() => {
+            this.privateChatMessagesResource.reload();
+            this.messageContent.set('');
+            this.replyingMessageId.set(null);
+        });
+    }
+  }
+
+  replyingToMessageExists(id : number) : boolean {
+    const replyedToMessage = this.privateChatMessagesResource.value()?.find(m => m.Id === id);
+
+    if (replyedToMessage != undefined) {
+      return true;
+    } else {
+      return false;
+    }
+  }
+
+  getReplyedToMessagePicture(id : number) : string {
+    const replyedToMessage = this.privateChatMessagesResource.value()?.find(m => m.Id === id);
+
+    const replyedToUser = replyedToMessage?.AuthorId;
+
+    return replyedToUser === this.localUserId ? this.localUserResource.value()?.ImageData! : this.chatterResource.value()?.ImageData!;
+  }
+
+  getReplyedToMessageNickname(id : number) : string {
+    const replyedToMessage = this.privateChatMessagesResource.value()?.find(m => m.Id === id);
+
+    const replyedToUser = replyedToMessage?.AuthorId;
+
+    return replyedToUser === this.localUserId ? this.localUserResource.value()?.DisplayedName! : this.chatterResource.value()?.DisplayedName!;
+  }
+
+  getReplyedToMessageContent(id : number) : string {
+    const replyedToMessage = this.privateChatMessagesResource.value()?.find(m => m.Id === id);
+    
+    return replyedToMessage?.Content!;
+  }
+
+  cancelReplying() : void {
+    this.replyingMessageId.set(null);
   }
 }
