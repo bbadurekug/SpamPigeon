@@ -65,14 +65,25 @@
                                 {{ message.CreatedAt | date: 'dd.MM.yyyy HH:mm' }}
                             </div>
                         </div>
-                        <div class="message-single-content-message">
-                            {{ message.Content }}
-                        </div>
+                        @if (editingMessageId() === message.Id) {
+                            <form class="messege-single-edit" (ngSubmit)="updateMessage()" (keydown.esc)="closeEdit()">
+                                <input [(ngModel)]="messageEditContent" class="message-single-edit-content">
+                            </form>
+                        } @else {
+                            <div class="message-single-content-message">
+                                {{ message.Content }}
+                            </div>
+                            @if (message.EditedAt != null) {
+                                <div class="message-single-content-edited-date">
+                                    (last edited: {{ message.EditedAt | date: 'dd.MM.yyyy HH.mm' }})
+                                </div>
+                            }
+                        }
                     </div>
                     <div class="message-single-action">
                         <div class="message-single-action-bar">
                             <div class="message-single-action-bar-edit">
-                                <ion-icon class="message-single-action-bar-icon" name="pencil"></ion-icon>
+                                <ion-icon class="message-single-action-bar-icon" name="pencil" (click)="setEditingMessage(message.Id, message.Content)"></ion-icon>
                             </div>  
                         </div>
                     </div>

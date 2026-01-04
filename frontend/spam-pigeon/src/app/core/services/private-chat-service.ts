@@ -31,6 +31,16 @@ export interface NewPrivateChatMessageResponse {
   messageId : number
 }
 
+export interface UpdatePrivateChatMessageCommand {
+  id : number,
+  privateChatId : number,
+  content: string
+}
+
+export interface UpdatePrivateChatMessageResponse {
+  messageId : number;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -55,6 +65,17 @@ export class PrivateChatService {
     };
 
     return this.http.post<NewPrivateChatMessageResponse>(`${this.apiUrl}/private-chats/messages`, newPrivateChatMessageCommand);
+  }
+
+  updatePrivateChatMessage(id : number, privateChatId : number, content : string): Observable<UpdatePrivateChatMessageResponse> {
+
+    const updatePrivateChatMessageCommand : UpdatePrivateChatMessageCommand = {
+      id : id,
+      privateChatId : privateChatId,
+      content: content
+    };
+
+    return this.http.put<UpdatePrivateChatMessageResponse>(`${this.apiUrl}/private-chats/messages`, updatePrivateChatMessageCommand);
   }
 
 }

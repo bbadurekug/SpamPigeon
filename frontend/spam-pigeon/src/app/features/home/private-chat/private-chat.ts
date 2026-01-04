@@ -17,6 +17,8 @@ export class PrivateChat {
   @ViewChild('messageChatHistory') private messageChatHistory! : ElementRef;
 
   messageContent = model('');
+  messageEditContent = model('');
+  editingMessageId = signal<number | null>(null);
 
   private privateCharService = inject(PrivateChatService);
   private userService = inject(UserService);
@@ -67,6 +69,26 @@ export class PrivateChat {
         .subscribe(() => {
             this.privateChatMessagesResource.reload();
             this.messageContent.set('');
+        });
+    }
+  }
+
+  setEditingMessage(messageId : number, content : string) : void {
+    this.editingMessageId.set(messageId);
+    this.messageEditContent.set(content);
+  }
+
+  closeEdit() : void {
+    this.editingMessageId.set(null);
+  }
+
+  updateMessage() : void {
+    if(this.messageEditContent() != ''){
+      this.privateCharService.updatePrivateChatMessage(this.editingMessageId()!, this.chatId, this.messageEditContent())
+        .subscribe(() => {
+          this.privateChatMessagesResource.reload();
+          this.messageEditContent.set('');
+          this.editingMessageId.set(null);
         });
     }
   }

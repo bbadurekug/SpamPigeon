@@ -149,6 +149,10 @@ server.post('/api/private-chats/messages', (req, res ) => {
     .find(privateChat => privateChat.Id === privateChatId)
     .value()
 
+  if (!privateChat) {
+    return res.status(400).jsonp({error: "Private chat not found"});
+  }
+
   const newMessageId = (privateChat.Messages.length ? Math.max(...privateChat.Messages.map(m => m.Id)) : 0) + 1;
 
   const newMessage = {
@@ -163,6 +167,36 @@ server.post('/api/private-chats/messages', (req, res ) => {
   router.db.get('privateChat').find({ Id: privateChatId }).get('Messages').push(newMessage).write();
 
   res.status(200).jsonp({ messageID : newMessageId});
+});
+
+server.put('/api/private-chats/messages', (req, res ) => {
+  console.log('witam');
+
+  const { id, privateChatId, content } = req.body;
+
+  if (!id) {
+    return res.status(400).jsonp({error: "Missing parameter: Id"});
+  }
+
+  if (!privateChatId) {
+    return res.status(400).jsonp({error: "Missing parameter: PrivateChatId"});
+  }
+
+  const privateChat = router.db.get('privateChat')
+    .find(privateChat => privateChat.Id === privateChatId)
+    .value()
+
+  const privateChatMessage = privateChat.Messages.find(m => m.Id === id);
+
+  if (privateChatMessage) {
+    privateChatMessage.Content = content;
+    privateChatMessage.EditedAt = new Date().toISOString();
+    router.db.write();
+    res.status(200).jsonp({ messageID : id});
+  } else {
+    return res.status(400).jsonp({error: "Chat message not found"});
+  }
+  
 });
 
 server.use(router);

@@ -213,6 +213,14 @@
     height: auto;
 }
 
+.message-single-content-edited-date {
+    color: $color-secondary;
+    font-weight: 300;
+    font-size: small;
+
+    margin-top: 3px;
+}
+
 .message-single-content-info {
     display: flex;
     flex-direction: row;
