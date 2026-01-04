@@ -148,38 +148,6 @@
           "CreatedAt": "2026-01-04T23:38:15.186Z",
           "EditedAt": null,
           "ReplyToMessageId": 30
-        },
-        {
-          "Id": 32,
-          "AuthorId": 1,
-          "Content": "jeb sie na leb hacker",
-          "CreatedAt": "2026-01-04T23:39:44.274Z",
-          "EditedAt": null,
-          "ReplyToMessageId": null
-        },
-        {
-          "Id": 33,
-          "AuthorId": 2,
-          "Content": "ty kurwo",
-          "CreatedAt": "2026-01-04T23:39:57.867Z",
-          "EditedAt": null,
-          "ReplyToMessageId": null
-        },
-        {
-          "Id": 34,
-          "AuthorId": 1,
-          "Content": "pal wroty chuju",
-          "CreatedAt": "2026-01-04T23:40:14.701Z",
-          "EditedAt": null,
-          "ReplyToMessageId": null
-        },
-        {
-          "Id": 35,
-          "AuthorId": 2,
-          "Content": "chuj ci na matke ",
-          "CreatedAt": "2026-01-04T23:40:30.451Z",
-          "EditedAt": null,
-          "ReplyToMessageId": 34
         }
       ]
     }
