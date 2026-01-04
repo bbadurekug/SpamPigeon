@@ -155,11 +155,11 @@
     border-radius: 5px;
 }
 
-//TODO message-single-action jest aktualnie ustawiane troche manulnie z -3vh. Zrobic pozniej, zeby dobieralo dystans od brzegu automatycznie
+//TODO message-single-action jest aktualnie ustawiane troche manulnie. Zrobic pozniej, zeby dobieralo dystans od brzegu automatycznie
 
 .message-single-action {
     position: relative;
-    left: -3vh;
+    left: -5vh;
 }
 
 .message-single-action-bar {
@@ -184,6 +184,17 @@
 
 .message-single-action-bar-icon:hover {
     color: $color-accent;
+    cursor: pointer;
+}
+
+.message-single-action-bar-icon-delete {
+    color: $color-warning;
+    height: 2vh;
+    width: 2vh;
+}
+
+.message-single-action-bar-icon-delete:hover {
+    color: $color-warning-secondary;
     cursor: pointer;
 }
 

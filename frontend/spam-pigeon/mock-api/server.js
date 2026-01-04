@@ -170,8 +170,6 @@ server.post('/api/private-chats/messages', (req, res ) => {
 });
 
 server.put('/api/private-chats/messages', (req, res ) => {
-  console.log('witam');
-
   const { id, privateChatId, content } = req.body;
 
   if (!id) {
@@ -196,6 +194,29 @@ server.put('/api/private-chats/messages', (req, res ) => {
   } else {
     return res.status(400).jsonp({error: "Chat message not found"});
   }
+  
+});
+
+server.delete('/api/private-chats/messages', (req, res ) => {
+  const { id, privateChatId } = req.body;
+
+  if (!id) {
+    return res.status(400).jsonp({error: "Missing parameter: Id"});
+  }
+
+  if (!privateChatId) {
+    return res.status(400).jsonp({error: "Missing parameter: PrivateChatId"});
+  }
+
+  const privateChat = router.db.get('privateChat')
+    .find(privateChat => privateChat.Id === privateChatId)
+    .value()
+
+  privateChat.Messages = privateChat.Messages.filter(m => m.Id !== id);
+
+  router.db.write();
+
+  return res.status(200).jsonp({ messageID : id});
   
 });
 

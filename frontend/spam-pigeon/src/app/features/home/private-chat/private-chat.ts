@@ -20,7 +20,7 @@ export class PrivateChat {
   messageEditContent = model('');
   editingMessageId = signal<number | null>(null);
 
-  private privateCharService = inject(PrivateChatService);
+  private privateChatService = inject(PrivateChatService);
   private userService = inject(UserService);
   private authService = inject(Auth);
 
@@ -40,7 +40,7 @@ export class PrivateChat {
   private user1Id = 1;
   private user2Id = 2;
 
-  privateChatMessagesResource = this.privateCharService.privateChatMessagesResource(this.chatId);
+  privateChatMessagesResource = this.privateChatService.privateChatMessagesResource(this.chatId);
   user1Resource = this.userService.userDataResource(this.user1Id);
   user2Resource = this.userService.userDataResource(this.user2Id);
 
@@ -65,7 +65,7 @@ export class PrivateChat {
 
   sendMessage() : void { 
     if(this.messageContent() != '') {
-      this.privateCharService.sendPrivateChatMessage(this.chatId, this.localUserId!, this.messageContent(), null)
+      this.privateChatService.sendPrivateChatMessage(this.chatId, this.localUserId!, this.messageContent(), null)
         .subscribe(() => {
             this.privateChatMessagesResource.reload();
             this.messageContent.set('');
@@ -84,12 +84,20 @@ export class PrivateChat {
 
   updateMessage() : void {
     if(this.messageEditContent() != ''){
-      this.privateCharService.updatePrivateChatMessage(this.editingMessageId()!, this.chatId, this.messageEditContent())
+      this.privateChatService.updatePrivateChatMessage(this.editingMessageId()!, this.chatId, this.messageEditContent())
         .subscribe(() => {
           this.privateChatMessagesResource.reload();
           this.messageEditContent.set('');
           this.editingMessageId.set(null);
         });
     }
+  }
+
+  deleteMessage(id : number) : void {
+    this.privateChatService.deletePrivateChatMessage(id, this.chatId)
+      .subscribe(() => {
+        this.privateChatMessagesResource.reload();
+        console.log('delting message ' + id);
+      });
   }
 }

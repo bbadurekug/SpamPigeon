@@ -38,7 +38,16 @@ export interface UpdatePrivateChatMessageCommand {
 }
 
 export interface UpdatePrivateChatMessageResponse {
-  messageId : number;
+  messageId : number
+}
+
+export interface DeletePrivateChatMessageCommand {
+  id : number,
+  privateChatId : number
+}
+
+export interface DeletePrivateChatMessageResponse {
+  messageId : number
 }
 
 @Injectable({
@@ -55,7 +64,7 @@ export class PrivateChatService {
     () => `${this.apiUrl}/private-chats/messages/${id}`
   )
 
-  sendPrivateChatMessage(privateChatId : number, authorId : number, content : string, replyToMessageId : number | null): Observable<NewPrivateChatMessageResponse> {
+  sendPrivateChatMessage(privateChatId : number, authorId : number, content : string, replyToMessageId : number | null) : Observable<NewPrivateChatMessageResponse> {
     
     const newPrivateChatMessageCommand : NewPrivateChatMessageCommand = {
       privateChatId : privateChatId,
@@ -67,7 +76,7 @@ export class PrivateChatService {
     return this.http.post<NewPrivateChatMessageResponse>(`${this.apiUrl}/private-chats/messages`, newPrivateChatMessageCommand);
   }
 
-  updatePrivateChatMessage(id : number, privateChatId : number, content : string): Observable<UpdatePrivateChatMessageResponse> {
+  updatePrivateChatMessage(id : number, privateChatId : number, content : string) : Observable<UpdatePrivateChatMessageResponse> {
 
     const updatePrivateChatMessageCommand : UpdatePrivateChatMessageCommand = {
       id : id,
@@ -76,6 +85,16 @@ export class PrivateChatService {
     };
 
     return this.http.put<UpdatePrivateChatMessageResponse>(`${this.apiUrl}/private-chats/messages`, updatePrivateChatMessageCommand);
+  }
+
+  deletePrivateChatMessage(id : number, privateChatId : number) : Observable<DeletePrivateChatMessageResponse> {
+
+    const deletePrivateChatMessageCommand : DeletePrivateChatMessageCommand = {
+      id : id,
+      privateChatId : privateChatId
+    };
+
+    return this.http.delete<DeletePrivateChatMessageResponse>(`${this.apiUrl}/private-chats/messages`, { body: deletePrivateChatMessageCommand });
   }
 
 }

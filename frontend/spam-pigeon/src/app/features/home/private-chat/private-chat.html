@@ -84,7 +84,13 @@
                         <div class="message-single-action-bar">
                             <div class="message-single-action-bar-edit">
                                 <ion-icon class="message-single-action-bar-icon" name="pencil" (click)="setEditingMessage(message.Id, message.Content)"></ion-icon>
-                            </div>  
+                            </div> 
+
+                            <!--TODO dodac 'czy jestes pewien' modal-->
+
+                            <div class="message-single-action-bar-delete">
+                                <ion-icon class="message-single-action-bar-icon-delete" name="trash" (click)="deleteMessage(message.Id)"></ion-icon>
+                            </div> 
                         </div>
                     </div>
                 </div>

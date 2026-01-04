@@ -54,86 +54,10 @@
       "CreatedAt": "2025-12-27T20:00:00.000Z",
       "Messages": [
         {
-          "Id": 1,
-          "AuthorId": 1,
-          "Content": "Siema, tu Test User!",
-          "CreatedAt": "2025-12-27T20:00:00.000Z"
-        },
-        {
-          "Id": 2,
-          "AuthorId": 2,
-          "Content": "Siema, Test User! Tutaj Hacker!",
-          "CreatedAt": "2025-12-27T20:01:00.000Z"
-        },
-        {
-          "Id": 3,
-          "AuthorId": 1,
-          "Content": "Hej",
-          "CreatedAt": "2026-01-03T17:28:16.298Z",
-          "EditedAt": null,
-          "ReplyToMessageId": null
-        },
-        {
-          "Id": 4,
-          "AuthorId": 1,
-          "Content": "Hej",
-          "CreatedAt": "2026-01-03T17:28:26.883Z",
-          "EditedAt": null,
-          "ReplyToMessageId": null
-        },
-        {
-          "Id": 5,
-          "AuthorId": 1,
-          "Content": "Hek",
-          "CreatedAt": "2026-01-03T17:29:31.927Z",
-          "EditedAt": null,
-          "ReplyToMessageId": null
-        },
-        {
-          "Id": 6,
-          "AuthorId": 1,
-          "Content": "",
-          "CreatedAt": "2026-01-03T17:34:10.054Z",
-          "EditedAt": null,
-          "ReplyToMessageId": null
-        },
-        {
-          "Id": 7,
-          "AuthorId": 1,
-          "Content": "Hellol",
-          "CreatedAt": "2026-01-03T17:34:15.806Z",
-          "EditedAt": null,
-          "ReplyToMessageId": null
-        },
-        {
-          "Id": 8,
-          "AuthorId": 1,
-          "Content": "Hello",
-          "CreatedAt": "2026-01-03T17:34:19.783Z",
-          "EditedAt": null,
-          "ReplyToMessageId": null
-        },
-        {
-          "Id": 9,
-          "AuthorId": 1,
-          "Content": "Siemano",
-          "CreatedAt": "2026-01-03T17:35:39.408Z",
-          "EditedAt": null,
-          "ReplyToMessageId": null
-        },
-        {
           "Id": 10,
           "AuthorId": 1,
           "Content": "fmsodf",
           "CreatedAt": "2026-01-03T17:37:52.587Z",
-          "EditedAt": null,
-          "ReplyToMessageId": null
-        },
-        {
-          "Id": 11,
-          "AuthorId": 1,
-          "Content": "lol",
-          "CreatedAt": "2026-01-03T17:40:37.920Z",
           "EditedAt": null,
           "ReplyToMessageId": null
         },
@@ -143,6 +67,14 @@
           "Content": "siemano gitaraaaaaa",
           "CreatedAt": "2026-01-03T22:59:23.846Z",
           "EditedAt": "2026-01-04T00:31:26.977Z",
+          "ReplyToMessageId": null
+        },
+        {
+          "Id": 13,
+          "AuthorId": 1,
+          "Content": "siema",
+          "CreatedAt": "2026-01-04T01:01:34.450Z",
+          "EditedAt": null,
           "ReplyToMessageId": null
         }
       ]
