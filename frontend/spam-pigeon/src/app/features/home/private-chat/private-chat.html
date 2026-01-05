@@ -16,7 +16,7 @@
             <!--TODO kiedy ma sie wyswietlac poczatkowa wiadomosc-->
             <!--moze jezeli jest wczytana najwczesniejsza wiadomosc tego czatu?-->
 
-            @if (true) {
+            @if ( true ) {
                 <div class="message-initial">
                     <img class="message-initial-picture" [src]="chatterResource.value()?.ImageData" alt="User Icon"/>
                     <div class="message-initial-displayed-name">
@@ -86,8 +86,8 @@
                                 </div>
                             </div>
                             @if (editingMessageId() === message.Id) {
-                                <form class="messege-single-edit" (ngSubmit)="updateMessage()" (keydown.esc)="closeEdit()">
-                                    <input [(ngModel)]="messageEditContent" class="message-single-edit-content">
+                                <form class="message-single-edit" (ngSubmit)="updateMessage()" (keydown.esc)="closeEdit()">
+                                    <input #messageEditInput [(ngModel)]="messageEditContent" name="messageEditContent" class="message-single-edit-content">
                                 </form>
                             } @else {
                                 <div class="message-single-content-message">
@@ -105,7 +105,7 @@
                         <div class="message-single-action-bar">
                             
                             <div class="message-single-action-bar-respond">
-                                <ion-icon class="message-single-action-bar-icon" name="return-up-back" (click)="replyToMessage(message.Id, message.AuthorId)"></ion-icon>
+                                <ion-icon class="message-single-action-bar-icon" name="return-up-back" (click)="replyToMessage(message.Id)"></ion-icon>
                             </div>
                             @if (message.AuthorId === localUserId) {    
                                 <div class="message-single-action-bar-edit">
@@ -127,9 +127,7 @@
 
         </div>
 
-        <!--TODO jak sie klika na reply powinno sie focusowac na wpisywaniu wiadomosci-->
-
-        <form class="message-send" (ngSubmit)="replyingMessageId() === null ? sendMessage() : sendReplyMessage()">
+        <form class="message-send" (ngSubmit)="replyingMessageId() === null ? sendMessage() : sendReplyMessage()" (keydown.esc)="replyingMessageId() === null ? null : cancelReplying()">
             @if (replyingMessageId() !== null) {
                 <div class="message-send-reply">
                     <div class="message-send-reply-info">
@@ -143,7 +141,7 @@
             <div class="message-send-main">
                 <div class="message-send-send">
                     <ion-icon class="message-send-icon" name="add-circle"></ion-icon>
-                    <input [(ngModel)]="messageContent" name="messageContent" class="message-send-send-write" placeholder="Send a message...">
+                    <input #messageInput [(ngModel)]="messageContent" name="messageContent" class="message-send-send-write" placeholder="Send a message...">
                 </div>
                 <div class="message-send-action">
                     <ion-icon class="message-send-icon" name="happy"></ion-icon>

@@ -329,6 +329,31 @@
     font-weight: 300;
 }
 
+.message-single-edit {
+    border-radius: 5px;
+    border: solid $color-primary 1px;
+    padding: 3px;
+
+    white-space: normal;
+    line-height: normal;
+}
+
+.message-single-edit-content {
+    color: $color-primary;
+
+    background: transparent;
+    outline: none;
+    border: none;
+
+    width: 100%;
+
+    white-space: normal;
+    line-height: normal;
+
+    font-size: medium;
+    font-weight: 300;
+}
+
 .message-send {
     display: flex;
     flex-direction: column;
@@ -400,6 +425,8 @@
     flex-grow: 1;
     gap: 5px;
 
+    align-items: center;
+
     padding: 5px;
 }
 
@@ -428,8 +455,8 @@
 
 .message-send-icon {
     color: $color-primary;
-    height: 4vh;
-    width: 4vh;
+    height: 3vh;
+    width: 3vh;
 }
 
 .message-send-icon:hover {

@@ -1,11 +1,10 @@
-import { afterEveryRender, afterNextRender, afterRenderEffect, Component, computed, effect, ElementRef, inject, input, model, signal, ViewChild } from '@angular/core';
+import { afterEveryRender, Component, computed, effect, ElementRef, inject, model, signal, viewChild, ViewChild } from '@angular/core';
 import { IonIcon } from "@ionic/angular/standalone";
-import { PrivateChatMessage, PrivateChatService } from '../../../core/services/private-chat-service';
-import { User, UserService } from '../../../core/services/user';
+import { PrivateChatService } from '../../../core/services/private-chat-service';
+import { UserService } from '../../../core/services/user';
 import { DatePipe } from '@angular/common';
 import { Auth } from '../../../core/services/auth';
 import { FormsModule } from '@angular/forms';
-import { HttpRequest, httpResource, HttpResourceRef } from '@angular/common/http';
 
 @Component({
   selector: 'app-private-chat',
@@ -16,6 +15,9 @@ import { HttpRequest, httpResource, HttpResourceRef } from '@angular/common/http
 export class PrivateChat {
   
   @ViewChild('messageChatHistory') private messageChatHistory! : ElementRef;
+  @ViewChild('messageInput') private messageInput! : ElementRef;
+
+  private messageEditInput = viewChild<ElementRef>('messageEditInput');
 
   messageContent = model('');
   messageEditContent = model('');
@@ -31,6 +33,28 @@ export class PrivateChat {
     afterEveryRender(() => {
       this.scrollToBottom();
     })
+
+    effect(() => {
+      const input = this.messageEditInput();
+
+      if (input) {
+        input.nativeElement.focus();
+      }
+    })
+  }
+
+  //TODO - zamienic logike odsiezania na signalR (aktualnie troche nieoptymalne, ale dziala)
+
+  private refetchInterval : any;
+
+  ngOnInit() {
+    this.refetchInterval = setInterval(() => {
+      this.privateChatMessagesResource.reload();
+    }, 5000);
+  }
+
+  ngOnDestroy() {
+    clearInterval(this.refetchInterval);
   }
   
   //TODO - przeniesc logike pobierania danych do serwisu, bo on bedzie mial sygnal, kto jest user1 i user2
@@ -100,14 +124,13 @@ export class PrivateChat {
     this.privateChatService.deletePrivateChatMessage(id, this.chatId)
       .subscribe(() => {
         this.privateChatMessagesResource.reload();
-        console.log('delting message ' + id);
       });
   }
 
-  replyToMessage(id : number, authorId : number) : void {
+  replyToMessage(id : number) : void {
     this.replyingMessageId.set(id);
 
-
+    this.messageInput.nativeElement.focus();
   }
 
   sendReplyMessage() : void {
