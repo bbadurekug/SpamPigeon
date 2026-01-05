@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { PrivateChatService } from '../../../core/services/private-chat-service';
 
 @Component({
   selector: 'app-message-bar',

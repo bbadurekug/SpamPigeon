@@ -1,5 +1,5 @@
 import { HttpClient, httpResource } from '@angular/common/http';
-import { inject, Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { Observable } from 'rxjs';
 import { enviroment } from '../../../enviroments/enviroment';
 
@@ -58,11 +58,19 @@ export class PrivateChatService {
 
   private apiUrl = enviroment.apiUrl;
 
+  chatId = signal<number>(1);
+  user1Id = signal<number>(1);
+  user2Id = signal<number>(2);
+
   private http = inject(HttpClient);
+
+  privateChatResource = (userId : number) => httpResource<PrivateChat[]>(
+    () => `${this.apiUrl}/private-chats/`
+  );
 
   privateChatMessagesResource = (id : number) => httpResource<PrivateChatMessage[]>(
     () => `${this.apiUrl}/private-chats/messages/${id}`
-  )
+  );
 
   sendPrivateChatMessage(privateChatId : number, authorId : number, content : string, replyToMessageId : number | null) : Observable<NewPrivateChatMessageResponse> {
     

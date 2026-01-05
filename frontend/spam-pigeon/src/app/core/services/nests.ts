@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { enviroment } from '../../../enviroments/enviroment';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, httpResource } from '@angular/common/http';
 
 
 export interface Nest {
@@ -32,6 +32,10 @@ export class Nests {
         tap(Nests => this.userNestSubject.next(Nests))
     );
   }
+
+  userNestsResouce = (id : number | null) => httpResource<Nest[]>(
+    () => `${this.apiUrl}/nests?Members=${id}`
+  );
 
   addNest(ownerId: number | null, nestName: string, nestImageData: string | null): Observable<Nest> {
     return this.http.post<Nest>(`${this.apiUrl}/nests`, { ownerId, nestName, nestImageData }).pipe(

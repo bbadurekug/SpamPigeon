@@ -5,6 +5,7 @@ import { UserService } from '../../../core/services/user';
 import { DatePipe } from '@angular/common';
 import { Auth } from '../../../core/services/auth';
 import { FormsModule } from '@angular/forms';
+import { Nest, Nests } from '../../../core/services/nests';
 
 @Component({
   selector: 'app-private-chat',
@@ -27,6 +28,7 @@ export class PrivateChat {
   private privateChatService = inject(PrivateChatService);
   private userService = inject(UserService);
   private authService = inject(Auth);
+  private nestService = inject(Nests)
 
   constructor() {
 
@@ -50,7 +52,7 @@ export class PrivateChat {
   ngOnInit() {
     this.refetchInterval = setInterval(() => {
       this.privateChatMessagesResource.reload();
-    }, 5000);
+    }, 50000);
   }
 
   ngOnDestroy() {
@@ -62,25 +64,37 @@ export class PrivateChat {
   localUserId = this.authService.getUserId();
 
   //private chatId = input.required<number>;
-  private chatId = 1;
-  private user1Id = 1;
-  private user2Id = 2;
+  private chatId = this.privateChatService.chatId;
+  private user1Id = this.privateChatService.user1Id;
+  private user2Id = this.privateChatService.user2Id;
 
-  privateChatMessagesResource = this.privateChatService.privateChatMessagesResource(this.chatId);
-  user1Resource = this.userService.userDataResource(this.user1Id);
-  user2Resource = this.userService.userDataResource(this.user2Id);
+  privateChatMessagesResource = this.privateChatService.privateChatMessagesResource(this.chatId());
+  user1Resource = this.userService.userDataResource(this.user1Id());
+  user2Resource = this.userService.userDataResource(this.user2Id());
 
   //jezeli user1 chatu jest taki sam jak lokalny, to user2 jest obcy
   chatter = computed(() => {
-    if(this.localUserId == this.user1Id){
-      return this.user2Id;
+    if(this.localUserId == this.user1Id()){
+      return this.user2Id();
     } else {
-      return this.user1Id;
+      return this.user1Id();
     }
   });
 
+  //TODO zoptymalizowac kod, zeby robic 2 GET'y, a nie 4
+
   localUserResource = this.userService.userDataResource(this.localUserId!);
   chatterResource = this.userService.userDataResource(this.chatter());
+
+  localUserNestsResource = this.nestService.userNestsResouce(this.localUserId);
+
+  commonNests = computed(() => {
+    const nests = this.localUserNestsResource.value() ?? [];
+
+    return nests.filter(nest => 
+      nest.Members.filter(member => member === this.chatter())
+    );
+  });
 
   private scrollToBottom() : void {
     const div = this.messageChatHistory.nativeElement;
@@ -90,9 +104,42 @@ export class PrivateChat {
     });
   }
 
+  shouldSeparate(id : number) : boolean {
+
+    const messages = this.privateChatMessagesResource.value();
+
+    if (!messages) {
+      return false;
+    }
+
+    const messageIndex = messages.findIndex(m => m.Id === id);
+
+    if (messageIndex === -1) {
+      return false;
+    }
+
+    //Pierwsza wiadomosc
+
+    if (messageIndex === 0) {
+      return true;
+    }
+
+    //Daty w formacie ISO
+
+    const currentDate = new Date(messages[messageIndex].CreatedAt);
+    const previousDate = new Date(messages[messageIndex-1].CreatedAt);
+
+    if (currentDate.toLocaleDateString() !== previousDate.toLocaleDateString()) {
+      console.log(messageIndex + messages[messageIndex].CreatedAt.split('T')[0] + messages[messageIndex-1].CreatedAt.split('T')[0]);
+      return true;
+    }
+
+    return false;
+  }
+
   sendMessage() : void { 
     if(this.messageContent() != '') {
-      this.privateChatService.sendPrivateChatMessage(this.chatId, this.localUserId!, this.messageContent(), null)
+      this.privateChatService.sendPrivateChatMessage(this.chatId(), this.localUserId!, this.messageContent(), null)
         .subscribe(() => {
             this.privateChatMessagesResource.reload();
             this.messageContent.set('');
@@ -113,7 +160,7 @@ export class PrivateChat {
     const editedMessage = this.privateChatMessagesResource.value()?.find(m => m.Id === this.editingMessageId());
 
     if(this.messageEditContent() != '' && editedMessage && this.messageEditContent().trim() != editedMessage?.Content){
-      this.privateChatService.updatePrivateChatMessage(this.editingMessageId()!, this.chatId, this.messageEditContent())
+      this.privateChatService.updatePrivateChatMessage(this.editingMessageId()!, this.chatId(), this.messageEditContent())
         .subscribe(() => {
           this.privateChatMessagesResource.reload();
           this.messageEditContent.set('');
@@ -125,7 +172,7 @@ export class PrivateChat {
   }
 
   deleteMessage(id : number) : void {
-    this.privateChatService.deletePrivateChatMessage(id, this.chatId)
+    this.privateChatService.deletePrivateChatMessage(id, this.chatId())
       .subscribe(() => {
         this.privateChatMessagesResource.reload();
       });
@@ -139,7 +186,7 @@ export class PrivateChat {
 
   sendReplyMessage() : void {
     if(this.messageContent() != '') {
-      this.privateChatService.sendPrivateChatMessage(this.chatId, this.localUserId!, this.messageContent(), this.replyingMessageId())
+      this.privateChatService.sendPrivateChatMessage(this.chatId(), this.localUserId!, this.messageContent(), this.replyingMessageId())
         .subscribe(() => {
             this.privateChatMessagesResource.reload();
             this.messageContent.set('');
@@ -182,5 +229,13 @@ export class PrivateChat {
 
   cancelReplying() : void {
     this.replyingMessageId.set(null);
+  }
+
+  hasCommonNests() : boolean {
+    if (this.commonNests().length == 0) {
+      return false
+    }
+    
+    return true;
   }
 }

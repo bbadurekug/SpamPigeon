@@ -1,12 +1,14 @@
 <div class="private-chat-container">
     <div class="message-screen-container">
-        <!--tutaj wiadomosci-->
         <div class="message-top-bar">
             <div class="message-top-bar-info">
                 <img class="message-top-bar-picture" [src]="chatterResource.value()?.ImageData" alt="User Icon"/>
                 <p class="message-top-bar-username">{{ chatterResource.value()?.DisplayedName }}</p>
             </div>
             <div class="message-top-bar-action">
+
+                <!--TODO zmiana na ekran dzwonienia (osobny komponent)-->
+
                 <ion-icon class="message-top-bar-icon" name="call"></ion-icon>
                 <ion-icon class="message-top-bar-icon" name="videocam"></ion-icon>
             </div>    
@@ -29,22 +31,48 @@
                     <div class="message-initial-message">
                         This is the beginning of your chat history with <b>{{ chatterResource.value()?.DisplayedName }}</b>.
                     </div>
-                    <!--TODO znajdowanie wspolnych serwerow-->
-                    <div class="message-initial-common-nests">
-                        <div class="message-initial-common-nests-message">
-                            Common nests:
-                        </div>
-                        <div class="message-initial-common-nests-list">
-                            <img class="message-initial-common-nests-list-icon" src="/assets/icons/logo.svg" alt="User Icon"/>
-                            <img class="message-initial-common-nests-list-icon" src="/assets/icons/logo.svg" alt="User Icon"/>
-                        </div>
-                    </div>                    
+
+                    <!--TODO klikniecie w serwer sprawia przesieniesie do niego-->
+                    @if (localUserNestsResource.isLoading()) {
+                        <div class="message-initial-common-nests">
+                            <div class="message-initial-common-nests-message">
+                                Loading nests...
+                            </div>
+                        </div>     
+                    } @else {
+                        @if (hasCommonNests()) {
+                            <div class="message-initial-common-nests">
+                                <div class="message-initial-common-nests-message">
+                                    Common nests:
+                                </div>
+                                <div class="message-initial-common-nests-list">
+                                    @for (nest of commonNests(); track nest.Id) {
+                                        <img class="message-initial-common-nests-list-icon" [src]="nest.ImageData" alt="User Icon"/>
+                                    }
+                                </div>
+                            </div>                  
+                        } @else {
+                            <div class="message-initial-common-nests">
+                                <div class="message-initial-common-nests-message">
+                                    No common nests!
+                                </div>
+                            </div> 
+                        }
+                    }
+
                 </div>
             }
 
             @for (message of privateChatMessagesResource.value(); track message.Id) {
 
                 <!--TODO dadac separator jak jest nowa data-->
+                @if (shouldSeparate(message.Id)){
+                    <div class="message-separator">
+                        <div class="message-separator-text">
+                            {{ message.CreatedAt | date: 'dd.MM.yyyy' }}
+                        </div>
+                    </div>
+                }
 
                 <!--TODO dodac, ze po kliknieciu skacze sie do wiadomosci na ktora sie odpowiada-->
 
