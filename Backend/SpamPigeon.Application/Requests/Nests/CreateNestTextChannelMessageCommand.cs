@@ -1,0 +1,83 @@
+﻿using AutoMapper;
+using FluentValidation;
+using MediatR;
+using Microsoft.EntityFrameworkCore;
+using SpamPigeon.Application.Authentication;
+using SpamPigeon.Application.Extensions;
+using SpamPigeon.Database;
+using SpamPigeon.Database.Models;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace SpamPigeon.Application.Requests.Nests
+{
+    public class CreateNestTextChannelMessageCommand : IRequest<long>
+    {
+        public long ChannelId { get; set; }
+        public long AuthorId { get; set; }
+        public string Content { get; set; }
+        public long? ReplyToMessageId { get; set; }
+    }
+
+    public class CreateNestTextChannelMessageCommandValidator : AbstractValidator<CreateNestTextChannelMessageCommand>
+    {
+        public CreateNestTextChannelMessageCommandValidator(IAppDbContext dbContext, IAuthenticatedUserContext userContext)
+        {
+            RuleFor(x => x.AuthorId)
+                .MustAsync(async (authorId, _) => await userContext.IsLoggedUserOrAdmin(authorId))
+                .WithAccessDeniedMessage()
+                .DependentRules(() =>
+                {
+                    RuleFor(x => x)
+                        .CustomAsync(async (command, ctx, _) =>
+                        {
+                            var membersIds = await dbContext.Nests.Where(x => x.TextChannels.Any(y => y.Id == command.ChannelId))
+                                .Select(x => x.Members.Select(y => (long?)y.UserId).ToArray())
+                                .FirstOrDefaultAsync();
+                            
+                            if (membersIds is null)
+                            {
+                                ctx.AddFailure("Destination nest text channel does not exist");
+                                return;
+                            }
+                            
+                            if (!membersIds.Contains(command.AuthorId))
+                                ctx.AddFailure("Author does not belong to destination nest text channel");
+                        });
+
+                    RuleFor(x => x.Content).NotEmpty();
+
+                    RuleFor(x => x.ReplyToMessageId)
+                        .MustAsync(async (command, id, _) => await dbContext.NestTextChannelMessages.AnyAsync(x => x.Id == id && x.ChannelId == command.ChannelId))
+                        .WithMessage("Original message to reply does not exist in destination nest text channel")
+                        .When(x => x.ReplyToMessageId != null);
+                });
+        }
+    }
+
+    public class CreateNestTextChannelMessageCommandHandler : IRequestHandler<CreateNestTextChannelMessageCommand, long>
+    {
+        private readonly IAppDbContext _dbContext;
+        private readonly IMapper _mapper;
+
+        public CreateNestTextChannelMessageCommandHandler(IAppDbContext dbContext, IMapper mapper)
+        {
+            _dbContext = dbContext;
+            _mapper = mapper;
+        }
+
+        public async Task<long> Handle(CreateNestTextChannelMessageCommand request, CancellationToken cancellationToken)
+        {
+            var message = _mapper.Map<NestTextChannelMessage>(request);
+            message.CreatedAt = DateTime.UtcNow;
+
+            await _dbContext.NestTextChannelMessages.AddAsync(message);
+            await _dbContext.SaveChangesAsync();
+
+            return message.Id;
+        }
+    }
+}

@@ -45,11 +45,13 @@
     cursor: pointer;
 }
 
+.user-bar-user-name p {
+    font-size: 0.8em;
+}
+
 .user-bar-user-icon {
     width: 4vh;
     height: 4vh;
-
-    flex-shrink: 0;
 }
 
 .user-bar-icon {

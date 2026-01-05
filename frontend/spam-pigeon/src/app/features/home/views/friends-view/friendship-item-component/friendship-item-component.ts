@@ -1,0 +1,30 @@
+import { Component, EventEmitter, Input, Output } from '@angular/core';
+import { FriendshipViewModel } from '../../../../../core/services/friendships';
+import { IonIcon } from '@ionic/angular/standalone';
+import { OverlayModule } from '@angular/cdk/overlay';
+
+@Component({
+  selector: 'app-friendship-item-component',
+  imports: [IonIcon, OverlayModule],
+  templateUrl: './friendship-item-component.html',
+  styleUrl: './friendship-item-component.scss'
+})
+export class FriendshipItemComponent {
+  @Input({ required: true }) friendship!: FriendshipViewModel;
+  @Output() deleteFriend = new EventEmitter<number>();
+
+  optsOverlayOpen = false;
+
+  toggleOptsOverlay() {
+    this.optsOverlayOpen = !this.optsOverlayOpen;
+  }
+
+  closeOptsOverlay() {
+    this.optsOverlayOpen = false;
+  }
+
+  onDeleteFriendClick() {
+    this.deleteFriend.emit(this.friendship.user.id);
+    this.optsOverlayOpen = false;
+  }
+}

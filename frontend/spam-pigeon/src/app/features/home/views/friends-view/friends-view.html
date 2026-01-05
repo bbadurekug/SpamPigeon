@@ -1,0 +1,29 @@
+
+<div class="friendships-container">
+
+  <header class="friendships-header">Znajomi</header>
+
+  <div class="friendships-body"> 
+    @if (friendshipsResource.isLoading()) {
+      <div class="spinner-container">
+        <mat-spinner></mat-spinner>
+      </div>
+    }
+    @else if (friendshipsResource.error()) {
+      <div class="error-indicator">Error loading friendships.</div>
+    }
+
+    @else if (friendshipsResource.value()?.length === 0) {
+      <div class="friendship-none">Trochę tu pusto. Spróbuj dodać nowych znajomych!</div>
+    }
+
+    @else {
+      @for (friendship of friendshipsResource.value(); track friendship.user.id) {
+        <app-friendship-item-component [friendship]="friendship" (deleteFriend)="onDeleteFriend($event)"/>
+      }
+    }
+  
+  </div>
+
+
+</div>

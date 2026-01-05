@@ -35,9 +35,7 @@ namespace SpamPigeon.Application.Requests.PrivateChats
                         return;
                     }
 
-                    var loggedUserId = userContext.UserId;
-                    var authorizationPassed = authorId == loggedUserId || await userContext.IsAdminLogged();
-
+                    var authorizationPassed = await userContext.IsLoggedUserOrAdmin(authorId);
                     if (!authorizationPassed)
                         ctx.AddAccessDeniedFailure();
                 });

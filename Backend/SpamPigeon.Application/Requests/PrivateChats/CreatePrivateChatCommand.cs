@@ -12,7 +12,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
-using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace SpamPigeon.Application.Requests.PrivateChats
 {
@@ -32,10 +31,10 @@ namespace SpamPigeon.Application.Requests.PrivateChats
                 .WithAccessDeniedMessage()
                 .DependentRules(() =>
                 {
-                    // TODO: Change the condition when group/nest chats would be added
                     RuleFor(x => x)
-                        .MustAsync(async (command, _) => await dbContext.Friendships.AnyAsync(x => (x.UserId == command.User1Id && x.FriendId == command.User2Id) || (x.UserId == command.User2Id && x.FriendId == command.User1Id)))
-                        .WithMessage("Cannot create chat between users who do not have friendship");
+                        .MustAsync(async (command, _) => await dbContext.Friendships.AnyAsync(x => (x.UserId == command.User1Id && x.FriendId == command.User2Id) || (x.UserId == command.User2Id && x.FriendId == command.User1Id))
+                            || await dbContext.Nests.AnyAsync(x => x.Members.Any(y => y.UserId == command.User1Id) && x.Members.Any(y => y.UserId == command.User2Id)))
+                        .WithMessage("Cannot create chat between users who do not have friendship or any common nest");
 
                     RuleFor(x => x)
                         .MustAsync(async (command, _) => !await dbContext.PrivateChats.AnyAsync(x => (x.User1Id == command.User1Id && x.User2Id == command.User2Id) || (x.User1Id == command.User2Id && x.User2Id == command.User1Id)))

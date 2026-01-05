@@ -3,7 +3,7 @@
     public interface IAuthenticatedUserContext
     {
         public bool IsAuthenticated { get; }
-        public int? UserId { get; }
+        public long? UserId { get; }
 
         public Task<bool> IsAdminLogged();
         public Task<bool> IsLoggedUserOrAdmin(params long?[] ids);

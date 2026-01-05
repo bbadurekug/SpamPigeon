@@ -2,8 +2,8 @@
     <div class="message-screen-container">
         <div class="message-top-bar">
             <div class="message-top-bar-info">
-                <img class="message-top-bar-picture" [src]="chatterResource.value()?.ImageData" alt="User Icon"/>
-                <p class="message-top-bar-username">{{ chatterResource.value()?.DisplayedName }}</p>
+                <img class="message-top-bar-picture" [src]="chatterResource.value()?.imageData" alt="User Icon"/>
+                <p class="message-top-bar-username">{{ chatterResource.value()?.displayedName }}</p>
             </div>
             <div class="message-top-bar-action">
 
@@ -21,15 +21,15 @@
 
             @if ( true ) {
                 <div class="message-initial">
-                    <img class="message-initial-picture" [src]="chatterResource.value()?.ImageData" alt="User Icon"/>
+                    <img class="message-initial-picture" [src]="chatterResource.value()?.imageData" alt="User Icon"/>
                     <div class="message-initial-displayed-name">
-                        {{ chatterResource.value()?.DisplayedName }}
+                        {{ chatterResource.value()?.displayedName }}
                     </div>
                     <div class="message-initial-nick-name">
-                        {{ chatterResource.value()?.Nick }}
+                        {{ chatterResource.value()?.nick }}
                     </div>
                     <div class="message-initial-message">
-                        This is the beginning of your chat history with <b>{{ chatterResource.value()?.DisplayedName }}</b>.
+                        This is the beginning of your chat history with <b>{{ chatterResource.value()?.displayedName }}</b>.
                     </div>
 
                     <!--TODO klikniecie w serwer sprawia przesieniesie do niego-->
@@ -96,20 +96,20 @@
                     <div class="message-single-main">
                         <div class="message-single-side">
                             @if ( message.AuthorId == 1 ) {
-                                <img class="message-single-side-picture" [src]="user1Resource.value()?.ImageData" alt="User Image"/>
+                                <img class="message-single-side-picture" [src]="user1Resource.value()?.imageData" alt="User Image"/>
                             }
                             @else {
-                                <img class="message-single-side-picture" [src]="user2Resource.value()?.ImageData" alt="User Image"/>
+                                <img class="message-single-side-picture" [src]="user2Resource.value()?.imageData" alt="User Image"/>
                             }
                         </div>
                         <div class="message-single-content">
                             <div class="message-single-content-info">
                                 <div class="message-single-content-name">
                                     @if ( message.AuthorId === localUserId ) {
-                                        {{ localUserResource.value()?.DisplayedName }}
+                                        {{ localUserResource.value()?.displayedName }}
                                     }
                                     @else {
-                                        {{ chatterResource.value()?.DisplayedName }}
+                                        {{ chatterResource.value()?.displayedName }}
                                     }
                                 </div> 
                                 <div class="message-single-content-date">
@@ -186,21 +186,21 @@
     <div class="chatter-info-container">
         <!--infomacje o uzytkowniku z ktorym piszemy-->
         <div class="chatter-top">
-            <img class="chatter-top-picture" [src]="chatterResource.value()?.ImageData" alt="User Icon"/>
+            <img class="chatter-top-picture" [src]="chatterResource.value()?.imageData" alt="User Icon"/>
         </div>
         <div class="chatter-info">
             <div class="chatter-info-displayed-name">
-                {{ chatterResource.value()?.DisplayedName }}
+                {{ chatterResource.value()?.displayedName }}
             </div>
             <div class="chatter-info-nick-name">
-                {{ chatterResource.value()?.Nick }}
+                {{ chatterResource.value()?.nick }}
             </div>
             <div class="chatter-info-description-box">
                 <div class="chatter-info-description-box-header">
                     Bio:
                 </div>
                 <div class="chatter-info-description-box-body">
-                    {{ chatterResource.value()?.Bio }}
+                    {{ chatterResource.value()?.bio }}
                 </div>
             </div>
         </div>

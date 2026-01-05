@@ -1,0 +1,68 @@
+@use 'variables' as *;
+
+
+.inbox-container {
+  background-color: $color-surface;
+}
+
+.invitations-container {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5em;
+  height: fit-content;
+  font-size: 1em;
+  background-color: $color-surface;
+  border-radius: 10px;
+  width: 15vw;
+  height: 20vh;
+  padding: 1em;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.notifications-container {
+  width: 15vw;
+  height: 20vh;
+  background-color: $color-surface;
+}
+
+.spinner-container {
+  margin: auto;
+}
+.invitations-item {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  justify-content: flex-start;
+  border-bottom: 0.1em solid $color-secondary;
+}
+
+.invitation-image {
+  box-sizing: border-box;
+  height: 3vh;
+  width: auto;
+  margin: 0.5vw;
+}
+
+.invitation-username {
+  margin-right: 1em;
+  flex: 1
+}
+
+.invitation-none {
+  margin: 1em;
+}
+
+.accept-icon, .reject-icon {
+  color: $color-primary;
+  height: 3vh;
+  width: 3vh;
+}
+
+.accept-icon:hover {
+  color: $color-accent;
+}
+
+.reject-icon:hover {
+  color: red;
+}

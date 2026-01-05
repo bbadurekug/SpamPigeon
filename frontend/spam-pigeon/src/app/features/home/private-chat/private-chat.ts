@@ -210,7 +210,7 @@ export class PrivateChat {
 
     const replyedToUser = replyedToMessage?.AuthorId;
 
-    return replyedToUser === this.localUserId ? this.localUserResource.value()?.ImageData! : this.chatterResource.value()?.ImageData!;
+    return replyedToUser === this.localUserId ? this.localUserResource.value()?.imageData! : this.chatterResource.value()?.imageData!;
   }
 
   getReplyedToMessageNickname(id : number) : string {
@@ -218,7 +218,7 @@ export class PrivateChat {
 
     const replyedToUser = replyedToMessage?.AuthorId;
 
-    return replyedToUser === this.localUserId ? this.localUserResource.value()?.DisplayedName! : this.chatterResource.value()?.DisplayedName!;
+    return replyedToUser === this.localUserId ? this.localUserResource.value()?.displayedName! : this.chatterResource.value()?.displayedName!;
   }
 
   getReplyedToMessageContent(id : number) : string {

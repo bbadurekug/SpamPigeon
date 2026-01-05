@@ -3,10 +3,11 @@ import { SearchBar } from '../search-bar/search-bar';
 import { MessageBar } from '../message-bar/message-bar';
 import { HomeOverview } from '../../../core/services/home-overview';
 import { PrivateChat } from '../private-chat/private-chat';
+import { FriendsView } from '../views/friends-view/friends-view';
 
 @Component({
   selector: 'app-home-overview-outlet',
-  imports: [SearchBar, MessageBar, PrivateChat],
+  imports: [SearchBar, MessageBar, FriendsView, PrivateChat],
   templateUrl: './home-overview-outlet.html',
   styleUrl: './home-overview-outlet.scss'
 })

@@ -6,11 +6,11 @@
         <div class="home-fixed-side-bar">
             <app-side-bar />
         </div>
-        <div class="home-fixed-user-bar">
-            <app-user-bar (openSettings)="openSettingsModal()"/>
-        </div>
         <div class="home-body-main-container">
             <app-home-screen-outlet />
         </div>
+    </div>
+    <div class="home-fixed-user-bar">
+        <app-user-bar (openSettings)="openSettingsModal()"/>
     </div>
 </div>
