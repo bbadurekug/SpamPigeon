@@ -81,6 +81,12 @@
     flex-grow: 1;
 
     overflow-y: scroll;
+
+    scrollbar-color: transparent transparent;
+}
+
+.message-chat-history:hover {
+    scrollbar-color: $color-primary transparent;
 }
 
 .message-initial {
@@ -359,24 +365,22 @@
     flex-direction: column;
 
     width: 100%;
+    height: auto;
     flex-shrink: 0;
-
-    top: 80%;
-    left: 0;
 
     z-index: 2;
 
     align-items: center;
+    justify-content: center;
 
     background-color: $color-surface;
 
-    border-radius: 15px;
-
+    padding: 5px;
+    border-radius: 10px;
 }
 
 .message-send-reply {
     width: 100%;
-    height: 4vh;
     background-color: $color-surface;
 
     border: solid $color-primary 1px;
@@ -406,6 +410,7 @@
 
 .message-send-reply-cancel-icon:hover {
     color: $color-warning-secondary;
+    cursor: pointer;
 }
 
 .message-send-main {
@@ -413,10 +418,12 @@
     flex-direction: row;
 
     width: 100%;
-    height: 10vh;
+    height: 5vh;
 
     justify-content: center;
     align-items: center;
+
+    margin: 5px;
 }
 
 .message-send-send {
@@ -426,8 +433,6 @@
     gap: 5px;
 
     align-items: center;
-
-    padding: 5px;
 }
 
 .message-send-send-write {

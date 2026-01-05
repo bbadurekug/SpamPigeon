@@ -15,6 +15,7 @@
             
             <!--TODO kiedy ma sie wyswietlac poczatkowa wiadomosc-->
             <!--moze jezeli jest wczytana najwczesniejsza wiadomosc tego czatu?-->
+            <!--mozna dodac dopiero po paginacji i bedzie potrzebny osobny endpoint-->
 
             @if ( true ) {
                 <div class="message-initial">
@@ -42,6 +43,8 @@
             }
 
             @for (message of privateChatMessagesResource.value(); track message.Id) {
+
+                <!--TODO dadac separator jak jest nowa data-->
 
                 <!--TODO dodac, ze po kliknieciu skacze sie do wiadomosci na ktora sie odpowiada-->
 

@@ -195,7 +195,7 @@
           "AuthorId": 1,
           "Content": "Uwielbiam programowaC!",
           "CreatedAt": "2026-01-05T10:03:32.193Z",
-          "EditedAt": null,
+          "EditedAt": "2026-01-05T12:09:23.948Z",
           "ReplyToMessageId": 33
         },
         {
@@ -203,7 +203,7 @@
           "AuthorId": 1,
           "Content": "witam",
           "CreatedAt": "2026-01-05T10:12:23.775Z",
-          "EditedAt": null,
+          "EditedAt": "2026-01-05T12:09:27.221Z",
           "ReplyToMessageId": 31
         },
         {
@@ -212,6 +212,22 @@
           "Content": "siema",
           "CreatedAt": "2026-01-05T11:49:15.304Z",
           "EditedAt": null,
+          "ReplyToMessageId": null
+        },
+        {
+          "Id": 39,
+          "AuthorId": 1,
+          "Content": "hej ",
+          "CreatedAt": "2026-01-05T12:11:43.156Z",
+          "EditedAt": "2026-01-05T12:12:24.857Z",
+          "ReplyToMessageId": null
+        },
+        {
+          "Id": 40,
+          "AuthorId": 1,
+          "Content": "tset 1",
+          "CreatedAt": "2026-01-05T12:12:59.489Z",
+          "EditedAt": "2026-01-05T12:13:07.784Z",
           "ReplyToMessageId": null
         }
       ]

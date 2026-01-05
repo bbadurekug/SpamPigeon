@@ -110,13 +110,17 @@ export class PrivateChat {
   }
 
   updateMessage() : void {
-    if(this.messageEditContent() != ''){
+    const editedMessage = this.privateChatMessagesResource.value()?.find(m => m.Id === this.editingMessageId());
+
+    if(this.messageEditContent() != '' && editedMessage && this.messageEditContent().trim() != editedMessage?.Content){
       this.privateChatService.updatePrivateChatMessage(this.editingMessageId()!, this.chatId, this.messageEditContent())
         .subscribe(() => {
           this.privateChatMessagesResource.reload();
           this.messageEditContent.set('');
           this.editingMessageId.set(null);
         });
+    } else {
+      this.closeEdit();
     }
   }
 

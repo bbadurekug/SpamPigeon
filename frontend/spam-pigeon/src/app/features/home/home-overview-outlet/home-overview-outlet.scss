@@ -8,11 +8,15 @@
 .home-overview-side-bar {
     display: flex;
     flex-direction: column;
-    min-width: 15vw;
-    min-height: 95vh;
+    width: 15vw;
+
+    flex-shrink: 0;
+
+    height: 95vh;
 }
 
 .home-overview-body {
-    min-width: 85%;
-    min-height: 100%;
+    flex-grow: 1;
+    
+    height: 95vh;
 }
