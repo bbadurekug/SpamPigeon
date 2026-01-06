@@ -1,7 +1,7 @@
 <div class="message-bar-container">
   @for ( friendship of friendshipsResource.value(); track friendship.user.id) {
     <div class="message-bar-user" [class.selected]="friendship.friendId === selectedFriendId()" (click)="selectFriend(friendship.friendId)">
-        <img class="message-bar-user-icon" [src]="friendship.user.imageData" alt="User Icon">
+        <img class="message-bar-user-icon" [src]="friendship.user.imageData | base64Image" alt="User Icon">
         <div class="message-bar-user-name">
             <p>{{ friendship.user.displayedName }}</p>
         </div>

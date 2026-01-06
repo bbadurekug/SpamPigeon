@@ -13,4 +13,5 @@ export class HomeScreenOutlet {
   private homeScreen = inject(HomeScreen);
 
   activeScreen = this.homeScreen.activeScreen;
+  
 }

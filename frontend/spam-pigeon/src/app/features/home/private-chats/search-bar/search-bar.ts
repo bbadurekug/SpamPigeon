@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
 import { MatDialog } from '@angular/material/dialog';
-import { SearchDialog } from '../dialogs/search-dialog/search-dialog';
+import { SearchDialog } from '../../dialogs/search-dialog/search-dialog';
 
 @Component({
   selector: 'app-search-bar',

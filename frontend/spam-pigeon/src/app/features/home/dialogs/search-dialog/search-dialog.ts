@@ -4,20 +4,25 @@ import { Nests } from '../../../../core/services/nests';
 import { FriendshipsService } from '../../../../core/services/friendships';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { startWith } from 'rxjs';
+import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
+import { HomeScreen } from '../../../../core/services/home-screen';
+import { MatDialogRef } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-search-dialog',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, Base64ImagePipe],
   templateUrl: './search-dialog.html',
   styleUrl: './search-dialog.scss',
 })
 export class SearchDialog implements OnInit {
 
+  private dialogRef = inject(MatDialogRef<SearchDialog>)
   private fb = inject(FormBuilder);
   private nestsService = inject(Nests);
   private friendshipsService = inject(FriendshipsService);
+  private homeScreen = inject(HomeScreen);
 
-  //protected nestsResource = this.nestsService.nestsResource;
+  protected nestsResource = this.nestsService.nestsResource;
   protected friendshipsResource = this.friendshipsService.friendshipsResource;
 
   searchForm = this.fb.nonNullable.group({
@@ -39,17 +44,22 @@ export class SearchDialog implements OnInit {
     ) ?? [];
   });
 
-  // filteredNests = computed(() => {
-  //   const search = this.searchValue().toLowerCase();
+  filteredNests = computed(() => {
+    const search = this.searchValue().toLowerCase();
 
-  //   return this.nestsResource.value()?.filter(
-  //     nest => nest.name.toLowerCase().includes(search)
-  //   ) ?? [];
-  // });
+    return this.nestsResource.value()?.filter(
+      nest => nest.name.toLowerCase().includes(search)
+    ) ?? [];
+  });
 
   ngOnInit(): void {
     this.friendshipsResource.reload();
-    //this.nestsResource.reload();
+    this.nestsResource.reload();
+  }
+
+  navigateToNest(id: number) : void {
+    this.homeScreen.navigateToNest(id);
+    this.dialogRef.close();
   }
 
 }

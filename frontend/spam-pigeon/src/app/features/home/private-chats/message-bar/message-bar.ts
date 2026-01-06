@@ -1,10 +1,11 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { FriendshipEventsService } from '../../../core/services/events/friendship-events-service';
-import { FriendshipsService } from '../../../core/services/friendships';
+import { FriendshipsService } from '../../../../core/services/friendships';
+import { FriendshipEventsService } from '../../../../core/services/events/friendship-events-service';
+import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
 
 @Component({
   selector: 'app-message-bar',
-  imports: [],
+  imports: [Base64ImagePipe],
   templateUrl: './message-bar.html',
   styleUrl: './message-bar.scss'
 })
