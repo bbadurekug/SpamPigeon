@@ -35,6 +35,42 @@
       "dateOfBirth": "2025-10-20T20:52:17.605Z",
       "imageData": "https://picsum.photos/200",
       "isAdmin": "false"
+    },
+    {
+      "id": 4,
+      "nick": "pigeon2",
+      "displayedName": "pigeon2",
+      "email": "example@mail.com",
+      "passwordHash": "test",
+      "bio": "example bio",
+      "gender": 1,
+      "dateOfBirth": "2025-10-20T20:52:17.605Z",
+      "imageData": "https://picsum.photos/200",
+      "isAdmin": "false"
+    },
+    {
+      "id": 5,
+      "nick": "pigeon3",
+      "displayedName": "pigeon2",
+      "email": "example@mail.com",
+      "passwordHash": "test",
+      "bio": "example bio",
+      "gender": 1,
+      "dateOfBirth": "2025-10-20T20:52:17.605Z",
+      "imageData": "https://picsum.photos/200",
+      "isAdmin": "false"
+    },
+    {
+      "id": 6,
+      "nick": "pigeon4",
+      "displayedName": "pigeon4",
+      "email": "example@mail.com",
+      "passwordHash": "test",
+      "bio": "example bio",
+      "gender": 1,
+      "dateOfBirth": "2025-10-20T20:52:17.605Z",
+      "imageData": "https://picsum.photos/200",
+      "isAdmin": "false"
     }
   ],
   "invitations": [],
@@ -53,6 +89,21 @@
       "id": 5,
       "userId": 3,
       "friendId": 1
+    },
+    {
+      "id": 6,
+      "userId": 1,
+      "friendId": 4
+    },
+    {
+      "id": 7,
+      "userId": 1,
+      "friendId": 5
+    },
+    {
+      "id": 8,
+      "userId": 1,
+      "friendId": 6
     }
   ],
   "settings": [

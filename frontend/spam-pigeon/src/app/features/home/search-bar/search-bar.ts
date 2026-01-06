@@ -1,4 +1,6 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
+import { MatDialog } from '@angular/material/dialog';
+import { SearchDialog } from '../dialogs/search-dialog/search-dialog';
 
 @Component({
   selector: 'app-search-bar',
@@ -7,5 +9,9 @@ import { Component } from '@angular/core';
   styleUrl: './search-bar.scss'
 })
 export class SearchBar {
+  private matDialog = inject(MatDialog);
 
+  openSearchDialog() : void {
+    this.matDialog.open(SearchDialog);
+  }
 }

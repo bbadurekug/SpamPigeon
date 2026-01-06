@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { UserViewModel, UserViewModelService } from './user-view-model-service';
 import { enviroment } from '../../../enviroments/enviroment';
-import { BehaviorSubject, map, of, switchMap, tap } from 'rxjs';
+import { map, of, switchMap, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Auth } from './auth';
@@ -45,7 +45,7 @@ export class FriendshipsService {
       return this.http.get<Friendship[]>(`${this.apiUrl}/friendships`, {
         params: { userId: params.userId.toString() }, withCredentials: true
       }).pipe(
-        map(list => 
+        map(list =>
           list.map(f => ({
             ...f,
             friendId: f.userId === params.userId ? f.friendId : f.userId
@@ -56,7 +56,7 @@ export class FriendshipsService {
       }
   });
 
-  
+
   deleteFriend(friendId: number) {
     const userId = this.auth.getUserId();
 
