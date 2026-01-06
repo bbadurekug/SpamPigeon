@@ -5,7 +5,7 @@
     </div>
     <div class="top-bar-message">
         <img class="top-bar-logo" src="/assets/icons/logo.svg" alt="App Logo">
-        <p>{{ message }}</p>
+        <p>{{ topBarMessage() }}</p>
     </div>
     <div class="top-bar-inbox">
         <button class="icon-button" (click)="toggleInboxOverlay()" cdkOverlayOrigin #trigger="cdkOverlayOrigin">

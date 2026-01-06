@@ -1,9 +1,9 @@
 import { Component, inject } from '@angular/core';
-import { Nests } from '../../../../core/services/nests';
-import { Auth } from '../../../../core/services/auth';
 import { FormsModule } from '@angular/forms';
-import { MatDialogRef } from '@angular/material/dialog';
-import { ImageConverter } from '../../../../core/services/utils/image-converter';
+import { Nests } from '../../../../core/services/nests';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { NestsEventsService } from '../../../../core/services/events/nests-events-service';
+import { CreateNestDialog } from '../create-nest-dialog/create-nest-dialog';
 
 @Component({
   selector: 'app-add-nest-dialog',
@@ -12,40 +12,21 @@ import { ImageConverter } from '../../../../core/services/utils/image-converter'
   styleUrl: './add-nest-dialog.scss'
 })
 export class AddNestDialog {
-
-  nestName: string = '';
-  nestImage: File | null = null;
-  previewImageData: string | null = null;
+  nestJoinCode: string = '';
 
   private nestsService = inject(Nests);
-  private authService = inject(Auth);
+  private matDialog = inject(MatDialog);
   private dialogRef = inject(MatDialogRef<AddNestDialog>);
-  private imageConverter = inject(ImageConverter);
 
-
-  async onAddNest(): Promise<void> {
-    const userId = this.authService.getUserId();
-
-    let nestImageData: string | null = null;
-
-    if (this.nestImage) {
-      nestImageData = await this.imageConverter.fileToBase64(this.nestImage);
-    }
-
-
-    this.nestsService.addNest(userId, this.nestName, nestImageData).subscribe({
+  async onJoinToNest(): Promise<void> {
+    this.nestsService.joinToNest(this.nestJoinCode).subscribe({
       next: () => this.dialogRef.close('added'),
       error: err => console.error("Error: ", err)
-    });
+    })
   }
 
-  onFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files.length > 0) {
-      this.nestImage = input.files[0];
-      this.previewImageData = URL.createObjectURL(this.nestImage);
-    } else {
-      this.nestImage = null;
-    }
+  openCreateNestDialog() {
+    this.matDialog.open(CreateNestDialog);
+    this.dialogRef.close();
   }
 }

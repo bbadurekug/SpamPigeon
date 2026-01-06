@@ -1,11 +1,11 @@
 import { Component, inject } from '@angular/core';
-import { HomeOverviewOutlet } from '../home-overview-outlet/home-overview-outlet';
-import { ChannelScreen } from '../channel-screen/channel-screen';
+import { HomeOverviewOutlet } from '../private-chats/home-overview-outlet/home-overview-outlet';
 import { HomeScreen } from '../../../core/services/home-screen';
+import { NestOutlet } from '../nests/nest-outlet/nest-outlet';
 
 @Component({
   selector: 'app-home-screen-outlet',
-  imports: [HomeOverviewOutlet, ChannelScreen],
+  imports: [HomeOverviewOutlet, NestOutlet],
   templateUrl: './home-screen-outlet.html',
   styleUrl: './home-screen-outlet.scss'
 })
