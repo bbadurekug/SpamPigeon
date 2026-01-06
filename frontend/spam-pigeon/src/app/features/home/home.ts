@@ -16,10 +16,6 @@ import { HomeScreenOutlet } from "./home-screen-outlet/home-screen-outlet";
 })
 export class Home {
 
-  private originalTopBarMessage : string = '';
-
-  private messageSubscription = new Subscription();
-
   constructor(
     public dialog: MatDialog,
     private topBarContent : TopBarContent,
@@ -28,10 +24,6 @@ export class Home {
 
   openSettingsModal(): void {
 
-    this.messageSubscription = this.topBarContent.currentTopBarMessage$.subscribe((msg) => {
-      this.originalTopBarMessage = msg;
-    });
-    this.messageSubscription.unsubscribe();
     this.topBarContent.updateTopBarMessage('Change your preferences!');
 
     const dialogRef = this.dialog.open(SettingsModal, {
@@ -42,7 +34,7 @@ export class Home {
     });
 
     dialogRef.afterClosed().subscribe(() => {
-      this.topBarContent.updateTopBarMessage(this.originalTopBarMessage);
+      this.topBarContent.setDefaultTopBarMessage();
       this.cdr.detectChanges();
     });
 

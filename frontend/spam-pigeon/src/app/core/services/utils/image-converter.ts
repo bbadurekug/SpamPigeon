@@ -8,7 +8,11 @@ export class ImageConverter {
     return new Promise((resolve, reject) => {
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = () => resolve(reader.result as string);
+      reader.onload = () => {
+        const result = reader.result as string;
+        const base64 = result.split(',')[1];
+        resolve(base64);
+      };
       reader.onerror = error => reject(error);
       reader.readAsDataURL(file);
     });

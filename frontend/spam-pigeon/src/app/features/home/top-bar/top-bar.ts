@@ -13,22 +13,14 @@ import { IonIcon } from "@ionic/angular/standalone";
   templateUrl: './top-bar.html',
   styleUrl: './top-bar.scss'
 })
-export class TopBar implements OnInit, OnDestroy {
+export class TopBar {
 
-  message = '';
-
-  inboxOverlayOpen = false;
-
-  private messageSubscription : Subscription = new Subscription;
+  private topBarContent = inject(TopBarContent);
   private matDialog = inject(MatDialog);
 
-  constructor(private topBarContent : TopBarContent) {}
+  protected topBarMessage = this.topBarContent.topBarMessage;
+  inboxOverlayOpen = false;
 
-  ngOnInit() {
-    this.messageSubscription = this.topBarContent.currentTopBarMessage$.subscribe(msg => {
-      this.message = msg;
-    });
-  }
 
   openAddFriendDialog() {
     this.matDialog.open(AddFriendDialog);
@@ -40,12 +32,6 @@ export class TopBar implements OnInit, OnDestroy {
 
   closeInboxOverlay() {
     this.inboxOverlayOpen = false;
-  }
-
-  ngOnDestroy() {
-    if (this.messageSubscription) {
-      this.messageSubscription.unsubscribe();
-    }
   }
 
 }

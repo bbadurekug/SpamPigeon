@@ -17,7 +17,7 @@
         @else {
           @for (invitation of invitationsResource.value(); track invitation.senderId) {
             <div class="invitations-item">
-              <img class="invitation-image" [src]="invitation.user.imageData">
+              <img class="invitation-image" [src]="invitation.user.imageData | base64Image">
               <div class="invitation-username">{{invitation.user.displayedName}}</div>
               <button class="icon-button" (click)="acceptInvitation(invitation.senderId)">
                 <ion-icon class="accept-icon" name="checkmark-circle"></ion-icon>

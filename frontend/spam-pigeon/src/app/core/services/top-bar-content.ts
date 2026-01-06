@@ -1,17 +1,22 @@
-import { Injectable } from '@angular/core';
+import { Injectable, signal } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class TopBarContent {
-  
-  private topBarMessage = new BehaviorSubject<string>('Welcome to SpamPigeon!');
 
-  public currentTopBarMessage$ = this.topBarMessage.asObservable();
+  private _topBarMessage = signal("Welcome to SpamPigeon!")
+
+  readonly topBarMessage = this._topBarMessage.asReadonly();
+
 
   updateTopBarMessage(newMessage : string) {
-    this.topBarMessage.next(newMessage);
+    this._topBarMessage.set(newMessage);
+  }
+
+  setDefaultTopBarMessage() {
+    this._topBarMessage.set("Welcome to SpamPigeon!");
   }
 
 }
