@@ -59,7 +59,7 @@ export class FriendshipsService {
 
   deleteFriend(friendId: number) {
     const userId = this.auth.getUserId();
-    return this.http.delete<void>(`${this.apiUrl}/friendships`, {body: { userId, friendId }, withCredentials: true})
+    return this.http.delete<void>(`${this.apiUrl}/friendships`, { body: { userId, friendId }, withCredentials: true })
     .pipe(
       tap(() => this.friendshipEventsService.notifyDataChange())
     )

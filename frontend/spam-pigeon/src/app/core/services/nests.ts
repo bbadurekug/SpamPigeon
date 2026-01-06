@@ -74,7 +74,7 @@ export class Nests {
     }),
     stream: ({ params }) => {
       if (!params.nestId || params.nestId == null) return of(null);
-      return this.http.get<NestViewModel>(`${this.apiUrl}/nests/${params.nestId}`, {withCredentials: true});
+      return this.http.get<NestViewModel>(`${this.apiUrl}/nests/${params.nestId}`, { withCredentials: true });
     }
   });
 
@@ -87,21 +87,21 @@ export class Nests {
 
   joinToNest(joinCode: string): Observable<void> {
     const userId = this.auth.getUserId();
-    return this.http.post<void>(`${this.apiUrl}/nests/users`, { userId, joinCode }, {withCredentials: true})
+    return this.http.post<void>(`${this.apiUrl}/nests/users`, { userId, joinCode }, { withCredentials: true })
     .pipe(
       tap(() => this.nestsEventsService.notifyDataChange())
     );
   }
 
   modifyNest(payload: ModifyNestPayload) {
-    return this.http.put<Nest>(`${this.apiUrl}/nests/`, payload, {withCredentials: true})
+    return this.http.put<Nest>(`${this.apiUrl}/nests/`, payload, { withCredentials: true })
     .pipe(
       tap(() => this.nestsEventsService.notifyDataChange())
     );
   }
 
   deleteNest(nestId: number) {
-    return this.http.delete<void>(`${this.apiUrl}/nests/${nestId}`, {withCredentials: true})
+    return this.http.delete<void>(`${this.apiUrl}/nests/${nestId}`, { withCredentials: true })
     .pipe(
       tap(() => this.nestsEventsService.notifyDataChange())
     )

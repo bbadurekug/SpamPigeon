@@ -25,7 +25,7 @@ export class Channels {
 
     stream: ({ params }) => {
       if (!params.channelId) return of(null);
-      return this.http.get<NestTextChannel>(`${this.apiUrl}/nests/text-channels/${params.channelId}`, {withCredentials: true});
+      return this.http.get<NestTextChannel>(`${this.apiUrl}/nests/text-channels/${params.channelId}`, { withCredentials: true });
     }
   })
 
@@ -42,7 +42,7 @@ export class Channels {
   }
 
   deleteChannel(id: number) {
-    return this.http.delete<void>(`${this.apiUrl}/nests/text-channels/${id}`, {body: {id}, withCredentials: true}).pipe(
+    return this.http.delete<void>(`${this.apiUrl}/nests/text-channels/${id}`, {body: { id }, withCredentials: true }).pipe(
       tap(() => this.nestsEventsService.notifyDataChange())
     );
   }
