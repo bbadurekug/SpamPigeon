@@ -5,7 +5,7 @@ import { UserService } from '../../../core/services/user';
 import { DatePipe } from '@angular/common';
 import { Auth } from '../../../core/services/auth';
 import { FormsModule } from '@angular/forms';
-import { Nest, Nests } from '../../../core/services/nests';
+import { Nests } from '../../../core/services/nests';
 
 @Component({
   selector: 'app-private-chat',
@@ -63,7 +63,6 @@ export class PrivateChat {
 
   localUserId = this.authService.getUserId();
 
-  //private chatId = input.required<number>;
   private chatId = this.privateChatService.chatId;
   private user1Id = this.privateChatService.user1Id;
   private user2Id = this.privateChatService.user2Id;
@@ -72,7 +71,6 @@ export class PrivateChat {
   user1Resource = this.userService.userDataResource(this.user1Id());
   user2Resource = this.userService.userDataResource(this.user2Id());
 
-  //jezeli user1 chatu jest taki sam jak lokalny, to user2 jest obcy
   chatter = computed(() => {
     if(this.localUserId == this.user1Id()){
       return this.user2Id();
@@ -118,19 +116,14 @@ export class PrivateChat {
       return false;
     }
 
-    //Pierwsza wiadomosc
-
     if (messageIndex === 0) {
       return true;
     }
-
-    //Daty w formacie ISO
 
     const currentDate = new Date(messages[messageIndex].CreatedAt);
     const previousDate = new Date(messages[messageIndex-1].CreatedAt);
 
     if (currentDate.toLocaleDateString() !== previousDate.toLocaleDateString()) {
-      console.log(messageIndex + messages[messageIndex].CreatedAt.split('T')[0] + messages[messageIndex-1].CreatedAt.split('T')[0]);
       return true;
     }
 
@@ -198,11 +191,7 @@ export class PrivateChat {
   replyingToMessageExists(id : number) : boolean {
     const replyedToMessage = this.privateChatMessagesResource.value()?.find(m => m.Id === id);
 
-    if (replyedToMessage != undefined) {
-      return true;
-    } else {
-      return false;
-    }
+    return replyedToMessage != undefined;
   }
 
   getReplyedToMessagePicture(id : number) : string {

@@ -254,6 +254,54 @@
           "CreatedAt": "2026-01-05T12:12:59.489Z",
           "EditedAt": "2026-01-05T12:13:07.784Z",
           "ReplyToMessageId": null
+        },
+        {
+          "Id": 41,
+          "AuthorId": 1,
+          "Content": "odpowiadam",
+          "CreatedAt": "2026-01-05T22:38:43.616Z",
+          "EditedAt": null,
+          "ReplyToMessageId": 40
+        },
+        {
+          "Id": 42,
+          "AuthorId": 1,
+          "Content": "testowa wiadomosc 1",
+          "CreatedAt": "2026-01-05T22:39:45.503Z",
+          "EditedAt": "2026-01-05T22:40:11.489Z",
+          "ReplyToMessageId": null
+        },
+        {
+          "Id": 43,
+          "AuthorId": 1,
+          "Content": "wiadomosc1",
+          "CreatedAt": "2026-01-10T06:22:02.405Z",
+          "EditedAt": "2026-01-10T06:22:18.368Z",
+          "ReplyToMessageId": null
+        },
+        {
+          "Id": 44,
+          "AuthorId": 1,
+          "Content": "siema",
+          "CreatedAt": "2026-01-10T06:22:25.992Z",
+          "EditedAt": null,
+          "ReplyToMessageId": 43
+        },
+        {
+          "Id": 45,
+          "AuthorId": 1,
+          "Content": "test",
+          "CreatedAt": "2026-01-10T06:23:41.538Z",
+          "EditedAt": null,
+          "ReplyToMessageId": null
+        },
+        {
+          "Id": 46,
+          "AuthorId": 2,
+          "Content": "siema",
+          "CreatedAt": "2026-01-10T06:23:47.462Z",
+          "EditedAt": null,
+          "ReplyToMessageId": null
         }
       ]
     }

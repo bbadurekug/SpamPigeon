@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { enviroment } from '../../../enviroments/enviroment';
 import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { HttpClient, httpResource } from '@angular/common/http';
+import { rxResource } from '@angular/core/rxjs-interop';
 
 
 export interface Nest {
@@ -33,9 +34,13 @@ export class Nests {
     );
   }
 
-  userNestsResouce = (id : number | null) => httpResource<Nest[]>(
-    () => `${this.apiUrl}/nests?Members=${id}`
-  );
+  userNestsResouce = (id : number | null) => rxResource({
+    params: () => ({ id: id }),
+  
+    stream: ({ params }) => this.http.get<Nest[]>(
+      `${this.apiUrl}/nests?Members=${id}`
+    )
+  });
 
   addNest(ownerId: number | null, nestName: string, nestImageData: string | null): Observable<Nest> {
     return this.http.post<Nest>(`${this.apiUrl}/nests`, { ownerId, nestName, nestImageData }).pipe(
