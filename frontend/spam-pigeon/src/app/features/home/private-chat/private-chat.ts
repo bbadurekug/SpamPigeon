@@ -6,10 +6,11 @@ import { DatePipe } from '@angular/common';
 import { Auth } from '../../../core/services/auth';
 import { FormsModule } from '@angular/forms';
 import { Nests } from '../../../core/services/nests';
+import { Base64ImagePipe } from "../../../shared/pipes/base64-image-pipe";
 
 @Component({
   selector: 'app-private-chat',
-  imports: [IonIcon, DatePipe, FormsModule],
+  imports: [IonIcon, DatePipe, FormsModule, Base64ImagePipe],
   templateUrl: './private-chat.html',
   styleUrl: './private-chat.scss'
 })
@@ -162,10 +163,7 @@ export class PrivateChat {
     const currentDate = new Date(messages[messageIndex].createdAt).getTime();
     const previousDate = new Date(messages[messageIndex-1].createdAt).getTime();
 
-    if (currentAuthor === previousAuthor && currentDate - previousDate < fiveMinutesInMs) {
-      console.log((currentDate - previousDate) / 1000 / 60);
-      return true;
-    }
+    if (currentAuthor === previousAuthor && currentDate - previousDate < fiveMinutesInMs) return true;
 
     return false;
   }
