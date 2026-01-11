@@ -4,7 +4,7 @@
 .user-bar-container {
     display: flex;
     align-items: center;
-    
+    gap: 0.5em;
     box-sizing: border-box;
     width: 100%;
     height: 100%;
@@ -21,6 +21,7 @@
     display: flex;
     flex-direction: row;
     align-items: center;
+    justify-content: space-between;
 }
 
 .user-bar-user {
@@ -56,4 +57,10 @@
 .user-bar-icon:hover {
     color: $color-primary;
     cursor: pointer;
+}
+
+.user-bar-buttons {
+  display: flex;
+  flex-direction: row;
+  gap: 0.5em;
 }
