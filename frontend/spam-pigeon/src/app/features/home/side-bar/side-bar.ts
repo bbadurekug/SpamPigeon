@@ -1,18 +1,18 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { Nest, Nests } from '../../../core/services/nests';
-import { Auth } from '../../../core/services/auth';
-import { Observable } from 'rxjs';
-import { AsyncPipe } from '@angular/common';
+import { Nests } from '../../../core/services/nests';
 import { MatDialog } from '@angular/material/dialog';
-import { AddNestDialog } from '../dialogs/add-nest-dialog/add-nest-dialog';
 import { HomeScreen } from '../../../core/services/home-screen';
 import { IonIcon } from "@ionic/angular/standalone";
+import { NestsEventsService } from '../../../core/services/events/nests-events-service';
+import { AddNestDialog } from '../dialogs/add-nest-dialog/add-nest-dialog';
 import { HomeOverview } from '../../../core/services/home-overview';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { Base64ImagePipe } from '../../../shared/pipes/base64-image-pipe';
 
 @Component({
   selector: 'app-side-bar',
   standalone: true,
-  imports: [AsyncPipe, IonIcon],
+  imports: [IonIcon, MatProgressSpinnerModule, Base64ImagePipe],
   templateUrl: './side-bar.html',
   styleUrl: './side-bar.scss'
 })
@@ -20,35 +20,34 @@ export class SideBar implements OnInit {
 
   userNests = [];
   private nestsService = inject(Nests);
-  private authService = inject(Auth);
   private matDialog = inject(MatDialog);
   private homeScreen = inject(HomeScreen);
-  private homeOverview = inject(HomeOverview)
+  private nestEventsService = inject(NestsEventsService);
+  private homeOverview = inject(HomeOverview);
 
-  userNests$: Observable<Nest[]> = this.nestsService.userNests$;
-  selectedNestId: number | null = null;
+  protected nestsResource = this.nestsService.nestsResource;
+  protected selectedNestId = this.nestEventsService.selectedNest;
 
   ngOnInit(): void {
-    const id = this.authService.getUserId();
-    this.nestsService.getUserNests(id).subscribe();
+    this.nestsResource.reload();
   }
 
   switchToOverviewScreen(): void {
-    this.selectedNestId = null;
+    this.nestEventsService.changeSelectedNest(null);
     this.homeScreen.activeScreen.set("overview");
     this.homeOverview.activeOverviewScreen.set("friends");
   }
 
-  swtichToChannelScreen(): void {
-    this.homeScreen.activeScreen.set("channel");
+  swtichToNestScreen(): void {
+    this.homeScreen.activeScreen.set("nest");
   }
 
   openAddNestDialog(): void {
     this.matDialog.open(AddNestDialog);
   }
 
-  selectNest(NestId: number): void {
-    this.selectedNestId = NestId;
+  selectNest(nestId: number): void {
+    this.nestEventsService.changeSelectedNest(nestId);
   }
 
 }

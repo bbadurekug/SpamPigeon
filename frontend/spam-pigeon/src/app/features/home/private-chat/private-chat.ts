@@ -84,7 +84,7 @@ export class PrivateChat {
     const nests = this.localUserNestsResource.value() ?? [];
 
     return nests.filter(nest => 
-      nest.Members.filter(member => member === this.chatter())
+      nest.members.filter(member => member.userId === this.chatter())
     );
   });
 

@@ -1,9 +1,10 @@
 import { Component, inject } from '@angular/core';
 import { SearchBar } from '../search-bar/search-bar';
 import { MessageBar } from '../message-bar/message-bar';
-import { HomeOverview } from '../../../core/services/home-overview';
-import { PrivateChat } from '../private-chat/private-chat';
-import { FriendsView } from '../views/friends-view/friends-view';
+import { HomeOverview } from '../../../../core/services/home-overview';
+import { FriendsView } from '../../views/friends-view/friends-view';
+import { PrivateChat } from '../../private-chat/private-chat';
+
 
 @Component({
   selector: 'app-home-overview-outlet',

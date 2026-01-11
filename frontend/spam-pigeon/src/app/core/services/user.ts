@@ -4,6 +4,7 @@ import { Observable } from 'rxjs';
 import { enviroment } from '../../../enviroments/enviroment';
 
 export interface User {
+  id: number;
   nick: string;
   displayedName: string;
   email: string;

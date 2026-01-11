@@ -1,0 +1,41 @@
+@use 'forms' as *;
+@use 'variables' as *;
+
+.page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 3vh;
+  height: 50vh;
+  background-color: $color-surface;
+  padding: 0.7rem;
+  border-radius: 10px;
+}
+
+::ng-deep .mat-mdc-dialog-container,
+::ng-deep .mat-mdc-dialog-surface {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+.radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 1em;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+
+.radio-group input{
+  width: 2em;
+  height: 2em;
+  color: $color-accent;
+  accent-color: $color-accent;
+}
+
+.radio-group label{
+  font-size: 0.8em;
+}
