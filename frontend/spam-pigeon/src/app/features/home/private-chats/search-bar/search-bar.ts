@@ -12,6 +12,9 @@ export class SearchBar {
   private matDialog = inject(MatDialog);
 
   openSearchDialog() : void {
-    this.matDialog.open(SearchDialog);
+    this.matDialog.open(SearchDialog, {
+      height: '50vh',
+      width: '50vw'
+    });
   }
 }
