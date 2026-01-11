@@ -1,8 +1,9 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 import { enviroment } from '../../../enviroments/enviroment';
 import { rxResource } from '@angular/core/rxjs-interop';
+import { PrivateChatMessageEvents } from './private-chat-message-events';
 
 export interface PrivateChatMessage {
   Id : number;
@@ -64,21 +65,34 @@ export class PrivateChatService {
   user2Id = signal<number>(2);
 
   private http = inject(HttpClient);
+  private events = inject(PrivateChatMessageEvents);
 
   privateChatResource = (userId: number) => rxResource({
-    params: () => ({ userId: userId }),
+    params: () => ({ 
+      userId: userId, 
+      trigger: this.events.refreshTrigger()
+    }),
   
-    stream: ({ params }) => this.http.get<PrivateChat[]>(
-      `${this.apiUrl}/private-chats/`
-    )
+    stream: ({ params }) => {
+      return this.http.get<PrivateChat[]>(`${this.apiUrl}/private-chats/`, {
+        params: { userId : params.userId },
+        withCredentials: true
+      });
+    }
   });
 
   privateChatMessagesResource = (id: number) => rxResource({
-    params: () => ({ id: id }),
+    params: () => ({ 
+      id: id,
+      trigger: this.events.refreshTrigger() 
+    }),
   
-    stream: ({ params }) => this.http.get<PrivateChatMessage[]>(
-      `${this.apiUrl}/private-chats/messages/${id}`
-    )
+    stream: ({ params }) => {
+      return this.http.get<PrivateChatMessage[]>(`${this.apiUrl}/private-chats/messages/${id}`, {
+        params: { id: params.id},
+        withCredentials: true
+      });
+    }
   });
 
   sendPrivateChatMessage(privateChatId : number, authorId : number, content : string, replyToMessageId : number | null) : Observable<NewPrivateChatMessageResponse> {
@@ -90,7 +104,10 @@ export class PrivateChatService {
       replyToMessageId : replyToMessageId
     };
 
-    return this.http.post<NewPrivateChatMessageResponse>(`${this.apiUrl}/private-chats/messages`, newPrivateChatMessageRequest);
+    return this.http.post<NewPrivateChatMessageResponse>(`${this.apiUrl}/private-chats/messages`, newPrivateChatMessageRequest, { withCredentials: true })
+      .pipe(
+        tap(() => this.events.notifyChanged())
+      );
   }
 
   updatePrivateChatMessage(id : number, privateChatId : number, content : string) : Observable<UpdatePrivateChatMessageResponse> {
@@ -101,7 +118,10 @@ export class PrivateChatService {
       content: content
     };
 
-    return this.http.put<UpdatePrivateChatMessageResponse>(`${this.apiUrl}/private-chats/messages`, updatePrivateChatMessageRequest);
+    return this.http.put<UpdatePrivateChatMessageResponse>(`${this.apiUrl}/private-chats/messages`, updatePrivateChatMessageRequest, { withCredentials: true})
+      .pipe(
+        tap(() => this.events.notifyChanged())
+      );
   }
 
   //endpoint musi sie upewnic, ze zmienia replyToMessageId na null
@@ -113,7 +133,10 @@ export class PrivateChatService {
       privateChatId : privateChatId
     };
 
-    return this.http.delete<DeletePrivateChatMessageResponse>(`${this.apiUrl}/private-chats/messages`, { body: deletePrivateChatMessageRequest });
+    return this.http.delete<DeletePrivateChatMessageResponse>(`${this.apiUrl}/private-chats/messages`, { body: deletePrivateChatMessageRequest, withCredentials: true })
+      .pipe(
+        tap(() => this.events.notifyChanged())
+      );
   }
 
 }

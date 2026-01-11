@@ -58,8 +58,6 @@ export class PrivateChat {
   ngOnDestroy() {
     clearInterval(this.refetchInterval);
   }
-  
-  //TODO - przeniesc logike pobierania danych do serwisu, bo on bedzie mial sygnal, kto jest user1 i user2
 
   localUserId = this.authService.getUserId();
 
@@ -72,11 +70,7 @@ export class PrivateChat {
   user2Resource = this.userService.userDataResource(this.user2Id());
 
   chatter = computed(() => {
-    if(this.localUserId == this.user1Id()){
-      return this.user2Id();
-    } else {
-      return this.user1Id();
-    }
+    return this.localUserId == this.user1Id() ? this.user2Id() : this.user1Id();
   });
 
   //TODO zoptymalizowac kod, zeby robic 2 GET'y, a nie 4
@@ -130,11 +124,10 @@ export class PrivateChat {
     return false;
   }
 
-  sendMessage() : void { 
+  sendMessage() : void {
     if(this.messageContent() != '') {
       this.privateChatService.sendPrivateChatMessage(this.chatId(), this.localUserId!, this.messageContent(), null)
         .subscribe(() => {
-            this.privateChatMessagesResource.reload();
             this.messageContent.set('');
         });
     }
@@ -155,7 +148,6 @@ export class PrivateChat {
     if(this.messageEditContent() != '' && editedMessage && this.messageEditContent().trim() != editedMessage?.Content){
       this.privateChatService.updatePrivateChatMessage(this.editingMessageId()!, this.chatId(), this.messageEditContent())
         .subscribe(() => {
-          this.privateChatMessagesResource.reload();
           this.messageEditContent.set('');
           this.editingMessageId.set(null);
         });
@@ -165,15 +157,11 @@ export class PrivateChat {
   }
 
   deleteMessage(id : number) : void {
-    this.privateChatService.deletePrivateChatMessage(id, this.chatId())
-      .subscribe(() => {
-        this.privateChatMessagesResource.reload();
-      });
+    this.privateChatService.deletePrivateChatMessage(id, this.chatId());
   }
 
   replyToMessage(id : number) : void {
     this.replyingMessageId.set(id);
-
     this.messageInput.nativeElement.focus();
   }
 
@@ -181,7 +169,6 @@ export class PrivateChat {
     if(this.messageContent() != '') {
       this.privateChatService.sendPrivateChatMessage(this.chatId(), this.localUserId!, this.messageContent(), this.replyingMessageId())
         .subscribe(() => {
-            this.privateChatMessagesResource.reload();
             this.messageContent.set('');
             this.replyingMessageId.set(null);
         });
@@ -190,29 +177,23 @@ export class PrivateChat {
 
   replyingToMessageExists(id : number) : boolean {
     const replyedToMessage = this.privateChatMessagesResource.value()?.find(m => m.Id === id);
-
     return replyedToMessage != undefined;
   }
 
   getReplyedToMessagePicture(id : number) : string {
     const replyedToMessage = this.privateChatMessagesResource.value()?.find(m => m.Id === id);
-
     const replyedToUser = replyedToMessage?.AuthorId;
-
     return replyedToUser === this.localUserId ? this.localUserResource.value()?.imageData! : this.chatterResource.value()?.imageData!;
   }
 
   getReplyedToMessageNickname(id : number) : string {
     const replyedToMessage = this.privateChatMessagesResource.value()?.find(m => m.Id === id);
-
     const replyedToUser = replyedToMessage?.AuthorId;
-
     return replyedToUser === this.localUserId ? this.localUserResource.value()?.displayedName! : this.chatterResource.value()?.displayedName!;
   }
 
   getReplyedToMessageContent(id : number) : string {
     const replyedToMessage = this.privateChatMessagesResource.value()?.find(m => m.Id === id);
-    
     return replyedToMessage?.Content!;
   }
 
@@ -221,10 +202,6 @@ export class PrivateChat {
   }
 
   hasCommonNests() : boolean {
-    if (this.commonNests().length == 0) {
-      return false
-    }
-    
-    return true;
+    return this.commonNests().length == 0 ? false : true;
   }
 }
