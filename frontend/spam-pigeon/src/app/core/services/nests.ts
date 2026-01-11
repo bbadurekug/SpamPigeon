@@ -93,14 +93,6 @@ export class Nests {
     );
   }
 
-  userNestsResouce = (id : number | null) => rxResource({
-    params: () => ({ id: id }),
-  
-    stream: ({ params }) => this.http.get<Nest[]>(
-      `${this.apiUrl}/nests?Members=${id}`
-    )
-  });
-
   modifyNest(payload: ModifyNestPayload) {
     return this.http.put<Nest>(`${this.apiUrl}/nests/`, payload, { withCredentials: true })
     .pipe(

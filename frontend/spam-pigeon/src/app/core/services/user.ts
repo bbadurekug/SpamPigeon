@@ -2,6 +2,7 @@ import { HttpClient, httpResource } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { enviroment } from '../../../enviroments/enviroment';
+import { rxResource } from '@angular/core/rxjs-interop';
 
 export interface User {
   id: number;
@@ -29,8 +30,17 @@ export class UserService {
 
   //Dodalem zeby byla spojnosc z serwisem private chat
 
-  userDataResource = (id : number) => httpResource<User>(
-    () => `${this.apiUrl}/users/${id}`
-  )
+  userDataResource = (id: number) => rxResource({
+    params: () => ({ 
+      id: id
+    }),
+  
+    stream: ({ params }) => {
+      return this.http.get<User>(`${this.apiUrl}/users/${id}`, {
+        params: { id : params.id },
+        withCredentials: true
+      });
+    }
+  });
 
 }

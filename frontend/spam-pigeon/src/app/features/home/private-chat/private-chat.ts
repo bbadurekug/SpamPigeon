@@ -1,6 +1,6 @@
 import { afterEveryRender, Component, computed, effect, ElementRef, inject, model, signal, viewChild, ViewChild } from '@angular/core';
 import { IonIcon } from "@ionic/angular/standalone";
-import { PrivateChatService } from '../../../core/services/private-chat-service';
+import { PrivateChatMessage, PrivateChatService } from '../../../core/services/private-chat-service';
 import { UserService } from '../../../core/services/user';
 import { DatePipe } from '@angular/common';
 import { Auth } from '../../../core/services/auth';
@@ -51,7 +51,8 @@ export class PrivateChat {
 
   ngOnInit() {
     this.refetchInterval = setInterval(() => {
-      this.privateChatMessagesResource.reload();
+      this.user1MessagesResource.reload();
+      this.user2MessagesResource.reload();
     }, 50000);
   }
 
@@ -65,7 +66,8 @@ export class PrivateChat {
   private user1Id = this.privateChatService.user1Id;
   private user2Id = this.privateChatService.user2Id;
 
-  privateChatMessagesResource = this.privateChatService.privateChatMessagesResource(this.chatId());
+  user1MessagesResource = this.privateChatService.privateChatMessagesResource(this.user1Id(), this.chatId());
+  user2MessagesResource = this.privateChatService.privateChatMessagesResource(this.user2Id(), this.chatId());
   user1Resource = this.userService.userDataResource(this.user1Id());
   user2Resource = this.userService.userDataResource(this.user2Id());
 
@@ -73,18 +75,43 @@ export class PrivateChat {
     return this.localUserId == this.user1Id() ? this.user2Id() : this.user1Id();
   });
 
+  //TODO poprawic przy wprowadzaniu signalR
+
+  private messagesCache : PrivateChatMessage[] = [];
+
+  messages = computed<PrivateChatMessage[]>(() => {
+
+    const user1Messages = this.user1MessagesResource.value();
+    const user2Messages = this.user2MessagesResource.value();
+
+    if (user1Messages === undefined || user2Messages === undefined) {
+      return this.messagesCache;
+    }
+
+    const allMessages = [...user1Messages, ...user2Messages]
+      .sort((a, b) => {
+        const dateA = new Date(a.createdAt).getTime();
+        const dateB = new Date(b.createdAt).getTime();
+        return dateA - dateB;
+      });
+
+    this.messagesCache = allMessages;
+
+    return allMessages;
+  });
+
   //TODO zoptymalizowac kod, zeby robic 2 GET'y, a nie 4
 
   localUserResource = this.userService.userDataResource(this.localUserId!);
   chatterResource = this.userService.userDataResource(this.chatter());
 
-  localUserNestsResource = this.nestService.userNestsResouce(this.localUserId);
+  localUserNestsResource = this.nestService.nestsResource;
 
   commonNests = computed(() => {
-    const nests = this.localUserNestsResource.value() ?? [];
+    const nests = this.localUserNestsResource.value();
 
-    return nests.filter(nest => 
-      nest.members.filter(member => member.userId === this.chatter())
+    return nests!.filter(nest => 
+      nest.members.filter((member: any) => member.userId === this.chatter())
     );
   });
 
@@ -98,26 +125,45 @@ export class PrivateChat {
 
   shouldSeparate(id : number) : boolean {
 
-    const messages = this.privateChatMessagesResource.value();
+    const messages = this.messages();
 
-    if (!messages) {
-      return false;
-    }
+    if (!messages) return false;
 
-    const messageIndex = messages.findIndex(m => m.Id === id);
+    const messageIndex = messages.findIndex(m => m.id === id);
 
-    if (messageIndex === -1) {
-      return false;
-    }
+    if (messageIndex === -1) return false;
+    if (messageIndex === 0) return true;
 
-    if (messageIndex === 0) {
-      return true;
-    }
+    const currentDate = new Date(messages[messageIndex].createdAt);
+    const previousDate = new Date(messages[messageIndex-1].createdAt);
 
-    const currentDate = new Date(messages[messageIndex].CreatedAt);
-    const previousDate = new Date(messages[messageIndex-1].CreatedAt);
+    if (currentDate.toLocaleDateString() !== previousDate.toLocaleDateString()) return true;
 
-    if (currentDate.toLocaleDateString() !== previousDate.toLocaleDateString()) {
+    return false;
+  }
+
+  shouldRepeat(id : number) : boolean {
+    const messages = this.messages();
+
+    if (!messages) return false;
+
+    if (this.shouldSeparate(id)) return false;
+
+    const messageIndex = messages.findIndex(m => m.id === id);
+
+    if (messageIndex === -1 || messageIndex === 0) return false;
+
+    if (messages[messageIndex].replyToMessageId !== 0 && messages[messageIndex].replyToMessageId !== null) return false;
+
+    const currentAuthor = messages[messageIndex].authorId;
+    const previousAuthor = messages[messageIndex-1].authorId;
+
+    const fiveMinutesInMs = 5 * 60 * 1000;
+    const currentDate = new Date(messages[messageIndex].createdAt).getTime();
+    const previousDate = new Date(messages[messageIndex-1].createdAt).getTime();
+
+    if (currentAuthor === previousAuthor && currentDate - previousDate < fiveMinutesInMs) {
+      console.log((currentDate - previousDate) / 1000 / 60);
       return true;
     }
 
@@ -143,9 +189,9 @@ export class PrivateChat {
   }
 
   updateMessage() : void {
-    const editedMessage = this.privateChatMessagesResource.value()?.find(m => m.Id === this.editingMessageId());
+    const editedMessage = this.messages().find(m => m.id === this.editingMessageId());
 
-    if(this.messageEditContent() != '' && editedMessage && this.messageEditContent().trim() != editedMessage?.Content){
+    if(this.messageEditContent() != '' && editedMessage && this.messageEditContent().trim() != editedMessage?.content){
       this.privateChatService.updatePrivateChatMessage(this.editingMessageId()!, this.chatId(), this.messageEditContent())
         .subscribe(() => {
           this.messageEditContent.set('');
@@ -157,7 +203,7 @@ export class PrivateChat {
   }
 
   deleteMessage(id : number) : void {
-    this.privateChatService.deletePrivateChatMessage(id, this.chatId());
+    this.privateChatService.deletePrivateChatMessage(id).subscribe();
   }
 
   replyToMessage(id : number) : void {
@@ -176,25 +222,25 @@ export class PrivateChat {
   }
 
   replyingToMessageExists(id : number) : boolean {
-    const replyedToMessage = this.privateChatMessagesResource.value()?.find(m => m.Id === id);
+    const replyedToMessage = this.messages().find(m => m.id === id);
     return replyedToMessage != undefined;
   }
 
   getReplyedToMessagePicture(id : number) : string {
-    const replyedToMessage = this.privateChatMessagesResource.value()?.find(m => m.Id === id);
-    const replyedToUser = replyedToMessage?.AuthorId;
+    const replyedToMessage = this.messages().find(m => m.id === id);
+    const replyedToUser = replyedToMessage?.authorId;
     return replyedToUser === this.localUserId ? this.localUserResource.value()?.imageData! : this.chatterResource.value()?.imageData!;
   }
 
   getReplyedToMessageNickname(id : number) : string {
-    const replyedToMessage = this.privateChatMessagesResource.value()?.find(m => m.Id === id);
-    const replyedToUser = replyedToMessage?.AuthorId;
+    const replyedToMessage = this.messages().find(m => m.id === id);
+    const replyedToUser = replyedToMessage?.authorId;
     return replyedToUser === this.localUserId ? this.localUserResource.value()?.displayedName! : this.chatterResource.value()?.displayedName!;
   }
 
   getReplyedToMessageContent(id : number) : string {
-    const replyedToMessage = this.privateChatMessagesResource.value()?.find(m => m.Id === id);
-    return replyedToMessage?.Content!;
+    const replyedToMessage = this.messages().find(m => m.id === id);
+    return replyedToMessage?.content!;
   }
 
   cancelReplying() : void {

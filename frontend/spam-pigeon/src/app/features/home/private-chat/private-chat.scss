@@ -173,7 +173,6 @@
 
     font-size: medium;
 
-    margin-bottom: 5px;
     margin-top: 5px;
     padding: 5px;
     padding-left: 0px;
@@ -182,6 +181,10 @@
 
     &.replying {
         background-color: $color-accent;
+    }
+
+    &.repeating {
+        margin-top: 0px;
     }
 }
 
@@ -304,12 +307,29 @@
 
     display: flex;
     justify-content: center;
+    align-items: center;
 }
 
 .message-single-side-picture {
     width: 4vh;
     height: 4vh;
     border-radius: 4vh;
+}
+
+.message-single-side-date {
+    display: none;
+    height: 100%;
+
+    padding-top: 3px;
+
+    color: $color-secondary;
+
+    font-weight: 300;
+    font-size: x-small;
+}
+
+.message-single:hover .message-single-side-date {
+    display: flex;
 }
 
 .message-single-content {

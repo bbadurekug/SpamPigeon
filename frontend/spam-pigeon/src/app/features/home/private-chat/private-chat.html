@@ -16,8 +16,6 @@
         <div class="message-chat-history" #messageChatHistory>
             
             <!--TODO kiedy ma sie wyswietlac poczatkowa wiadomosc-->
-            <!--moze jezeli jest wczytana najwczesniejsza wiadomosc tego czatu?-->
-            <!--mozna dodac dopiero po paginacji i bedzie potrzebny osobny endpoint-->
 
             @if ( true ) {
                 <div class="message-initial">
@@ -40,7 +38,7 @@
                             </div>
                         </div>     
                     } @else {
-                        @if (hasCommonNests()) {
+                        @if (false) {
                             <div class="message-initial-common-nests">
                                 <div class="message-initial-common-nests-message">
                                     Common nests:
@@ -63,70 +61,76 @@
                 </div>
             }
 
-            @for (message of privateChatMessagesResource.value(); track message.Id) {
+            @for (message of messages(); track message.id) {
 
                 <!--TODO dadac separator jak jest nowa data-->
-                @if (shouldSeparate(message.Id)){
+                @if (shouldSeparate(message.id)){
                     <div class="message-separator">
                         <div class="message-separator-text">
-                            {{ message.CreatedAt | date: 'dd.MM.yyyy' }}
+                            {{ message.createdAt | date: 'dd.MM.yyyy' }}
                         </div>
                     </div>
                 }
 
                 <!--TODO dodac, ze po kliknieciu skacze sie do wiadomosci na ktora sie odpowiada-->
 
-                <div class="message-single" [class.replying]="replyingMessageId() === message.Id">
-                    @if (message.ReplyToMessageId !== null && replyingToMessageExists(message.ReplyToMessageId!)) {
+                <div class="message-single" [class.replying]="replyingMessageId() === message.id" [class.repeating]="shouldRepeat(message.id)">
+                    @if (message.replyToMessageId !== null && replyingToMessageExists(message.replyToMessageId!)) {
                         <div class="message-single-reply">
                             <div class="message-single-reply-side">
                                 <ion-icon class="message-single-reply-side-icon" name="chevron-forward"></ion-icon>
                             </div>
                             <div class="message-single-reply-content">
-                                <img class="message-single-reply-content-picture" [src]="getReplyedToMessagePicture(message.ReplyToMessageId!)" alt="User Image"/>
+                                <img class="message-single-reply-content-picture" [src]="getReplyedToMessagePicture(message.replyToMessageId!)" alt="User Image"/>
                                 <div class="message-single-reply-content-name">
-                                    {{ getReplyedToMessageNickname(message.ReplyToMessageId!) }}
+                                    {{ getReplyedToMessageNickname(message.replyToMessageId!) }}
                                 </div>
                                 <div class="message-single-reply-content-message">
-                                    {{ getReplyedToMessageContent(message.ReplyToMessageId!) }}
+                                    {{ getReplyedToMessageContent(message.replyToMessageId!) }}
                                 </div>
                             </div>
                         </div>
                     }
                     <div class="message-single-main">
                         <div class="message-single-side">
-                            @if ( message.AuthorId == 1 ) {
-                                <img class="message-single-side-picture" [src]="user1Resource.value()?.imageData" alt="User Image"/>
-                            }
-                            @else {
-                                <img class="message-single-side-picture" [src]="user2Resource.value()?.imageData" alt="User Image"/>
+                            @if (shouldRepeat(message.id)) {
+                                <div class="message-single-side-date">{{ message.createdAt | date: 'HH.mm' }}</div>
+                            } @else {
+                                @if ( message.authorId == 1 ) {
+                                    <img class="message-single-side-picture" [src]="user1Resource.value()?.imageData" alt="User Image"/>
+                                }
+                                @else {
+                                    <img class="message-single-side-picture" [src]="user2Resource.value()?.imageData" alt="User Image"/>
+                                }
                             }
                         </div>
                         <div class="message-single-content">
-                            <div class="message-single-content-info">
-                                <div class="message-single-content-name">
-                                    @if ( message.AuthorId === localUserId ) {
-                                        {{ localUserResource.value()?.displayedName }}
-                                    }
-                                    @else {
-                                        {{ chatterResource.value()?.displayedName }}
-                                    }
-                                </div> 
-                                <div class="message-single-content-date">
-                                    {{ message.CreatedAt | date: 'dd.MM.yyyy HH:mm' }}
+                            @if (!shouldRepeat(message.id)) {
+                                <div class="message-single-content-info">
+                                    <div class="message-single-content-name">
+                                        @if ( message.authorId === localUserId ) {
+                                            {{ localUserResource.value()?.displayedName }}
+                                        }
+                                        @else {
+                                            {{ chatterResource.value()?.displayedName }}
+                                        }
+                                    </div> 
+                                    <div class="message-single-content-date">
+                                        {{ message.createdAt | date: 'dd.MM.yyyy HH:mm' }}
+                                    </div>
                                 </div>
-                            </div>
-                            @if (editingMessageId() === message.Id) {
+                            }
+                            @if (editingMessageId() === message.id) {
                                 <form class="message-single-edit" (ngSubmit)="updateMessage()" (keydown.esc)="closeEdit()">
                                     <input #messageEditInput [(ngModel)]="messageEditContent" name="messageEditContent" class="message-single-edit-content">
                                 </form>
                             } @else {
                                 <div class="message-single-content-message">
-                                    {{ message.Content }}
+                                    {{ message.content }}
                                 </div>
-                                @if (message.EditedAt != null) {
+                                @if (message.editedAt != null) {
                                     <div class="message-single-content-edited-date">
-                                        (last edited: {{ message.EditedAt | date: 'dd.MM.yyyy HH.mm' }})
+                                        (last edited: {{ message.editedAt | date: 'dd.MM.yyyy HH.mm' }})
                                     </div>
                                 }
                             }
@@ -136,19 +140,19 @@
                         <div class="message-single-action-bar">
                             
                             <div class="message-single-action-bar-respond">
-                                <ion-icon class="message-single-action-bar-icon" name="return-up-back" (click)="replyToMessage(message.Id)"></ion-icon>
+                                <ion-icon class="message-single-action-bar-icon" name="return-up-back" (click)="replyToMessage(message.id)"></ion-icon>
                             </div>
-                            @if (message.AuthorId === localUserId) {    
+                            @if (message.authorId === localUserId) {    
                                 <div class="message-single-action-bar-edit">
-                                    <ion-icon class="message-single-action-bar-icon" name="pencil" (click)="setEditingMessage(message.Id, message.Content)"></ion-icon>
+                                    <ion-icon class="message-single-action-bar-icon" name="pencil" (click)="setEditingMessage(message.id, message.content)"></ion-icon>
                                 </div> 
                             }
 
                             <!--TODO dodac 'czy jestes pewien' modal-->
 
-                            @if (message.AuthorId === localUserId) {
+                            @if (message.authorId === localUserId) {
                                 <div class="message-single-action-bar-delete">
-                                    <ion-icon class="message-single-action-bar-icon-delete" name="trash" (click)="deleteMessage(message.Id)"></ion-icon>
+                                    <ion-icon class="message-single-action-bar-icon-delete" name="trash" (click)="deleteMessage(message.id)"></ion-icon>
                                 </div>
                             }
                         </div>
