@@ -113,22 +113,22 @@ server.get('/api/nests', (req, res) => {
   const result = filteredNests.map(nest => {
     const members = nestsUsers.filter(user => user.NestId === nest.Id)
       .map(user => ({
-        nestId: user.NestId,
-        userId: user.MemberId,
-        joinedAt: user.JoinedAt
+        NestId: user.NestId,
+        UserId: user.MemberId,
+        JoinedAt: user.JoinedAt
       }));
 
     const channels = textChannels.filter(channel => channel.NestId === nest.Id)
       .map(channel => ({
-        id: channel.Id,
-        nestId: channel.NestId,
-        name: channel.Name
+        Id: channel.Id,
+        NestId: channel.NestId,
+        Name: channel.Name
       }));
 
       return {
         ...nest,
-        members: members,
-        textChannels: channels
+        Members: members,
+        TextChannels: channels
       }
   });
 
@@ -529,28 +529,6 @@ server.delete('/api/friendships', (req, res) => {
 
   res.status(204).send();
 
-});
-
-//Endpoint PUT api/users
-
-server.put('/api/users/', (req, res) => {
-  const { id, ...updates } = req.body;
-
-  const user = router.db.get('users').find({ id: id }).value();
-
-  if (!user) {
-    return res.status(404).jsonp({ error: 'User not found' })
-  }
-
-  Object.keys(updates).forEach(key => {
-    if (updates[key] !== undefined) {
-      user[key] = updates[key];
-    }
-  });
-
-  router.db.get('users').find({ id: id }).assign(user).write();
-
-  res.jsonp(user);
 });
 
 server.use(router);

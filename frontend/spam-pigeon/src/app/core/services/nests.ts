@@ -94,7 +94,7 @@ export class Nests {
   }
 
   modifyNest(payload: ModifyNestPayload) {
-    return this.http.put<Nest>(`${this.apiUrl}/nests`, payload, { withCredentials: true })
+    return this.http.put<Nest>(`${this.apiUrl}/nests/`, payload, { withCredentials: true })
     .pipe(
       tap(() => this.nestsEventsService.notifyDataChange())
     );

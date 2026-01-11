@@ -1,5 +1,5 @@
 @use 'variables' as *;
-@use 'forms';
+
 ::ng-deep .settings-modal-container {
     height: 100%;
     background-color: $color-surface;
@@ -31,7 +31,7 @@
 .settings-modal-content {
     display: flex;
     flex-direction: column;
-
+    
     width: 100%;
 }
 
@@ -42,7 +42,7 @@
 
     width: 100%;
     height: 10%;
-}
+}   
 
 .settings-modal-footer-icon {
     z-index: 10;
