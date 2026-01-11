@@ -3,27 +3,28 @@
         <img class="side-bar-switch-button-icon" (click)="switchToOverviewScreen()" src="/assets/icons/logo.svg" alt="Switch between nests and private messages">
     </div>
     <div class="side-bar-group-list">
-      @if (nestsResource.isLoading()) {
+
+      @for ( nest of (nestsResource.value() ?? []); track nest.id) {
+          <div class="nest-item" (click)="selectNest(nest.id)">
+          @if (nest.id === selectedNestId()) {
+              <img class="selected-wing" src="/assets/icons/wing.svg"/>
+          }
+          <img class="side-bar-group-icon" (click)="swtichToNestScreen()" [src]="nest.imageData | base64Image" [class.selected]="nest.id === selectedNestId()"/>
+          @if (nest.id === selectedNestId()) {
+          <img class="selected-beak" src="/assets/icons/beak.svg"/>
+          }
+          </div>
+      }
+
+      @if (nestsResource.isLoading() && !nestsResource.hasValue()) {
         <div class="spinner-container">
           <mat-spinner [diameter]="30" [strokeWidth]="3"></mat-spinner>
         </div>
       }
-      @else if (nestsResource.error()) {
+      
+      @if (nestsResource.error()) {
         <div class="error-indicator">Error loading nests</div>
       }
-      @else {
-        @for ( nest of nestsResource.value(); track nest.id) {
-            <div class="nest-item" (click)="selectNest(nest.id)">
-            @if (nest.id === selectedNestId()) {
-                <img class="selected-wing" src="/assets/icons/wing.svg"/>
-            }
-            <img class="side-bar-group-icon" (click)="swtichToNestScreen()" [src]="nest.imageData | base64Image" [class.selected]="nest.id === selectedNestId()"/>
-            @if (nest.id === selectedNestId()) {
-            <img class="selected-beak" src="/assets/icons/beak.svg"/>
-            }
-            </div>
-        }
-    }
     </div>
 
     <div role="button" (click)="openAddNestDialog()" class="side-bar-add-background">
