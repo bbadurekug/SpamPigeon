@@ -192,7 +192,7 @@ export class PrivateChat {
     const editedMessage = this.messages().find(m => m.id === this.editingMessageId());
 
     if(this.messageEditContent() != '' && editedMessage && this.messageEditContent().trim() != editedMessage?.content){
-      this.privateChatService.updatePrivateChatMessage(this.editingMessageId()!, this.messageEditContent(), editedMessage.replyToMessageId)
+      this.privateChatService.updatePrivateChatMessage(this.editingMessageId()!, this.messageEditContent(), editedMessage.replyToMessageId ?? null)
         .subscribe(() => {
           this.messageEditContent.set('');
           this.editingMessageId.set(null);

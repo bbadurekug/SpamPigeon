@@ -11,7 +11,7 @@ export interface PrivateChatMessage {
   content : string;
   createdAt : string;
   editedAt? : string;
-  replyToMessageId : number;
+  replyToMessageId : number | null;
 }
 
 export interface PrivateChat {
@@ -36,7 +36,7 @@ export interface NewPrivateChatMessageResponse {
 export interface UpdatePrivateChatMessageRequest {
   id : number,
   content: string,
-  replyToMessageId: number
+  replyToMessageId: number | null
 }
 
 export interface UpdatePrivateChatMessageResponse {
@@ -110,12 +110,12 @@ export class PrivateChatService {
       );
   }
 
-  updatePrivateChatMessage(id : number, content : string, replyToMessageId : number) : Observable<UpdatePrivateChatMessageResponse> {
+  updatePrivateChatMessage(id : number, content : string, replyToMessageId : number | null) : Observable<UpdatePrivateChatMessageResponse> {
 
     const updatePrivateChatMessageRequest : UpdatePrivateChatMessageRequest = {
       id : id,
       content: content,
-      replyToMessageId: replyToMessageId
+      replyToMessageId: replyToMessageId ?? null
     };
 
     return this.http.put<UpdatePrivateChatMessageResponse>(`${this.apiUrl}/private-chats/messages`, updatePrivateChatMessageRequest, { withCredentials: true})
