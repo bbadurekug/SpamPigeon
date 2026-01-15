@@ -35,7 +35,6 @@ export interface NewPrivateChatMessageResponse {
 
 export interface UpdatePrivateChatMessageRequest {
   id : number,
-  privateChatId : number,
   content: string
 }
 
@@ -44,8 +43,7 @@ export interface UpdatePrivateChatMessageResponse {
 }
 
 export interface DeletePrivateChatMessageRequest {
-  id : number,
-  privateChatId : number
+  id : number
 }
 
 export interface DeletePrivateChatMessageResponse {
@@ -111,11 +109,10 @@ export class PrivateChatService {
       );
   }
 
-  updatePrivateChatMessage(id : number, privateChatId : number, content : string) : Observable<UpdatePrivateChatMessageResponse> {
+  updatePrivateChatMessage(id : number, content : string) : Observable<UpdatePrivateChatMessageResponse> {
 
     const updatePrivateChatMessageRequest : UpdatePrivateChatMessageRequest = {
       id : id,
-      privateChatId : privateChatId,
       content: content
     };
 
@@ -124,8 +121,6 @@ export class PrivateChatService {
         tap(() => this.events.notifyChanged())
       );
   }
-
-  //endpoint musi sie upewnic, ze zmienia replyToMessageId na null
 
   deletePrivateChatMessage(id : number) : Observable<DeletePrivateChatMessageResponse> {
     return this.http.delete<DeletePrivateChatMessageResponse>(`${this.apiUrl}/private-chats/messages/${id}`, { withCredentials: true })

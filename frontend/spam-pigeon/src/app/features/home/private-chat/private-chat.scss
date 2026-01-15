@@ -266,11 +266,13 @@
 .message-single-action-bar {
     display: none;
     position: absolute;
-    top: -1vh;
+    top: -2vh;
     background-color: $color-surface;
     border: solid $color-primary 1px;
     border-radius: 3px;
     gap: 3px;
+
+    flex-direction: row;
 }
 
 .message-single:hover .message-single-action-bar {
@@ -415,6 +417,7 @@
 
     background-color: $color-surface;
 
+    margin-top: 5px;
     padding: 5px;
     border-radius: 10px;
 }

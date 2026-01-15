@@ -53,10 +53,10 @@
   "settings": [
     {
       "Id": 1,
-      "OwnerId": 1,
-      "Settings": {
-        "TestFeature1": false,
-        "TestFeature2": true
+      "ownerId": 1,
+      "settings": {
+        "testFeature1": false,
+        "testFeature2": true
       }
     }
   ],
@@ -213,26 +213,8 @@
       "id": 9,
       "privateChatId": 1,
       "authorId": 1,
-      "content": "no i wtedy mu mowie",
-      "createdAt": "2026-01-11T18:50:00.119Z",
-      "editedAt": null,
-      "replyToMessageId": null
-    },
-    {
-      "id": 10,
-      "privateChatId": 1,
-      "authorId": 1,
-      "content": "ty wez gosciu sie",
-      "createdAt": "2026-01-11T18:50:04.270Z",
-      "editedAt": null,
-      "replyToMessageId": null
-    },
-    {
-      "id": 11,
-      "privateChatId": 1,
-      "authorId": 1,
-      "content": "ogarnij",
-      "createdAt": "2026-01-11T18:50:07.315Z",
+      "content": "test",
+      "createdAt": "2026-01-15T14:37:08.556Z",
       "editedAt": null,
       "replyToMessageId": null
     }

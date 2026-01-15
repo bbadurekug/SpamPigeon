@@ -456,7 +456,7 @@ server.post('/api/private-chats/messages', (req, res ) => {
 });
 
 server.put('/api/private-chats/messages', (req, res ) => {
-  const { id, content, replyToMessageId } = req.body;
+  const { id, content } = req.body;
 
   if (!id) {
     return res.status(400).jsonp({error: "Missing parameter: Id"});

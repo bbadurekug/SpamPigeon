@@ -81,7 +81,7 @@
                                 <ion-icon class="message-single-reply-side-icon" name="chevron-forward"></ion-icon>
                             </div>
                             <div class="message-single-reply-content">
-                                <img class="message-single-reply-content-picture" [src]="getReplyedToMessagePicture(message.replyToMessageId!)" alt="User Image"/>
+                                <img class="message-single-reply-content-picture" [src]="getReplyedToMessagePicture(message.replyToMessageId!) | base64Image" alt="User Image"/>
                                 <div class="message-single-reply-content-name">
                                     {{ getReplyedToMessageNickname(message.replyToMessageId!) }}
                                 </div>

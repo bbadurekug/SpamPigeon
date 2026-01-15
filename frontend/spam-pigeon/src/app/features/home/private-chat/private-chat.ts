@@ -111,7 +111,9 @@ export class PrivateChat {
   commonNests = computed(() => {
     const nests = this.localUserNestsResource.value();
 
-    return nests!.filter(nest => 
+    if (!nests) return [];
+
+    return nests.filter(nest => 
       nest.members.filter((member: any) => member.userId === this.chatter())
     );
   });
@@ -190,7 +192,7 @@ export class PrivateChat {
     const editedMessage = this.messages().find(m => m.id === this.editingMessageId());
 
     if(this.messageEditContent() != '' && editedMessage && this.messageEditContent().trim() != editedMessage?.content){
-      this.privateChatService.updatePrivateChatMessage(this.editingMessageId()!, this.chatId(), this.messageEditContent())
+      this.privateChatService.updatePrivateChatMessage(this.editingMessageId()!, this.messageEditContent())
         .subscribe(() => {
           this.messageEditContent.set('');
           this.editingMessageId.set(null);
