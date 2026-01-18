@@ -10,7 +10,7 @@ export interface PrivateChatMessage {
   authorId : number;
   content : string;
   createdAt : string;
-  editedAt? : string;
+  editedAt : string | null;
   replyToMessageId : number | null;
 }
 
@@ -115,7 +115,7 @@ export class PrivateChatService {
     const updatePrivateChatMessageRequest : UpdatePrivateChatMessageRequest = {
       id : id,
       content: content,
-      replyToMessageId: replyToMessageId ?? null
+      replyToMessageId: replyToMessageId
     };
 
     return this.http.put<UpdatePrivateChatMessageResponse>(`${this.apiUrl}/private-chats/messages`, updatePrivateChatMessageRequest, { withCredentials: true})

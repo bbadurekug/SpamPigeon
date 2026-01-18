@@ -6,6 +6,8 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class TopBarContent {
 
+  //TODO centralny system sterowania wiadmoscia na top barze
+
   private _topBarMessage = signal("Welcome to SpamPigeon!")
 
   readonly topBarMessage = this._topBarMessage.asReadonly();
