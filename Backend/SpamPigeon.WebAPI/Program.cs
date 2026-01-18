@@ -12,6 +12,7 @@ using SpamPigeon.Database;
 using SpamPigeon.Database.Models;
 using SpamPigeon.WebAPI;
 using SpamPigeon.WebAPI.Authentication;
+using SpamPigeon.WebAPI.Hubs;
 using System;
 using System.Reflection;
 using System.Text;
@@ -22,6 +23,7 @@ var builder = WebApplication.CreateBuilder(args);
 // TODO: zrobiæ podzia³ na dev i prod
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
+var webApiProjectAssembly = Assembly.Load("SpamPigeon.WebAPI");
 var applicationProjectAssembly = Assembly.Load("SpamPigeon.Application");
 
 var authorizationConfig = builder.Configuration.GetSection("AuthorizationConfig").Get<AuthorizationConfig>();
@@ -29,13 +31,18 @@ builder.Services.AddSingleton(authorizationConfig);
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddScoped<IAppDbContext, AppDbContext>();
 builder.Services.AddControllers();
-builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(applicationProjectAssembly));
+builder.Services.AddMediatR(cfg => 
+{ 
+    cfg.RegisterServicesFromAssembly(webApiProjectAssembly); 
+    cfg.RegisterServicesFromAssembly(applicationProjectAssembly); 
+});
 builder.Services.AddAutoMapper(applicationProjectAssembly);
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddScoped<IAuthenticatedUserContext, AuthenticatedUserContext>();
 builder.Services.AddValidatorsFromAssembly(applicationProjectAssembly);
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+builder.Services.AddSignalR();
 // Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
@@ -104,5 +111,7 @@ app.UseExceptionHandler(a => a.Run(async context =>
         });
     }
 }));
+
+app.MapHub<AppHub>("api/listing/notifications");
 
 app.Run();
