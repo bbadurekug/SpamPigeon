@@ -1,8 +1,9 @@
 import { Component, EventEmitter, Output } from '@angular/core';
+import { IonIcon } from "@ionic/angular/standalone";
 
 @Component({
   selector: 'app-user-bar',
-  imports: [],
+  imports: [IonIcon],
   templateUrl: './user-bar.html',
   styleUrl: './user-bar.scss'
 })

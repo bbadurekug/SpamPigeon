@@ -25,7 +25,7 @@ export class Settings {
   constructor(private http: HttpClient) {}
 
   getUserSettings(id: Number | null): Observable<ISettings[]> {
-    return this.http.get<ISettings[]>(`${this.apiUrl}/users/${id}/settings`)
+    return this.http.get<ISettings[]>(`${this.apiUrl}/users/${id}/settings`);
   }
 
   updateUserSettings(newSettings: ISettings): Observable<ISettings> {

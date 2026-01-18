@@ -398,8 +398,95 @@ server.delete('/api/nests/text-channels/:id', (req, res) => {
   res.status(204).send();
 })
 
+// Endpoint /api/private-chats
 
+server.get('/api/private-chats/messages', (req, res) => {
+  const userId = parseInt(req.query.userId);
+  const privateChatId = parseInt(req.query.privateChatId);
 
+  if (!privateChatId) {
+    return res.status(400).jsonp({error: "Missing parameter: Id"});
+  }
+
+  const privateChat = router.db.get('privateChat')
+    .find(privateChat => privateChat.id === privateChatId)
+    .value();
+
+  if (!privateChat) {
+    return res.status(404).jsonp({error: "Private chat not found!"});
+  }
+
+  const messages = router.db.get('message').filter(m => m.privateChatId === privateChatId && m.authorId === userId);
+
+  res.json(messages);
+});
+
+server.post('/api/private-chats/messages', (req, res ) => {
+  const { privateChatId, authorId, content, replyToMessageId } = req.body;
+
+  if (!privateChatId) {
+    return res.status(400).jsonp({error: "Missing parameter: PrivateChatId"});
+  }
+
+  const privateChat = router.db.get('privateChat')
+    .find(privateChat => privateChat.id === privateChatId)
+    .value()
+
+  if (!privateChat) {
+    return res.status(400).jsonp({error: "Private chat not found"});
+  }
+
+  const messages = router.db.get('message').value();
+
+  const newMessageId = (messages.length ? Math.max(...messages.map(m => m.id)) : 0) + 1;
+
+  const newMessage = {
+    id : newMessageId,
+    privateChatId : privateChatId,
+    authorId : authorId,
+    content : content,
+    createdAt : new Date().toISOString(),
+    editedAt : null,
+    replyToMessageId : replyToMessageId
+  };
+
+  router.db.get('message').push(newMessage).write();
+
+  res.status(200).jsonp({ messageID : newMessageId});
+});
+
+server.put('/api/private-chats/messages', (req, res ) => {
+  const { id, content } = req.body;
+
+  if (!id) {
+    return res.status(400).jsonp({error: "Missing parameter: Id"});
+  }
+
+  const message = router.db.get('message').find(m => m.id === id).value();
+
+  if (!message) {
+    return res.status(400).jsonp({error: "Chat message not found"});
+  }
+
+  message.content = content;
+  message.editedAt = new Date().toISOString();
+  router.db.write();
+
+  res.status(200).jsonp({ messageID : id});
+});
+
+server.delete('/api/private-chats/messages/:id', (req, res ) => {
+  const id = parseInt(req.params.id, 10);
+
+  if (!id) {
+    return res.status(400).jsonp({error: "Missing parameter: Id"});
+  }
+
+  router.db.get('message').remove({ id: id }).write();
+
+  return res.status(200).jsonp({ id: id});
+});
+  
 //Endpoint /api/friendships/invitations
 server.post('/api/friendships/invitations', (req, res) => {
   const { senderId, receiverNick } = req.body;

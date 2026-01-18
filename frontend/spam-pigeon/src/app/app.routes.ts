@@ -32,5 +32,14 @@ export const routes: Routes = [
           (m) => m.Home
         );
       }
-    }
+    }/*,
+    {
+      path: 'private-chat',
+      pathMatch: 'full',
+      loadComponent: () => {
+        return import('./features/home/home').then(
+          (m) => m.Home
+        );
+      }
+    }*/
 ];

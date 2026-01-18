@@ -1,3 +1,7 @@
+* {
+    box-sizing: border-box;
+}
+
 .home-fixed-container {
     width: 100vw;
     height: 100vh;
@@ -48,9 +52,8 @@ p, input {
 
 .home-fixed-user-bar {
     position: fixed;
-    top: 90%;
-    left: 0;
-    width: 20%;
-    height: 10%;
+    bottom: 0;
+    width: 20vw;
+    height: 8vh;
     z-index: 2;
 }
