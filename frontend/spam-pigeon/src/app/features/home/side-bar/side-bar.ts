@@ -8,6 +8,7 @@ import { AddNestDialog } from '../dialogs/add-nest-dialog/add-nest-dialog';
 import { HomeOverview } from '../../../core/services/home-overview';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Base64ImagePipe } from '../../../shared/pipes/base64-image-pipe';
+import { NestTextChatService } from '../../../core/services/nest-text-chat-service';
 
 @Component({
   selector: 'app-side-bar',
@@ -24,6 +25,7 @@ export class SideBar implements OnInit {
   private homeScreen = inject(HomeScreen);
   private nestEventsService = inject(NestsEventsService);
   private homeOverview = inject(HomeOverview);
+  private nestTextChatSerivce = inject(NestTextChatService);
 
   protected nestsResource = this.nestsService.nestsResource;
   protected selectedNestId = this.nestEventsService.selectedNest;
@@ -40,6 +42,10 @@ export class SideBar implements OnInit {
 
   swtichToNestScreen(): void {
     this.homeScreen.activeScreen.set("nest");
+
+    //TODO wpisuje pierwszy mozeliwy chat
+
+    this.nestTextChatSerivce.chatId.set(1);
   }
 
   openAddNestDialog(): void {

@@ -1,0 +1,12 @@
+<div class="nest-overview-container">
+    <div class="nest-overview-body">
+        @switch (activeOverviewScreen()) {
+            @case ("text") {
+                <app-nest-text-chat />
+            }
+            @case ("voice") {
+                <!--<app-nest-voice-chat />-->
+            }
+        }
+    </div>
+</div>
