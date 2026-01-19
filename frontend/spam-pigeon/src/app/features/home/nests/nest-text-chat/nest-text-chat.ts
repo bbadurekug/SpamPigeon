@@ -24,7 +24,7 @@ export class NestTextChat {
   private authService = inject(Auth);
   private nestsService = inject(Nests);
 
-  chatId = this.nestTextChatService.chatId;
+  channelId = this.nestTextChatService.channelId;
   localUserId = this.authService.getUserId();
 
   messageContent = model('');
@@ -39,7 +39,7 @@ export class NestTextChat {
 
   messages = computed<NestTextChatMessage[]>(() => {
 
-    if (this.chatId() == null) return this.messagesCache;
+    if (this.channelId() == null) return this.messagesCache;
 
     const nestMessages = this.nestTextChatService.nestTextChatMessagesResource.value();
 
@@ -143,19 +143,40 @@ export class NestTextChat {
   }
 
   sendMessage() : void {
-
+    if(this.messageContent() != '') {
+      this.nestTextChatService.sendNestTextChatMessage(this.localUserId!, this.messageContent(), null)
+        .subscribe(() => {
+            this.messageContent.set('');
+        });
+    }
   }
 
   sendReplyMessage() : void {
-    
+    if(this.messageContent() != '') {
+      this.nestTextChatService.sendNestTextChatMessage(this.localUserId!, this.messageContent(), this.replyingMessageId())
+        .subscribe(() => {
+            this.messageContent.set('');
+            this.replyingMessageId.set(null);
+        });
+    }
   }
 
   updateMessage() : void {
+    const editedMessage = this.messages().find(m => m.id === this.editingMessageId());
 
+    if(this.messageEditContent() != '' && editedMessage && this.messageEditContent().trim() != editedMessage?.content){
+      this.nestTextChatService.updateNestTextChatMessage(this.editingMessageId()!, this.messageEditContent(), editedMessage.replyToMessageId ?? null)
+        .subscribe(() => {
+          this.messageEditContent.set('');
+          this.editingMessageId.set(null);
+        });
+    } else {
+      this.closeEdit();
+    }
   }
 
   deleteMessage(messageId: number) : void {
-
+    this.nestTextChatService.deleteNestTextChatMessage(messageId).subscribe();
   }
 
 }

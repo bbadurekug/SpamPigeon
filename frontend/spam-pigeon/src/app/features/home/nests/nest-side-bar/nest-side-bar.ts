@@ -62,7 +62,7 @@ export class NestSideBar implements OnInit{
   selectChannel(channelId: number) : void {
     this.nestEventsService.changeSelectedChannel(channelId);
     this.nestOverview.activeOverviewScreen.set("text");
-    this.nestTextChatService.chatId.set(channelId);
+    this.nestTextChatService.channelId.set(channelId);
   }
 
   isOwner() {

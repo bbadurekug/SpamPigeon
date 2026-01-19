@@ -45,7 +45,7 @@ export class SideBar implements OnInit {
 
     //TODO wpisuje pierwszy mozeliwy chat
 
-    this.nestTextChatSerivce.chatId.set(1);
+    this.nestTextChatSerivce.channelId.set(1);
   }
 
   openAddNestDialog(): void {
