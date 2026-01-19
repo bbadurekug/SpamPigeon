@@ -206,8 +206,8 @@ export class PrivateChat {
     this.privateChatService.deletePrivateChatMessage(id).subscribe();
   }
 
-  replyToMessage(id : number) : void {
-    this.replyingMessageId.set(id);
+  replyToMessage(messageId : number) : void {
+    this.replyingMessageId.set(messageId);
     this.messageInput.nativeElement.focus();
   }
 

@@ -1,18 +1,37 @@
-import { Component, computed, inject, signal } from '@angular/core';
+import { Component, computed, ElementRef, inject, model, signal, ViewChild, viewChild } from '@angular/core';
 import { NestTextChatMessage, NestTextChatService } from '../../../../core/services/nest-text-chat-service';
+import { DatePipe } from '@angular/common';
+import { IonIcon } from '@ionic/angular/standalone';
+import { FormsModule } from '@angular/forms';
+import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
+import { Auth } from '../../../../core/services/auth';
+import { Nests, NestUserViewModel } from '../../../../core/services/nests';
 
 @Component({
   selector: 'app-nest-text-chat',
-  imports: [],
+  imports: [IonIcon, DatePipe, FormsModule, Base64ImagePipe],
   templateUrl: './nest-text-chat.html',
   styleUrl: './nest-text-chat.scss'
 })
 export class NestTextChat {
 
+  @ViewChild('messageChatHistory') private messageChatHistory! : ElementRef;
+  @ViewChild('messageInput') private messageInput! : ElementRef;
+
+  private messageEditInput = viewChild<ElementRef>('messageEditInput');
+
   private nestTextChatService = inject(NestTextChatService);
+  private authService = inject(Auth);
+  private nestsService = inject(Nests);
 
   chatId = this.nestTextChatService.chatId;
-  nestUsers = this.nestTextChatService.nestUsers;
+  localUserId = this.authService.getUserId();
+
+  messageContent = model('');
+  messageEditContent = model('');
+  replyingMessageId = signal<number | null>(null);
+  editingMessageId = signal<number | null>(null);
+  nestResource = this.nestsService.nestResource;
 
   //TODO poprawic przy wprowadzaniu signalR
 
@@ -32,5 +51,111 @@ export class NestTextChat {
 
     return nestMessages;
   });
+
+  nestUsersMap = computed<Map<number, NestUserViewModel>>(() => {
+    const nestUsersList = this.nestResource.value()?.members;
+
+    return new Map(nestUsersList?.map(nestUser => [nestUser.userId, nestUser]));
+  });
+
+  shouldSeparate(id : number) : boolean {
+
+    const messages = this.messages();
+
+    if (!messages) return false;
+
+    const messageIndex = messages.findIndex(m => m.id === id);
+
+    if (messageIndex === -1) return false;
+    if (messageIndex === 0) return true;
+
+    const currentDate = new Date(messages[messageIndex].createdAt);
+    const previousDate = new Date(messages[messageIndex-1].createdAt);
+
+    if (currentDate.toLocaleDateString() !== previousDate.toLocaleDateString()) return true;
+
+    return false;
+  }
+
+  shouldRepeat(id : number) : boolean {
+    const messages = this.messages();
+
+    if (!messages) return false;
+
+    if (this.shouldSeparate(id)) return false;
+
+    const messageIndex = messages.findIndex(m => m.id === id);
+
+    if (messageIndex === -1 || messageIndex === 0) return false;
+
+    if (messages[messageIndex].replyToMessageId !== 0 && messages[messageIndex].replyToMessageId !== null) return false;
+
+    const currentAuthor = messages[messageIndex].authorId;
+    const previousAuthor = messages[messageIndex-1].authorId;
+
+    const fiveMinutesInMs = 5 * 60 * 1000;
+    const currentDate = new Date(messages[messageIndex].createdAt).getTime();
+    const previousDate = new Date(messages[messageIndex-1].createdAt).getTime();
+
+    if (currentAuthor === previousAuthor && currentDate - previousDate < fiveMinutesInMs) return true;
+
+    return false;
+  }
+
+  replyingToMessageExists(id : number) : boolean {
+    const replyedToMessage = this.messages().find(m => m.id === id);
+    return replyedToMessage != undefined;
+  }
+
+  getReplyedToMessagePicture(id : number) : string {
+    const replyedToMessage = this.messages().find(m => m.id === id);
+    const replyedToUser = replyedToMessage?.authorId;
+    return this.nestUsersMap().get(replyedToUser!)?.imageData!;
+  }
+
+  getReplyedToMessageNickname(id : number) : string {
+    const replyedToMessage = this.messages().find(m => m.id === id);
+    const replyedToUser = replyedToMessage?.authorId;
+    return this.nestUsersMap().get(replyedToUser!)?.displayedName!;
+  }
+
+  getReplyedToMessageContent(id : number) : string {
+    const replyedToMessage = this.messages().find(m => m.id === id);
+    return replyedToMessage?.content!;
+  }
+
+  replyToMessage(messageId: number) : void {
+    this.replyingMessageId.set(messageId);
+    this.messageInput.nativeElement.focus();
+  }
+
+  cancelReplying() : void {
+    this.replyingMessageId.set(null);
+  }
+
+  setEditingMessage(messageId: number, content: string) : void {
+    this.editingMessageId.set(messageId);
+    this.messageEditContent.set(content);
+  }
+
+  closeEdit() : void {
+    this.editingMessageId.set(null);
+  }
+
+  sendMessage() : void {
+
+  }
+
+  sendReplyMessage() : void {
+    
+  }
+
+  updateMessage() : void {
+
+  }
+
+  deleteMessage(messageId: number) : void {
+
+  }
 
 }

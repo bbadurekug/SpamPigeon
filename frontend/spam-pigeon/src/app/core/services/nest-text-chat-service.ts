@@ -3,7 +3,7 @@ import { enviroment } from '../../../enviroments/enviroment';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { NestTextChatMessageEvents } from './events/nest-text-chat-message-events';
-import { of } from 'rxjs';
+import { Observable, of, tap } from 'rxjs';
 
 export interface NestTextChannel {
   id: number;
@@ -16,7 +16,20 @@ export interface NestTextChatMessage {
   channelId: number,
   authorId: number,
   content: string,
+  createdAt: string,
+  editedAt: string,
   replyToMessageId: number | null
+}
+
+export interface NewNestTextChatMessageRequest {
+  channelId : number,
+  authorId : number,
+  content : string,
+  replyToMessageId : number | null
+}
+
+export interface NewNestTextChatMessageResponse {
+  messageId : number
 }
 
 @Injectable({
@@ -31,8 +44,6 @@ export class NestTextChatService {
 
   chatId = signal<number | null>(null);
 
-  nestUsers = signal<number[] | null>(null);
-
   nestTextChatMessagesResource = rxResource({
       params: () => ({
         channelId: this.chatId(),
@@ -44,4 +55,20 @@ export class NestTextChatService {
       }
     });
 
+    sendNestTextChatMessage(channelId : number, authorId : number, content : string, replyToMessageId : number | null) : Observable<NewNestTextChatMessageResponse> {
+        
+        //TODO zmienic zeby chatId pobieral sie z sygnalu serwisu
+
+        const newPrivateChatMessageRequest : NewNestTextChatMessageRequest = {
+          channelId : channelId,
+          authorId : authorId,
+          content : content,
+          replyToMessageId : replyToMessageId
+        };
+    
+        return this.http.post<NewNestTextChatMessageResponse>(`${this.apiUrl}/nests/text-channels/messages`, newPrivateChatMessageRequest, { withCredentials: true })
+          .pipe(
+            tap(() => this.events.notifyChanged())
+          );
+      }
 }
