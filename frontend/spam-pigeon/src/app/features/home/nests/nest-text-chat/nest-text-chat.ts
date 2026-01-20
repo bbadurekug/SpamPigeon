@@ -58,6 +58,10 @@ export class NestTextChat {
     return new Map(nestUsersList?.map(nestUser => [nestUser.userId, nestUser]));
   });
 
+  textChannelName = computed<string>(() => {
+    return this.nestResource.value()?.textChannels.find(t => t.id === this.channelId())?.name!;
+  });
+
   shouldSeparate(id : number) : boolean {
 
     const messages = this.messages();

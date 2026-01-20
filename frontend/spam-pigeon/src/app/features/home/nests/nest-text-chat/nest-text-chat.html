@@ -2,18 +2,14 @@
     <div class="message-screen-container">
         <div class="message-top-bar">
             <div class="message-top-bar-info">
-
-                <!--TODO informacje o kanale zamiast o uzytkowniku-->
-
-                <!--<img class="message-top-bar-picture" [src]="chatterResource.value()?.imageData | base64Image" alt="User Icon"/>-->
-                <!--<p class="message-top-bar-username">{{ chatterResource.value()?.displayedName }}</p>-->
+                <img class="message-top-bar-picture" src="/assets/icons/wing.svg" alt="Nest Icon"/>
+                <p class="message-top-bar-channel-name">{{ textChannelName() }}</p>
             </div>
             <div class="message-top-bar-action">
 
-                <!--TODO dodac akcje ogolne na gniazdku/czacie-->
+                <!--TODO dodac logike akcji na gniazdku/czacie-->
 
-                <!--<ion-icon class="message-top-bar-icon" name="call"></ion-icon>-->
-                <!--<ion-icon class="message-top-bar-icon" name="videocam"></ion-icon>-->
+                <ion-icon class="message-top-bar-icon" name="people"></ion-icon>
             </div>    
         </div>
         <div class="message-chat-history" #messageChatHistory>
@@ -66,8 +62,6 @@
                                 </div>
                             }
                             @if (editingMessageId() === message.id) {
-
-                                <!--TODO dodac logike odpowiadania-->
 
                                 <form class="message-single-edit" (ngSubmit)="updateMessage()" (keydown.esc)="closeEdit()">
                                     <input #messageEditInput [(ngModel)]="messageEditContent" name="messageEditContent" class="message-single-edit-content">
