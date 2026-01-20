@@ -519,77 +519,39 @@
     gap: 5px;
 }
 
-.chatter-info-container {
+.nest-members-info-container {
     width: 25%;
     height: 100%;
 
     display: flex;
     flex-direction: column;
-}
-
-.chatter-top {
-    background-color: $color-accent;
-
-    position: relative;
 
     padding: 5px;
 }
 
-.chatter-top-picture {
-    width: 15vh;
-    height: 15vh;
-
-    margin-top: 5vh;
-    margin-bottom: -5vh;
-
-    border-radius: 15vh;
-
-    border: solid $color-background-primary 5px;
-}
-
-.chatter-info {
+.nest-members-info-member {
     width: 100%;
-    height: 30%;
 
     display: flex;
-    flex-direction: column;
+    flex-direction: row;
 
-    white-space: normal;
-    line-height: normal;
+    align-items: center;
 
+    gap: 5px;
+    margin: 5px;
     padding: 5px;
-    padding-top: calc(5vh + 5px);
-}
-
-.chatter-info-displayed-name {
-    width: 100%;
-    height: auto;
-
-    margin-bottom: 5px;
-}
-
-.chatter-info-nick-name {
-    width: 100%;
-    height: auto;
-
-    font-weight: 300;
-
-    margin-bottom: 5px;
-}
-
-.chatter-info-description-box {
-    width: 100%;
-    height: auto;
-
-    min-height: 20vh;
 
     border-radius: 5px;
-
-    background-color: $color-surface;
-
-    padding: 5px;
 }
 
-.chatter-info-description-box-header {
-    color: $color-secondary;
+.nest-members-info-member:hover {
+    background-color: $color-surface;
+
+    cursor: pointer;
+}
+
+.nest-members-info-member-picture {
+    height: 5vh;
+    width: 5vh;
+    border-radius: 5vh;
 }

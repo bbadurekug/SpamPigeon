@@ -130,6 +130,18 @@
         </form>
     </div>
     <div class="nest-members-info-container">
-        <!--TODO dodac liste uyztkownikow na serwerze-->
+
+        <!--TODO inny kolor/ oznaczenie na podstawie roli-->
+        <!--TODO kliknięcie rozwija akcje (np. napisz prywatna wiadomosc)-->
+        <!--TODO dodac podzial na online i offline-->
+        
+        @for (member of this.nestResource.value()?.members;; track member.userId) {
+            <div class="nest-members-info-member">
+                <img class="nest-members-info-member-picture" [src]="member.imageData| base64Image" alt="User Image"/>
+                <div class="nest-members-info-member-name">
+                    {{ member.displayedName }}
+                </div>
+            </div>
+        }
     </div>
 </div>
