@@ -67,10 +67,8 @@ export class PrivateChat {
   private user1Id = this.privateChatService.user1Id;
   private user2Id = this.privateChatService.user2Id;
 
-  user1MessagesResource = this.privateChatService.privateChatMessagesResource(this.user1Id(), this.chatId());
-  user2MessagesResource = this.privateChatService.privateChatMessagesResource(this.user2Id(), this.chatId());
-  user1Resource = this.userService.userDataResource(this.user1Id());
-  user2Resource = this.userService.userDataResource(this.user2Id());
+  user1MessagesResource = this.privateChatService.privateChatMessagesResource(this.user1Id());
+  user2MessagesResource = this.privateChatService.privateChatMessagesResource(this.user2Id());
 
   chatter = computed(() => {
     return this.localUserId == this.user1Id() ? this.user2Id() : this.user1Id();
@@ -103,18 +101,19 @@ export class PrivateChat {
 
   //TODO zoptymalizowac kod, zeby robic 2 GET'y, a nie 4
 
-  localUserResource = this.userService.userDataResource(this.localUserId!);
-  chatterResource = this.userService.userDataResource(this.chatter());
+  localUserResource = this.userService.userDataResource(() => this.localUserId!);
+  chatterResource = this.userService.userDataResource(this.chatter);
 
   localUserNestsResource = this.nestService.nestsResource;
 
   commonNests = computed(() => {
+
     const nests = this.localUserNestsResource.value();
 
     if (!nests) return [];
 
     return nests.filter(nest => 
-      nest.members.filter((member: any) => member.userId === this.chatter())
+      nest.members.some(member => member.userId == this.chatter())
     );
   });
 
@@ -172,7 +171,7 @@ export class PrivateChat {
 
   sendMessage() : void {
     if(this.messageContent() != '') {
-      this.privateChatService.sendPrivateChatMessage(this.chatId(), this.localUserId!, this.messageContent(), null)
+      this.privateChatService.sendPrivateChatMessage(this.localUserId!, this.messageContent(), null)
         .subscribe(() => {
             this.messageContent.set('');
         });
@@ -213,7 +212,7 @@ export class PrivateChat {
 
   sendReplyMessage() : void {
     if(this.messageContent() != '') {
-      this.privateChatService.sendPrivateChatMessage(this.chatId(), this.localUserId!, this.messageContent(), this.replyingMessageId())
+      this.privateChatService.sendPrivateChatMessage(this.localUserId!, this.messageContent(), this.replyingMessageId())
         .subscribe(() => {
             this.messageContent.set('');
             this.replyingMessageId.set(null);

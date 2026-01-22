@@ -66,9 +66,9 @@ export class PrivateChatService {
   private http = inject(HttpClient);
   private events = inject(PrivateChatMessageEvents);
 
-  privateChatResource = (id: number) => rxResource({
+  privateChatResource = () => rxResource({
     params: () => ({ 
-      id: id, 
+      id: this.chatId(), 
       trigger: this.events.refreshTrigger()
     }),
   
@@ -80,10 +80,10 @@ export class PrivateChatService {
     }
   });
 
-  privateChatMessagesResource = (userId: number, privateChatId: number) => rxResource({
+  privateChatMessagesResource = (userId: number) => rxResource({
     params: () => ({ 
       userId: userId,
-      privateChatId: privateChatId,
+      privateChatId: this.chatId(),
       trigger: this.events.refreshTrigger() 
     }),
   
@@ -95,10 +95,10 @@ export class PrivateChatService {
     }
   });
 
-  sendPrivateChatMessage(privateChatId : number, authorId : number, content : string, replyToMessageId : number | null) : Observable<NewPrivateChatMessageResponse> {
+  sendPrivateChatMessage(authorId : number, content : string, replyToMessageId : number | null) : Observable<NewPrivateChatMessageResponse> {
     
     const newPrivateChatMessageRequest : NewPrivateChatMessageRequest = {
-      privateChatId : privateChatId,
+      privateChatId : this.chatId(),
       authorId : authorId,
       content : content,
       replyToMessageId : replyToMessageId

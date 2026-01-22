@@ -30,14 +30,13 @@ export class UserService {
 
   //Dodalem zeby byla spojnosc z serwisem private chat
 
-  userDataResource = (id: number) => rxResource({
+  userDataResource = (id: () => number) => rxResource({
     params: () => ({ 
-      id: id
+      id: id()
     }),
   
     stream: ({ params }) => {
-      return this.http.get<User>(`${this.apiUrl}/users/${id}`, {
-        params: { id : params.id },
+      return this.http.get<User>(`${this.apiUrl}/users/${params.id}`, {
         withCredentials: true
       });
     }
