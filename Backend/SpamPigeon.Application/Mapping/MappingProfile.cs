@@ -3,6 +3,7 @@ using SpamPigeon.Application.DTOs.Friendships;
 using SpamPigeon.Application.DTOs.Nests;
 using SpamPigeon.Application.DTOs.PrivateChats;
 using SpamPigeon.Application.DTOs.Users;
+using SpamPigeon.Application.Notifications.PrivateChats.ResultDTOs;
 using SpamPigeon.Application.Requests.Friendships;
 using SpamPigeon.Application.Requests.Nests;
 using SpamPigeon.Application.Requests.PrivateChats;
@@ -47,6 +48,8 @@ namespace SpamPigeon.Application.Mapping
             CreateMap<UpdateNestTextChannelCommand, NestTextChannel>();
             CreateMap<CreateNestTextChannelMessageCommand, NestTextChannelMessage>();
             CreateMap<UpdateNestTextChannelMessageCommand, NestTextChannelMessage>();
+
+            CreateMap<PrivateChatMessage, PrivateChatMessageCreatedNotificationResultDTO>();
         }
     }
 }

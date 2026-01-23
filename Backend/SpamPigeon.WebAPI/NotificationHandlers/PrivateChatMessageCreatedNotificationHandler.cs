@@ -1,15 +1,16 @@
 ﻿using MediatR;
 using Microsoft.AspNetCore.SignalR;
-using SpamPigeon.Application.Notifications;
+using SpamPigeon.Application.Notifications.PrivateChats;
 using SpamPigeon.WebAPI.Hubs;
+using SpamPigeon.WebAPI.Hubs.Clients;
 
 namespace SpamPigeon.WebAPI.NotificationHandlers
 {
     public class PrivateChatMessageCreatedNotificationHandler : INotificationHandler<PrivateChatMessageCreatedNotification>
     {
-        private readonly IHubContext<AppHub> _hub;
+        private readonly IHubContext<AppHub, IAppHubClient> _hub;
 
-        public PrivateChatMessageCreatedNotificationHandler(IHubContext<AppHub> hub)
+        public PrivateChatMessageCreatedNotificationHandler(IHubContext<AppHub, IAppHubClient> hub)
         {
             _hub = hub;
         }
@@ -17,9 +18,7 @@ namespace SpamPigeon.WebAPI.NotificationHandlers
         public async Task Handle(PrivateChatMessageCreatedNotification notification, CancellationToken cancellationToken)
         {
             var usersIds = notification.UsersToNotify.Select(x => x.ToString()).ToArray();
-
-            await _hub.Clients.Users(usersIds)
-                .SendAsync("PrivateChatMessageCreated", notification.NewMessage);
+            await _hub.Clients.Users(usersIds).PrivateChatMessageCreated(notification.NewMessage);
         }
     }
 }
