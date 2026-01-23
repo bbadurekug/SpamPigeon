@@ -4,8 +4,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.Extensions;
-using SpamPigeon.Application.Notifications.PrivateChats;
-using SpamPigeon.Application.Notifications.PrivateChats.ResultDTOs;
+using SpamPigeon.Application.Notifications;
 using SpamPigeon.Database;
 using SpamPigeon.Database.Models;
 using System;
@@ -85,9 +84,7 @@ namespace SpamPigeon.Application.Requests.PrivateChats
                 .Select(x => new long[] { x.User1Id, x.User2Id })
                 .FirstAsync();
 
-            var newMessageNotificationData = _mapper.Map<PrivateChatMessageCreatedNotificationResultDTO>(message);
-            await _mediator.Publish(new PrivateChatMessageCreatedNotification { UsersToNotify = chatOwners, NewMessage = newMessageNotificationData });
-
+            await _mediator.Publish(new RequestResultNotification("PrivateChatMessageCreated", chatOwners, message));
             return message.Id;
         }
     }
