@@ -15,7 +15,7 @@ import { Base64ImagePipe } from "../../../shared/pipes/base64-image-pipe";
   styleUrl: './private-chat.scss'
 })
 export class PrivateChat {
-  
+
   @ViewChild('messageChatHistory') private messageChatHistory! : ElementRef;
   @ViewChild('messageInput') private messageInput! : ElementRef;
 
@@ -67,8 +67,8 @@ export class PrivateChat {
   private user1Id = this.privateChatService.user1Id;
   private user2Id = this.privateChatService.user2Id;
 
-  user1MessagesResource = this.privateChatService.privateChatMessagesResource(this.user1Id());
-  user2MessagesResource = this.privateChatService.privateChatMessagesResource(this.user2Id());
+  user1MessagesResource = this.privateChatService.privateChatMessagesResource(this.user1Id);
+  user2MessagesResource = this.privateChatService.privateChatMessagesResource(this.user2Id);
 
   chatter = computed(() => {
     return this.localUserId == this.user1Id() ? this.user2Id() : this.user1Id();
@@ -112,7 +112,7 @@ export class PrivateChat {
 
     if (!nests) return [];
 
-    return nests.filter(nest => 
+    return nests.filter(nest =>
       nest.members.some(member => member.userId == this.chatter())
     );
   });
