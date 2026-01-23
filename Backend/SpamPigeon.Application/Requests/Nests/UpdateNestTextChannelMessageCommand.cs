@@ -4,6 +4,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.Extensions;
+using SpamPigeon.Application.Notifications;
 using SpamPigeon.Database;
 using System;
 using System.Collections.Generic;
@@ -85,11 +86,13 @@ namespace SpamPigeon.Application.Requests.Nests
     {
         private readonly IAppDbContext _dbContext;
         private readonly IMapper _mapper;
+        private readonly IMediator _mediator;
 
-        public UpdateNestTextChannelMessageCommandHandler(IAppDbContext dbContext, IMapper mapper)
+        public UpdateNestTextChannelMessageCommandHandler(IAppDbContext dbContext, IMapper mapper, IMediator mediator)
         {
             _dbContext = dbContext;
             _mapper = mapper;
+            _mediator = mediator;
         }
 
         public async Task Handle(UpdateNestTextChannelMessageCommand request, CancellationToken cancellationToken)
@@ -100,6 +103,12 @@ namespace SpamPigeon.Application.Requests.Nests
             message.EditedAt = DateTime.UtcNow;
 
             await _dbContext.SaveChangesAsync();
+
+            var nestMembers = await _dbContext.Nests.Where(x => x.TextChannels.Any(y => y.Id == message.ChannelId))
+                .Select(x => x.Members.Select(y => y.UserId).ToArray())
+                .FirstAsync();
+
+            await _mediator.Publish(new RequestResultNotification("NestUserMessageUpdated", nestMembers, message));
         }
     }
 }

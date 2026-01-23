@@ -4,6 +4,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.Extensions;
+using SpamPigeon.Application.Notifications;
 using SpamPigeon.Database;
 using SpamPigeon.Database.Models;
 using System;
@@ -87,11 +88,13 @@ namespace SpamPigeon.Application.Requests.PrivateChats
     {
         private readonly IAppDbContext _dbContext;
         private readonly IMapper _mapper;
+        private readonly IMediator _mediator;
 
-        public UpdatePrivateChatMessageCommandHandler(IAppDbContext dbContext, IMapper mapper)
+        public UpdatePrivateChatMessageCommandHandler(IAppDbContext dbContext, IMapper mapper, IMediator mediator)
         {
             _dbContext = dbContext;
             _mapper = mapper;
+            _mediator = mediator;
         }
 
         public async Task Handle(UpdatePrivateChatMessageCommand request, CancellationToken cancellationToken)
@@ -102,6 +105,12 @@ namespace SpamPigeon.Application.Requests.PrivateChats
             message.EditedAt = DateTime.UtcNow;
 
             await _dbContext.SaveChangesAsync();
+
+            var chatOwners = await _dbContext.PrivateChats.Where(x => x.Id == message.PrivateChatId)
+                .Select(x => new long[] { x.User1Id, x.User2Id })
+                .FirstAsync();
+
+            await _mediator.Publish(new RequestResultNotification("PrivateChatMessageUpdated", chatOwners, message));
         }
     }
 }
