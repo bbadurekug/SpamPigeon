@@ -7,12 +7,18 @@ import { Auth } from './auth';
 })
 export class PrivateChatMessageEvents {
 
-  private refreshSignal = signal<number>(0);
-  private selectedChat = signal<number | null>(null);
-  refreshTrigger = this.refreshSignal.asReadonly();
+  private _refreshTrigger = signal<number>(0);
+  private _selectedChat = signal<number | null>(null);
+
+  readonly refreshTrigger = this._refreshTrigger.asReadonly();
+  readonly selectedChat = this._selectedChat.asReadonly();
 
   notifyChanged() {
-    this.refreshSignal.update(n => n + 1);
+    this._refreshTrigger.update(n => n + 1);
+  }
+
+  changeSelectedChat(id: number | null) {
+    this._selectedChat.set(id);
   }
 
 }

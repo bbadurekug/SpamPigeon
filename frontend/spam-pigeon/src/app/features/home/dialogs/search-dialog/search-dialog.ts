@@ -7,6 +7,7 @@ import { startWith } from 'rxjs';
 import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
 import { HomeScreen } from '../../../../core/services/home-screen';
 import { MatDialogRef } from '@angular/material/dialog';
+import { PrivateChatService } from '../../../../core/services/private-chat-service';
 
 @Component({
   selector: 'app-search-dialog',
@@ -20,6 +21,7 @@ export class SearchDialog implements OnInit {
   private fb = inject(FormBuilder);
   private nestsService = inject(Nests);
   private friendshipsService = inject(FriendshipsService);
+  private privateChatsService = inject(PrivateChatService)
   private homeScreen = inject(HomeScreen);
 
   protected nestsResource = this.nestsService.nestsResource;
@@ -59,6 +61,11 @@ export class SearchDialog implements OnInit {
 
   navigateToNest(id: number) : void {
     this.homeScreen.navigateToNest(id);
+    this.dialogRef.close();
+  }
+
+  navigateToPrivateChat(friendId: number) {
+    this.privateChatsService.openOrCreateChatWith(friendId);
     this.dialogRef.close();
   }
 

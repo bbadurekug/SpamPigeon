@@ -14,6 +14,7 @@ import { Base64ImagePipe } from "../../../shared/pipes/base64-image-pipe";
   templateUrl: './private-chat.html',
   styleUrl: './private-chat.scss'
 })
+
 export class PrivateChat {
 
   @ViewChild('messageChatHistory') private messageChatHistory! : ElementRef;
@@ -30,6 +31,7 @@ export class PrivateChat {
   private userService = inject(UserService);
   private authService = inject(Auth);
   private nestService = inject(Nests)
+
 
   constructor() {
 
@@ -63,9 +65,9 @@ export class PrivateChat {
 
   localUserId = this.authService.getUserId();
 
-  private chatId = this.privateChatService.chatId;
   private user1Id = this.privateChatService.user1Id;
   private user2Id = this.privateChatService.user2Id;
+  private chatMode = this.privateChatService.chatMode;
 
   user1MessagesResource = this.privateChatService.privateChatMessagesResource(this.user1Id);
   user2MessagesResource = this.privateChatService.privateChatMessagesResource(this.user2Id);
@@ -79,6 +81,11 @@ export class PrivateChat {
   private messagesCache : PrivateChatMessage[] = [];
 
   messages = computed<PrivateChatMessage[]>(() => {
+    const mode = this.chatMode();
+
+    if (!mode || mode.kind == 'new') {
+      return []
+    }
 
     const user1Messages = this.user1MessagesResource.value();
     const user2Messages = this.user2MessagesResource.value();
@@ -170,11 +177,25 @@ export class PrivateChat {
   }
 
   sendMessage() : void {
-    if(this.messageContent() != '') {
-      this.privateChatService.sendPrivateChatMessage(this.localUserId!, this.messageContent(), null)
-        .subscribe(() => {
-            this.messageContent.set('');
-        });
+    const content = this.messageContent();
+
+    if (!content) return;
+
+    const mode = this.chatMode();
+    if (!mode) return;
+
+    if (mode.kind === 'new') {
+      this.privateChatService
+      .createPrivateChat(mode.userId, content)
+      ?.subscribe(chatId => {
+        this.chatMode.set({ kind: 'existing', chatId });
+        this.privateChatService.switchToPrivateChat(chatId, mode.userId);
+        this.messageContent.set('');
+      });
+    } else {
+      this.privateChatService
+      .sendPrivateChatMessage(this.localUserId!, content, null)
+      .subscribe(() => this.messageContent.set(''));
     }
   }
 

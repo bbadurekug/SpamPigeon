@@ -1,6 +1,6 @@
 <div class="message-bar-container">
   @for ( chat of chatsResource.value(); track chat.id) {
-    <div class="message-bar-user" [class.selected]="chat.user.id === selectedFriendId()" (click)="switchToPrivateChat(chat.id, chat.user2Id)">
+    <div class="message-bar-user" [class.selected]="chat.id === selectedChatId()" (click)="switchToPrivateChat(chat.id, chat.user2Id)">
         <img class="message-bar-user-icon" [src]="chat.user.imageData | base64Image" alt="User Icon">
         <div class="message-bar-user-name">
             <p>{{ chat.user.displayedName }}</p>

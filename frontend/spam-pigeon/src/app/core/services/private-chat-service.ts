@@ -54,6 +54,21 @@ export interface DeletePrivateChatMessageResponse {
   messageId : number
 }
 
+export interface CreatePrivateChatMessage {
+  authorId: number;
+  content: string;
+}
+
+export interface CreatePrivateChatRequest {
+  user1Id: number;
+  user2Id: number;
+  messages: CreatePrivateChatMessage[];
+}
+
+type ChatMode =
+  | { kind: 'existing'; chatId: number}
+  | { kind: 'new'; userId: number};
+
 @Injectable({
   providedIn: 'root'
 })
@@ -65,6 +80,8 @@ export class PrivateChatService {
   chatId = signal<number>(1);
   user1Id = signal<number>(1);
   user2Id = signal<number>(2);
+
+  chatMode = signal<ChatMode | null>(null);
 
   private http = inject(HttpClient);
   private events = inject(PrivateChatMessageEvents);
@@ -164,11 +181,60 @@ export class PrivateChatService {
   switchToPrivateChat(chatId: number, user2Id: number) : void {
     const currentUserId = this.auth.getUserId();
     if (currentUserId == null) return;
+
     this.chatId.set(chatId);
     this.user1Id.set(currentUserId);
     this.user2Id.set(user2Id);
+
+    this.chatMode.set({ kind: 'existing', chatId});
+
     this.homeOverviewService.activeOverviewScreen.set("private-chat");
   }
 
+  openOrCreateChatWith(user2Id: number) {
+    const chatId = this.getPrivateChatIdWith(user2Id);
+    this.events.changeSelectedChat(chatId);
+    if (chatId) {
+      this.switchToPrivateChat(chatId, user2Id);
+      return;
+    }
+
+    this.chatMode.set({ kind: 'new', userId: user2Id });
+    this.user2Id.set(user2Id);
+    this.user1Id.set(this.auth.getUserId()!);
+    this.chatId.set(0);
+    this.homeOverviewService.activeOverviewScreen.set("private-chat")
+    console.log(chatId);
+  }
+
+  getPrivateChatIdWith(userId: number): number | null {
+    const chats = this.privateChatsResource.value();
+    if (!chats) return null;
+
+    const chat = chats.find(c => c.user2Id === userId);
+    return chat ? chat.id : null;
+  }
+
+  createPrivateChat(user2Id: number, firstMessageContent: string) {
+    const user1Id = this.auth.getUserId();
+    if (!user1Id) return;
+
+    const body: CreatePrivateChatRequest = {
+      user1Id,
+      user2Id,
+      messages: [
+        {
+          authorId: user1Id,
+          content: firstMessageContent
+        }
+      ]
+    };
+
+    return this.http.post<{ chatId: number }> (`${this.apiUrl}/private-chats`, body, { withCredentials: true })
+      .pipe(
+        tap(() => this.events.notifyChanged()),
+        map(res => res.chatId)
+      )
+  }
 
 }

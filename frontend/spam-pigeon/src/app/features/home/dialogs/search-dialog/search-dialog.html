@@ -4,7 +4,7 @@
     <input type="text" placeholder="Szukaj..." formControlName="searchValue" />
     <div class="search-bar-items-container">
       @for( friendship of filteredFrendships() ; track friendship.friendId) {
-        <div class="search-bar-item">
+        <div class="search-bar-item" (click)="navigateToPrivateChat(friendship.friendId)">
           <img class="search-bar-item-icon" [src]="friendship.user.imageData | base64Image" alt="User Icon">
           <div class="search-bar-item-name">
               <p>{{ friendship.user.displayedName }}</p>
