@@ -53,7 +53,12 @@ namespace SpamPigeon.Application.Requests.Friendships
             await _dbContext.SaveChangesAsync();
 
             var users = new long[] { invitation.SenderId, invitation.ReceiverId };
-            await _mediator.Publish(new RequestResultNotification("FriendshipInvitationDeleted", users, invitation));
+            var notificationData = new
+            {
+                invitation.SenderId,
+                invitation.ReceiverId
+            };
+            await _mediator.Publish(new RequestResultNotification("FriendshipInvitationDeleted", users, notificationData));
         }
     }
 }

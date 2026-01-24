@@ -61,16 +61,10 @@ namespace SpamPigeon.Application.Requests.Nests
                 .Select(x => x.Members.Select(y => y.UserId).ToArray())
                 .FirstAsync();
 
-            var notificationData = new
-            {
-                ChannelOldId = channel.Id,
-                channel.NestId
-            };
-
             _dbContext.NestTextChannels.Remove(channel);
             await _dbContext.SaveChangesAsync();
 
-            await _mediator.Publish(new RequestResultNotification("NestTextChannelDeleted", nestMembers, notificationData));
+            await _mediator.Publish(new RequestResultNotification("NestTextChannelDeleted", nestMembers, new { ChannelOldId = channel.Id }));
         }
     }
 }

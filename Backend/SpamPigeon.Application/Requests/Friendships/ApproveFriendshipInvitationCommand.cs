@@ -49,18 +49,19 @@ namespace SpamPigeon.Application.Requests.Friendships
 
         public async Task Handle(ApproveFriendshipInvitationCommand request, CancellationToken cancellationToken)
         {
-            await _dbContext.Friendships.AddAsync(new Friendship
+            var newFriendship = new Friendship
             {
                 UserId = request.SenderId,
                 FriendId = request.ReceiverId,
                 CreatedAt = DateTime.UtcNow
-            });
+            };
+            await _dbContext.Friendships.AddAsync(newFriendship);
 
             var invitation = await _dbContext.FriendshipInvitations.FirstAsync(x => x.SenderId == request.SenderId && x.ReceiverId == request.ReceiverId);
             _dbContext.FriendshipInvitations.Remove(invitation);
 
-            var users = new long[] { invitation.SenderId, invitation.ReceiverId };
-            await _mediator.Publish(new RequestResultNotification("FriendshipInvitationApproved", users, invitation));
+            var users = new long[] { newFriendship.UserId, newFriendship.FriendId };
+            await _mediator.Publish(new RequestResultNotification("FriendshipInvitationCreated", users, newFriendship));
 
             await _dbContext.SaveChangesAsync();
         }
