@@ -4,6 +4,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.Extensions;
+using SpamPigeon.Application.Notifications;
 using SpamPigeon.Database;
 using SpamPigeon.Database.Models;
 using System;
@@ -62,11 +63,13 @@ namespace SpamPigeon.Application.Requests.Nests
     {
         private readonly IAppDbContext _dbContext;
         private readonly IMapper _mapper;
+        private readonly IMediator _mediator;
 
-        public CreateNestTextChannelMessageCommandHandler(IAppDbContext dbContext, IMapper mapper)
+        public CreateNestTextChannelMessageCommandHandler(IAppDbContext dbContext, IMapper mapper, IMediator mediator)
         {
             _dbContext = dbContext;
             _mapper = mapper;
+            _mediator = mediator;
         }
 
         public async Task<long> Handle(CreateNestTextChannelMessageCommand request, CancellationToken cancellationToken)
@@ -77,6 +80,11 @@ namespace SpamPigeon.Application.Requests.Nests
             await _dbContext.NestTextChannelMessages.AddAsync(message);
             await _dbContext.SaveChangesAsync();
 
+            var nestMembers = await _dbContext.Nests.Where(x => x.TextChannels.Any(y => y.Id == message.ChannelId))
+                .Select(x => x.Members.Select(y => y.UserId).ToArray())
+                .FirstAsync();
+
+            await _mediator.Publish(new RequestResultNotification("NestUserMessageCreated", nestMembers, message));
             return message.Id;
         }
     }

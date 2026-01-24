@@ -3,7 +3,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.Extensions;
-using SpamPigeon.Application.Requests.PrivateChats;
+using SpamPigeon.Application.Notifications;
 using SpamPigeon.Database;
 using System;
 using System.Collections.Generic;
@@ -46,17 +46,26 @@ namespace SpamPigeon.Application.Requests.Nests
     public class DeleteNestTextChannelMessageCommandHandler : IRequestHandler<DeleteNestTextChannelMessageCommand>
     {
         private readonly IAppDbContext _dbContext;
+        private readonly IMediator _mediator;
 
-        public DeleteNestTextChannelMessageCommandHandler(IAppDbContext dbContext)
+        public DeleteNestTextChannelMessageCommandHandler(IAppDbContext dbContext, IMediator mediator)
         {
             _dbContext = dbContext;
+            _mediator = mediator;
         }
 
         public async Task Handle(DeleteNestTextChannelMessageCommand request, CancellationToken cancellationToken)
         {
             var message = await _dbContext.NestTextChannelMessages.FindAsync(request.Id);
+
+            var nestMembers = await _dbContext.Nests.Where(x => x.TextChannels.Any(y => y.Id == message.ChannelId))
+                .Select(x => x.Members.Select(y => y.UserId).ToArray())
+                .FirstAsync();
+
             _dbContext.NestTextChannelMessages.Remove(message);
             await _dbContext.SaveChangesAsync();
+
+            await _mediator.Publish(new RequestResultNotification("NestUserMessageDeleted", nestMembers, new { MessageOldId = message.Id }));
         }
     }
 }

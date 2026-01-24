@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.Extensions;
+using SpamPigeon.Application.Notifications;
 using SpamPigeon.Database;
 using System;
 using System.Collections.Generic;
@@ -45,17 +46,26 @@ namespace SpamPigeon.Application.Requests.PrivateChats
     public class DeletePrivateChatMessageCommandHandler : IRequestHandler<DeletePrivateChatMessageCommand>
     {
         private readonly IAppDbContext _dbContext;
+        private readonly IMediator _mediator;
 
-        public DeletePrivateChatMessageCommandHandler(IAppDbContext dbContext)
+        public DeletePrivateChatMessageCommandHandler(IAppDbContext dbContext, IMediator mediator)
         {
             _dbContext = dbContext;
+            _mediator = mediator;
         }
 
         public async Task Handle(DeletePrivateChatMessageCommand request, CancellationToken cancellationToken)
         {
             var message = await _dbContext.PrivateChatMessages.FindAsync(request.Id);
+
+            var chatOwners = await _dbContext.PrivateChats.Where(x => x.Id == message.PrivateChatId)
+                .Select(x => new long[] { x.User1Id, x.User2Id })
+                .FirstAsync();
+
             _dbContext.PrivateChatMessages.Remove(message);
             await _dbContext.SaveChangesAsync();
+
+            await _mediator.Publish(new RequestResultNotification("PrivateChatMessageDeleted", chatOwners, new { MessageOldId = message.Id }));
         }
     }
 }
