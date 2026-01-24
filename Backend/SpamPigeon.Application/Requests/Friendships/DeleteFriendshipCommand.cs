@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.Extensions;
+using SpamPigeon.Application.Notifications;
 using SpamPigeon.Database;
 using System;
 using System.Collections.Generic;
@@ -37,10 +38,12 @@ namespace SpamPigeon.Application.Requests.Friendships
     public class DeleteFriendshipCommandHandler : IRequestHandler<DeleteFriendshipCommand>
     {
         private readonly IAppDbContext _dbContext;
+        private readonly IMediator _mediator;
 
-        public DeleteFriendshipCommandHandler(IAppDbContext dbContext)
+        public DeleteFriendshipCommandHandler(IAppDbContext dbContext, IMediator mediator)
         {
             _dbContext = dbContext;
+            _mediator = mediator;
         }
 
         public async Task Handle(DeleteFriendshipCommand request, CancellationToken cancellationToken)
@@ -48,6 +51,14 @@ namespace SpamPigeon.Application.Requests.Friendships
             var friendship = await _dbContext.Friendships.FirstAsync(x => (x.UserId == request.UserId && x.FriendId == request.FriendId) || (x.UserId == request.FriendId && x.FriendId == request.UserId));
             _dbContext.Friendships.Remove(friendship);
             await _dbContext.SaveChangesAsync();
+
+            var users = new long[] { friendship.UserId, friendship.FriendId };
+            var notificationData = new
+            {
+                friendship.UserId,
+                friendship.FriendId
+            };
+            await _mediator.Publish(new RequestResultNotification("FriendshipDeleted", users, notificationData));
         }
     }
 }
