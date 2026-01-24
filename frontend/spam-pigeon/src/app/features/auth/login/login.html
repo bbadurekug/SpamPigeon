@@ -1,13 +1,17 @@
 <div class="page">
-  <form class="form-container" (ngSubmit)="onLogin()">
+  <form class="form-container" [formGroup]="loginForm" (ngSubmit)="onLogin()">
     <div class="logo">
       <img src="/assets/icons/logo.svg" alt="App Logo">
       <p><span class="accent">Spam</span>Pigeon</p>
     </div>
 
-    <input type="text" placeholder="Login/e-mail" [(ngModel)]="login" name="login" required="">
-    <input type="password" placeholder="Hasło" [(ngModel)]="password" name="password" required="">
+    <input type="text" placeholder="Login/e-mail" formControlName="login">
+    <input type="password" placeholder="Hasło" formControlName="password">
     <button class="button clickable" type="submit">Zaloguj</button>
+
+    @if (errorMessage()) {
+      <p class="error-message"> {{ errorMessage() }}</p>
+    }
   </form>
   <p class="message">Nie masz konta? <a routerLink="/register" class="accent clickable">Zarejestruj się!</a></p>
 
