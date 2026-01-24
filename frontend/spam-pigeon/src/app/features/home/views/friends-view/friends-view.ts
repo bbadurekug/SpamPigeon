@@ -25,7 +25,7 @@ export class FriendsView {
     this.friendshipService.deleteFriend(friendId).subscribe();
   }
 
-  navigateToPrivateChat(friendId: number) {
+  onNavigateToPrivateChat(friendId: number) {
     this.privateChatsService.openOrCreateChatWith(friendId);
   }
 
