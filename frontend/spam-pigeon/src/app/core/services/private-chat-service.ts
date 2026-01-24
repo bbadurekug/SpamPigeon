@@ -1,5 +1,5 @@
 import { HttpClient, httpResource } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, Signal, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { enviroment } from '../../../enviroments/enviroment';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -66,12 +66,12 @@ export class PrivateChatService {
   private http = inject(HttpClient);
   private events = inject(PrivateChatMessageEvents);
 
-  privateChatResource = (id: number) => rxResource({
-    params: () => ({ 
-      id: id, 
+  privateChatResource = () => rxResource({
+    params: () => ({
+      id: this.chatId(),
       trigger: this.events.refreshTrigger()
     }),
-  
+
     stream: ({ params }) => {
       return this.http.get<PrivateChat[]>(`${this.apiUrl}/private-chats/`, {
         params: { id : params.id },
@@ -80,13 +80,13 @@ export class PrivateChatService {
     }
   });
 
-  privateChatMessagesResource = (userId: number, privateChatId: number) => rxResource({
-    params: () => ({ 
-      userId: userId,
-      privateChatId: privateChatId,
-      trigger: this.events.refreshTrigger() 
+  privateChatMessagesResource = (userId: Signal<number>) => rxResource({
+    params: () => ({
+      userId: userId(),
+      privateChatId: this.chatId(),
+      trigger: this.events.refreshTrigger()
     }),
-  
+
     stream: ({ params }) => {
       return this.http.get<PrivateChatMessage[]>(`${this.apiUrl}/private-chats/messages`, {
         params: { userId: params.userId, privateChatId: params.privateChatId },
@@ -95,10 +95,10 @@ export class PrivateChatService {
     }
   });
 
-  sendPrivateChatMessage(privateChatId : number, authorId : number, content : string, replyToMessageId : number | null) : Observable<NewPrivateChatMessageResponse> {
-    
+  sendPrivateChatMessage(authorId : number, content : string, replyToMessageId : number | null) : Observable<NewPrivateChatMessageResponse> {
+
     const newPrivateChatMessageRequest : NewPrivateChatMessageRequest = {
-      privateChatId : privateChatId,
+      privateChatId : this.chatId(),
       authorId : authorId,
       content : content,
       replyToMessageId : replyToMessageId
