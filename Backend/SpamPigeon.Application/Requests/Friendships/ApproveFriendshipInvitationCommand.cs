@@ -4,6 +4,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.Extensions;
+using SpamPigeon.Application.Notifications;
 using SpamPigeon.Database;
 using SpamPigeon.Database.Models;
 using System;
@@ -38,10 +39,12 @@ namespace SpamPigeon.Application.Requests.Friendships
     public class ApproveFriendshipInvitationCommandHandler : IRequestHandler<ApproveFriendshipInvitationCommand>
     {
         private readonly IAppDbContext _dbContext;
+        private readonly IMediator _mediator;
 
-        public ApproveFriendshipInvitationCommandHandler(IAppDbContext dbContext)
+        public ApproveFriendshipInvitationCommandHandler(IAppDbContext dbContext, IMediator mediator)
         {
             _dbContext = dbContext;
+            _mediator = mediator;
         }
 
         public async Task Handle(ApproveFriendshipInvitationCommand request, CancellationToken cancellationToken)
@@ -55,7 +58,10 @@ namespace SpamPigeon.Application.Requests.Friendships
 
             var invitation = await _dbContext.FriendshipInvitations.FirstAsync(x => x.SenderId == request.SenderId && x.ReceiverId == request.ReceiverId);
             _dbContext.FriendshipInvitations.Remove(invitation);
-            
+
+            var users = new long[] { invitation.SenderId, invitation.ReceiverId };
+            await _mediator.Publish(new RequestResultNotification("FriendshipInvitationApproved", users, invitation));
+
             await _dbContext.SaveChangesAsync();
         }
     }

@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.Extensions;
+using SpamPigeon.Application.Notifications;
 using SpamPigeon.Database;
 using System;
 using System.Collections.Generic;
@@ -44,6 +45,7 @@ namespace SpamPigeon.Application.Requests.Nests
     public class DeleteNestCommandHandler : IRequestHandler<DeleteNestCommand>
     {
         private readonly IAppDbContext _dbContext;
+        private readonly IMediator _mediator;
 
         public DeleteNestCommandHandler(IAppDbContext dbContext)
         {
@@ -52,9 +54,12 @@ namespace SpamPigeon.Application.Requests.Nests
 
         public async Task Handle(DeleteNestCommand request, CancellationToken cancellationToken)
         {
-            var nest = await _dbContext.Nests.FindAsync(request.Id);
+            var nest = await _dbContext.Nests.Include(x => x.Members).FirstAsync(x => x.Id == request.Id);
             _dbContext.Nests.Remove(nest);
             await _dbContext.SaveChangesAsync();
+
+            var nestMembers = nest.Members.Select(x => x.UserId).ToArray();
+            await _mediator.Publish(new RequestResultNotification("NestDeleted", nestMembers, new { NestOldId = nest.Id }));
         }
     }
 }
