@@ -181,7 +181,7 @@ export class PrivateChatService {
   switchToPrivateChat(chatId: number, user2Id: number) : void {
     const currentUserId = this.auth.getUserId();
     if (currentUserId == null) return;
-
+    this.events.changeSelectedChat(chatId);
     this.chatId.set(chatId);
     this.user1Id.set(currentUserId);
     this.user2Id.set(user2Id);
@@ -193,7 +193,6 @@ export class PrivateChatService {
 
   openOrCreateChatWith(user2Id: number) {
     const chatId = this.getPrivateChatIdWith(user2Id);
-    this.events.changeSelectedChat(chatId);
     if (chatId) {
       this.switchToPrivateChat(chatId, user2Id);
       return;
@@ -204,7 +203,6 @@ export class PrivateChatService {
     this.user1Id.set(this.auth.getUserId()!);
     this.chatId.set(0);
     this.homeOverviewService.activeOverviewScreen.set("private-chat")
-    console.log(chatId);
   }
 
   getPrivateChatIdWith(userId: number): number | null {
