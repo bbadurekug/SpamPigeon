@@ -186,12 +186,12 @@ export class PrivateChat {
 
     if (mode.kind === 'new') {
       this.privateChatService
-      .createPrivateChat(mode.userId, content)
-      ?.subscribe(chatId => {
-        this.chatMode.set({ kind: 'existing', chatId });
-        this.privateChatService.switchToPrivateChat(chatId, mode.userId);
-        this.messageContent.set('');
-      });
+        .createPrivateChat(mode.userId, content)
+        ?.subscribe(chatId => {
+          this.chatMode.set({ kind: 'existing', chatId });
+          this.privateChatService.switchToPrivateChat(chatId, mode.userId);
+          this.messageContent.set('');
+        });
     } else {
       this.privateChatService
       .sendPrivateChatMessage(this.localUserId!, content, null)

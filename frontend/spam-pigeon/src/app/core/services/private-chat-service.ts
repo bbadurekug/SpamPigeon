@@ -181,6 +181,7 @@ export class PrivateChatService {
   switchToPrivateChat(chatId: number, user2Id: number) : void {
     const currentUserId = this.auth.getUserId();
     if (currentUserId == null) return;
+    
     this.events.changeSelectedChat(chatId);
     this.chatId.set(chatId);
     this.user1Id.set(currentUserId);
