@@ -1,5 +1,4 @@
 import { Component, EventEmitter, inject, Output } from '@angular/core';
-import { UserService } from '../../../core/services/user';
 import { Base64ImagePipe } from "../../../shared/pipes/base64-image-pipe";
 import { IonIcon } from '@ionic/angular/standalone';
 
@@ -13,9 +12,7 @@ export class UserBar {
 
   @Output() openSettings = new EventEmitter<void>();
 
-  private userService = inject(UserService);
-
-  protected currentUserResource = this.userService.currentUserResource;
+  constructor() {}
 
   onOpenSettings(){
     this.openSettings.emit();

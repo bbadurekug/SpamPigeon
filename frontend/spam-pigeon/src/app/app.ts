@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatDialogModule } from '@angular/material/dialog';
 import { RouterOutlet } from '@angular/router';
 import { addIcons } from 'ionicons';
-import { closeOutline, arrowBackOutline, arrowForwardOutline, mailOutline, save, addCircle, add, checkmarkCircle, closeCircle, ellipsisVertical, settings, personAdd } from 'ionicons/icons'
+import { closeOutline, arrowBackOutline, arrowForwardOutline, mailOutline, save, addCircle, add, checkmarkCircle, closeCircle, ellipsisVertical, settings, personAdd, call, videocam, send, happy, pencil, trash, returnUpBack, chevronForward, mic, headset } from 'ionicons/icons';
 
 addIcons({
   'close-outline': closeOutline,
@@ -12,11 +12,21 @@ addIcons({
   'mail-outline': mailOutline,
   'save': save,
   'add-circle': addCircle,
+  'call': call,
+  'videocam': videocam,
+  'send': send,
+  'happy': happy,
+  'pencil': pencil,
+  'trash': trash,
+  'return-up-back': returnUpBack,
+  'chevron-forward': chevronForward,
+  'close-circle': closeCircle,
+  'mic': mic,
   'add': add,
-  'checkmark-circle': checkmarkCircle,
-  'close-circle' : closeCircle,
-  'ellipsis-vertical' : ellipsisVertical,
+  'headset': headset,
   'settings': settings,
+  'checkmark-circle': checkmarkCircle,
+  'ellipsis-vertical' : ellipsisVertical,
   'person-add': personAdd
 });
 

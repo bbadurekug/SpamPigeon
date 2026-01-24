@@ -44,7 +44,7 @@
   color: $color-accent;
 }
 
-.form-container input, select, textarea{
+.form-container input, select{
   box-sizing: border-box;
   background-color: $color-surface;
   height: 4.8vh;
@@ -57,11 +57,11 @@
   color: $color-primary
 }
 
-.form-container input::placeholder, textarea::placeholder {
+.form-container input::placeholder {
   color: $color-secondary
 }
 
-.form-container input:focus, textarea:focus {
+.form-container input:focus {
   border-color: $color-accent;
   box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.2);
 }

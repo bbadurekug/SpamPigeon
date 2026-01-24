@@ -2,9 +2,11 @@
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Metadata;
 using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.DTOs.PrivateChats;
 using SpamPigeon.Application.Extensions;
+using SpamPigeon.Application.Notifications;
 using SpamPigeon.Database;
 using SpamPigeon.Database.Models;
 using System;
@@ -55,11 +57,13 @@ namespace SpamPigeon.Application.Requests.PrivateChats
     {
         private readonly IAppDbContext _dbContext;
         private readonly IMapper _mapper;
+        private readonly IMediator _mediator;
 
-        public CreatePrivateChatCommandHandler(IAppDbContext dbContext, IMapper mapper)
+        public CreatePrivateChatCommandHandler(IAppDbContext dbContext, IMapper mapper, IMediator mediator)
         {
             _dbContext = dbContext;
             _mapper = mapper;
+            _mediator = mediator;
         }
 
         public async Task<long> Handle(CreatePrivateChatCommand request, CancellationToken cancellationToken)
@@ -72,6 +76,9 @@ namespace SpamPigeon.Application.Requests.PrivateChats
 
             await _dbContext.PrivateChats.AddAsync(chat);
             await _dbContext.SaveChangesAsync();
+
+            var users = new long[] { chat.User1Id, chat.User2Id };
+            await _mediator.Publish(new RequestResultNotification("PrivateChatCreated", users, chat));
 
             return chat.Id;
         }

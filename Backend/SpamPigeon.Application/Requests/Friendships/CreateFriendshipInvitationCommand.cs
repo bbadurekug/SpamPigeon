@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.DTOs.Friendships;
 using SpamPigeon.Application.Extensions;
+using SpamPigeon.Application.Notifications;
 using SpamPigeon.Database;
 using SpamPigeon.Database.Models;
 using System;
@@ -69,11 +70,13 @@ namespace SpamPigeon.Application.Requests.Friendships
     {
         private readonly IAppDbContext _dbContext;
         private readonly IMapper _mapper;
+        private readonly IMediator _mediator;
 
-        public CreateFriendshipInvitationCommandHandler(IAppDbContext dbContext, IMapper mapper)
+        public CreateFriendshipInvitationCommandHandler(IAppDbContext dbContext, IMapper mapper, IMediator mediator)
         {
             _dbContext = dbContext;
             _mapper = mapper;
+            _mediator = mediator;
         }
 
         public async Task<FriendshipInvitationDTO> Handle(CreateFriendshipInvitationCommand request, CancellationToken cancellationToken)
@@ -88,6 +91,9 @@ namespace SpamPigeon.Application.Requests.Friendships
 
             await _dbContext.FriendshipInvitations.AddAsync(invitation);
             await _dbContext.SaveChangesAsync();
+
+            var users = new long[] { invitation.SenderId, invitation.ReceiverId };
+            await _mediator.Publish(new RequestResultNotification("FriendshipInvitationCreated", users, invitation));
 
             return _mapper.Map<FriendshipInvitationDTO>(invitation);
         }

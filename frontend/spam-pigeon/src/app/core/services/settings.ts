@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { enviroment } from '../../../enviroments/enviroment';
 import { BehaviorSubject, Observable } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
@@ -18,14 +18,14 @@ export interface ISettings {
   providedIn: 'root'
 })
 export class Settings {
-
-  private http = inject(HttpClient);
+  
   private apiUrl = enviroment.apiUrl;
   private settingsData = new BehaviorSubject<Settings | null>(null);
 
+  constructor(private http: HttpClient) {}
 
   getUserSettings(id: Number | null): Observable<ISettings[]> {
-    return this.http.get<ISettings[]>(`${this.apiUrl}/users/${id}/settings`)
+    return this.http.get<ISettings[]>(`${this.apiUrl}/users/${id}/settings`);
   }
 
   updateUserSettings(newSettings: ISettings): Observable<ISettings> {

@@ -1,6 +1,7 @@
 const jsonServer = require('json-server');
 const path = require('path');
 const crypto = require('crypto');
+const { channel } = require('diagnostics_channel');
 
 const server = jsonServer.create();
 const router = jsonServer.router(path.join(__dirname, 'db.json'));
@@ -104,30 +105,30 @@ server.get('/api/nests', (req, res) => {
   const textChannels = router.db.get('textChannels').value();
 
   const filteredNests = nests.filter(nest => {
-    const ownerMatch = !ownerId || nest.ownerId === ownerId;
-    const memberMatch = !memberId || nestsUsers.some(u => u.nestId === nest.id && u.memberId === memberId);
+    const ownerMatch = !ownerId || nest.OwnerId === ownerId;
+    const memberMatch = !memberId || nestsUsers.some(u => u.NestId === nest.Id && u.MemberId === memberId);
     return ownerMatch && memberMatch
   });
 
   const result = filteredNests.map(nest => {
-    const members = nestsUsers.filter(user => user.NestId === nest.id)
+    const members = nestsUsers.filter(user => user.NestId === nest.Id)
       .map(user => ({
-        nestId: user.nestId,
-        userId: user.memberId,
-        joinedAt: user.joinedAt
+        NestId: user.NestId,
+        UserId: user.MemberId,
+        JoinedAt: user.JoinedAt
       }));
 
-    const channels = textChannels.filter(channel => channel.nestId === nest.id)
+    const channels = textChannels.filter(channel => channel.NestId === nest.Id)
       .map(channel => ({
-        id: channel.id,
-        nestId: channel.nestId,
-        name: channel.name
+        Id: channel.Id,
+        NestId: channel.NestId,
+        Name: channel.Name
       }));
 
       return {
         ...nest,
-        members: members,
-        textChannels: channels
+        Members: members,
+        TextChannels: channels
       }
   });
 
@@ -145,23 +146,23 @@ server.post('/api/nests', (req, res) => {
   const createdAt = new Date().toISOString();
 
   const newNest = {
-    id: newNestId,
-    name: name,
-    ownerId: ownerId,
-    imageData: imageData,
-    joinCode: joinCode
+    Id: newNestId,
+    Name: name,
+    OwnerId: ownerId,
+    ImageData: imageData,
+    JoinCode: joinCode
   }
 
   const newNestUser = {
-    nestId: newNestId,
-    memberId: ownerId,
-    joinedAt: createdAt
+    NestId: newNestId,
+    MemberId: ownerId,
+    JoinedAt: createdAt
   }
 
   const newTextChannel = {
-    id: newChannelId,
-    nestId: newNestId,
-    name: "general",
+    Id: newChannelId,
+    NestId: newNestId,
+    Name: "general",
   }
 
   router.db.get('nests').push(newNest).write();
@@ -170,11 +171,11 @@ server.post('/api/nests', (req, res) => {
 
   res.status(201).jsonp({
     ...newNest,
-    members: [
+    Members: [
       {
-        nestId: newNestId,
-        userId: ownerId,
-        joinedAt: createdAt
+        NestId: newNestId,
+        UserId: ownerId,
+        JoinedAt: createdAt
       }
     ]
   });
@@ -183,17 +184,17 @@ server.post('/api/nests', (req, res) => {
 server.put('/api/nests/', (req, res) => {
   const { id, name, ownerId, imageData } = req.body;
 
-  const nest = router.db.get('nests').find({ id: id }).value();
+  const nest = router.db.get('nests').find({ Id: id }).value();
 
   if (!nest) {
     return res.status(404).jsonp({ error: 'Nest not found' })
   }
 
-  if (name !== undefined) nest.name = name;
-  if (ownerId !== undefined) nest.ownerId = ownerId;
-  if (imageData !== undefined) nest.imageData = imageData;
+  if (name !== undefined) nest.Name = name;
+  if (ownerId !== undefined) nest.OwnerId = ownerId;
+  if (imageData !== undefined) nest.ImageData = imageData;
 
-  router.db.get('nests').find({ id: id }).assign(nest).write();
+  router.db.get('nests').find({ Id: id }).assign(nest).write();
 
   res.jsonp(nest);
 });
@@ -205,7 +206,7 @@ server.get('/api/nests/:id', (req, res) => {
     return res.status(400).jsonp({ error: 'Invalid parameters' });
   }
 
-  const nest = router.db.get('nests').find({ id: nestId }).value();
+  const nest = router.db.get('nests').find({ Id: nestId }).value();
 
   if (!nest) {
     return res.status(404).jsonp({ error: 'Nest not found' });
@@ -215,25 +216,25 @@ server.get('/api/nests/:id', (req, res) => {
   const textChannels = router.db.get('textChannels').value();
 
   const members = nestsUsers
-    .filter(u => u.nestId === nestId)
+    .filter(u => u.NestId === nestId)
     .map(u => ({
-      nestId: u.nestId,
-      userId: u.memberId,
-      joinedAt: u.joinedAt
+      NestId: u.NestId,
+      UserId: u.MemberId,
+      JoinedAt: u.JoinedAt
     }));
 
   const channels = textChannels
     .filter(c => c.NestId === nestId)
     .map(c => ({
-      id: c.id,
-      nestId: c.nestId,
-      name: c.name
+      Id: c.Id,
+      NestId: c.NestId,
+      Name: c.Name
     }));
 
   res.jsonp({
     ...nest,
-    members: members,
-    textChannels: channels
+    Members: members,
+    TextChannels: channels
   });
 
 });
@@ -246,7 +247,7 @@ server.delete('/api/nests/:nestId', (req, res) => {
   }
 
   const nest = router.db.get('nests')
-    .find({ id: nestId })
+    .find({ Id: nestId })
     .value();
 
   if (!nest) {
@@ -254,15 +255,15 @@ server.delete('/api/nests/:nestId', (req, res) => {
   }
 
   router.db.get('nests')
-    .remove({ id: nestId })
+    .remove({ Id: nestId })
     .write();
 
   router.db.get('nestsUsers')
-    .remove({ nestId: nestId })
+    .remove({ NestId: nestId })
     .write();
 
   router.db.get('textChannels')
-    .remove({ nestId: nestId })
+    .remove({ NestId: nestId })
     .write()
 
   res.status(200).send()
@@ -276,7 +277,7 @@ server.post('/api/nests/users', (req, res) => {
   }
 
   const nest = router.db.get('nests')
-    .find({ joinCode: joinCode })
+    .find({ JoinCode: joinCode })
     .value();
 
   if (!nest) {
@@ -284,7 +285,7 @@ server.post('/api/nests/users', (req, res) => {
   }
 
   const existingMember = router.db.get('nestsUsers')
-    .find({ nestId: nest.Id, memberId: userId })
+    .find({ NestId: nest.Id, MemberId: userId })
     .value();
 
   if (existingMember) {
@@ -292,9 +293,9 @@ server.post('/api/nests/users', (req, res) => {
   }
 
   const newMember = {
-    memberId: userId,
-    nestId: nest.id,
-    joinedAt: new Date().toISOString()
+    MemberId: userId,
+    NestId: nest.Id,
+    JoinedAt: new Date().toISOString()
   }
 
   router.db.get('nestsUsers').push(newMember).write();
@@ -302,15 +303,16 @@ server.post('/api/nests/users', (req, res) => {
   res.status(200).jsonp(newMember);
 });
 
+// Z jakiegoś powodu json-server nigdy nie chce go wykonać mimo, że request jest wysyłany dobrze
 server.delete('/api/nests/users', (req, res) => {
   const { nestId, userId } = req.body;
-  const membership = router.db.get('nestsUsers').find({ nestId: nestId, memberId: userId}).value();
+  const membership = router.db.get('nestsUsers').find({ NestId: nestId, MemberId: userId}).value();
 
   if (!membership) {
     return res.status(400).jsonp({ error: 'Not a member!' });
   }
 
-  router.db.get('nestsUsers').remove({ nestId: nestId, memberId: userId }).write();
+  router.db.get('nestsUsers').remove({ NestId: nestId, MemberId: userId }).write();
 
   res.status(204).send();
 });
@@ -321,14 +323,14 @@ server.post('/api/nests/text-channels', (req, res) => {
   const { nestId, name } = req.body;
 
   const channels = router.db.get('textChannels').value();
-  const newChannelId = (channels.length ? Math.max(...channels.map(c => c.id)) : 0) + 1;
+  const newChannelId = (channels.length ? Math.max(...channels.map(c => c.Id)) : 0) + 1;
 
   if (Number.isNaN(nestId)) {
     return res.status(400).jsonp({ error: 'Invalid parameters' });
   }
 
   const nest = router.db.get('nests')
-    .find({ id: nestId })
+    .find({ Id: nestId })
     .value();
 
   if (!nest) {
@@ -336,9 +338,9 @@ server.post('/api/nests/text-channels', (req, res) => {
   }
 
   const newChannel = {
-    id: newChannelId,
-    nestId: nestId,
-    name: name,
+    Id: newChannelId,
+    NestId: nestId,
+    Name: name,
   }
 
   router.db.get('textChannels').push(newChannel).write();
@@ -349,15 +351,15 @@ server.post('/api/nests/text-channels', (req, res) => {
 server.put('/api/nests/text-channels', (req, res) => {
   const { id, name } = req.body;
 
-  const channel = router.db.get('textChannels').find({ id: id }).value();
+  const channel = router.db.get('textChannels').find({ Id: id }).value();
 
   if (!channel) {
     return res.status(404).jsonp({ error: 'Channel not found' })
   }
 
-  if (name !== undefined) channel.name = name;
+  if (name !== undefined) channel.Name = name;
 
-  router.db.get('textChannels').find({ id: id }).assign(channel).write();
+  router.db.get('textChannels').find({ Id: id }).assign(channel).write();
 
   res.jsonp(channel);
 });
@@ -369,7 +371,7 @@ server.get('/api/nests/text-channels/:id', (req, res) => {
     return res.status(400).jsonp('Missing parameter')
   }
 
-  const channel = router.db.get('textChannels').find({ id: channelId }).value();
+  const channel = router.db.get('textChannels').find({ Id: channelId }).value();
 
   if (!channel) {
     return res.status(400).jsonp('Channel not found')
@@ -385,19 +387,106 @@ server.delete('/api/nests/text-channels/:id', (req, res) => {
     return res.status(400).jsonp('Missing parameter')
   }
 
-  const channel = router.db.get('textChannels').find({ id: channelId }).value();
+  const channel = router.db.get('textChannels').find({ Id: channelId }).value();
 
   if (!channel) {
     return res.status(400).jsonp('Channel not found')
   }
 
-  router.db.get('textChannels').remove({ id: channelId }).write();
+  router.db.get('textChannels').remove({ Id: channelId }).write();
 
   res.status(204).send();
+})
+
+// Endpoint /api/private-chats
+
+server.get('/api/private-chats/messages', (req, res) => {
+  const userId = parseInt(req.query.userId);
+  const privateChatId = parseInt(req.query.privateChatId);
+
+  if (!privateChatId) {
+    return res.status(400).jsonp({error: "Missing parameter: Id"});
+  }
+
+  const privateChat = router.db.get('privateChat')
+    .find(privateChat => privateChat.id === privateChatId)
+    .value();
+
+  if (!privateChat) {
+    return res.status(404).jsonp({error: "Private chat not found!"});
+  }
+
+  const messages = router.db.get('message').filter(m => m.privateChatId === privateChatId && m.authorId === userId);
+
+  res.json(messages);
 });
 
+server.post('/api/private-chats/messages', (req, res ) => {
+  const { privateChatId, authorId, content, replyToMessageId } = req.body;
 
+  if (!privateChatId) {
+    return res.status(400).jsonp({error: "Missing parameter: PrivateChatId"});
+  }
 
+  const privateChat = router.db.get('privateChat')
+    .find(privateChat => privateChat.id === privateChatId)
+    .value()
+
+  if (!privateChat) {
+    return res.status(400).jsonp({error: "Private chat not found"});
+  }
+
+  const messages = router.db.get('message').value();
+
+  const newMessageId = (messages.length ? Math.max(...messages.map(m => m.id)) : 0) + 1;
+
+  const newMessage = {
+    id : newMessageId,
+    privateChatId : privateChatId,
+    authorId : authorId,
+    content : content,
+    createdAt : new Date().toISOString(),
+    editedAt : null,
+    replyToMessageId : replyToMessageId
+  };
+
+  router.db.get('message').push(newMessage).write();
+
+  res.status(200).jsonp({ messageID : newMessageId});
+});
+
+server.put('/api/private-chats/messages', (req, res ) => {
+  const { id, content } = req.body;
+
+  if (!id) {
+    return res.status(400).jsonp({error: "Missing parameter: Id"});
+  }
+
+  const message = router.db.get('message').find(m => m.id === id).value();
+
+  if (!message) {
+    return res.status(400).jsonp({error: "Chat message not found"});
+  }
+
+  message.content = content;
+  message.editedAt = new Date().toISOString();
+  router.db.write();
+
+  res.status(200).jsonp({ messageID : id});
+});
+
+server.delete('/api/private-chats/messages/:id', (req, res ) => {
+  const id = parseInt(req.params.id, 10);
+
+  if (!id) {
+    return res.status(400).jsonp({error: "Missing parameter: Id"});
+  }
+
+  router.db.get('message').remove({ id: id }).write();
+
+  return res.status(200).jsonp({ id: id});
+});
+  
 //Endpoint /api/friendships/invitations
 server.post('/api/friendships/invitations', (req, res) => {
   const { senderId, receiverNick } = req.body;
@@ -527,28 +616,6 @@ server.delete('/api/friendships', (req, res) => {
 
   res.status(204).send();
 
-});
-
-//Endpoint PUT api/users
-
-server.put('/api/users/', (req, res) => {
-  const { id, ...updates } = req.body;
-
-  const user = router.db.get('users').find({ id: id }).value();
-
-  if (!user) {
-    return res.status(404).jsonp({ error: 'User not found' })
-  }
-
-  Object.keys(updates).forEach(key => {
-    if (updates[key] !== undefined) {
-      user[key] = updates[key];
-    }
-  });
-
-  router.db.get('users').find({ id: id }).assign(user).write();
-
-  res.jsonp(user);
 });
 
 server.use(router);

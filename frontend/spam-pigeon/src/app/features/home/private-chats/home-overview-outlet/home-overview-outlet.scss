@@ -6,10 +6,6 @@
   min-width: 0;
 }
 
-.home-message-bar {
-    margin-top: 2vh;
-}
-
 .home-overview-container {
     display: flex;
     flex: 1;
@@ -20,11 +16,13 @@
 .home-overview-side-bar {
     display: flex;
     flex-direction: column;
-    flex: 0 0 15%;
+    flex: 0 0 15vw;
     gap: 1vh;
     box-sizing: border-box;
     padding: 0;
     align-items: stretch;
+
+    width: 15vw;
 }
 
 .home-overview-body {

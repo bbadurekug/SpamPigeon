@@ -1,5 +1,8 @@
 @use 'variables' as *;
-@use '../home.scss' as *;
+
+* {
+    box-sizing: border-box;
+}
 
 .user-bar-container {
     display: flex;
@@ -12,12 +15,10 @@
 }
 
 .user-bar-background {
-    width: calc(100% - 6vh);
-    height: 3vh;
+    width: 100%;
+    height: 100%;
     background-color: $color-surface;
-    border-radius: 3vh;
-    gap: 1vh;
-    padding: 2vh;
+    border-radius: 10px;
     display: flex;
     flex-direction: row;
     align-items: center;
@@ -26,16 +27,15 @@
 
 .user-bar-user {
     background-color: transparent;
-    border-radius: 2vh;
-    gap: 1vh;
-    padding: 1.2vh;
+    border-radius: 10px;
+    gap: 5px;
     display: flex;
     flex-direction: row;
     align-items: center;
-}
 
-.user-bar-user-name p {
-    font-size: 0.8em;
+    padding: 5px;
+
+    flex-grow: 1;
 }
 
 .user-bar-user:hover {
@@ -43,9 +43,15 @@
     cursor: pointer;
 }
 
+.user-bar-user-name p {
+    font-size: 0.8em;
+}
+
 .user-bar-user-icon {
-    width: 3vh;
-    height: 3vh;
+    width: 4vh;
+    height: 4vh;
+
+    flex-shrink: 0;
 }
 
 .user-bar-icon {
