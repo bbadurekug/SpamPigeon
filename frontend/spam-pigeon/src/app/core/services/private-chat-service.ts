@@ -1,9 +1,12 @@
 import { HttpClient, httpResource } from '@angular/common/http';
-import { inject, Injectable, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { inject, Injectable, Signal, signal } from '@angular/core';
+import { map, Observable, of, switchMap, tap } from 'rxjs';
 import { enviroment } from '../../../enviroments/enviroment';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { PrivateChatMessageEvents } from './private-chat-message-events';
+import { UserViewModelService } from './user-view-model-service';
+import { HomeOverview } from './home-overview';
+import { Auth } from './auth';
 
 export interface PrivateChatMessage {
   id : number;
@@ -65,13 +68,39 @@ export class PrivateChatService {
 
   private http = inject(HttpClient);
   private events = inject(PrivateChatMessageEvents);
+  private userService = inject(UserViewModelService);
+  private homeOverviewService = inject(HomeOverview);
+  private auth = inject(Auth);
 
-  privateChatResource = (id: number) => rxResource({
-    params: () => ({ 
-      id: id, 
+  privateChatsResource = rxResource({
+    params: () => ({
+      userId: this.auth.getUserId(),
       trigger: this.events.refreshTrigger()
     }),
-  
+
+    stream: ({ params }) => {
+      if (params.userId == null) return of([]);
+      return this.http.get<PrivateChat[]>(`${this.apiUrl}/private-chats/`, {
+        params: { user1Id: params.userId },
+        withCredentials: true
+      }).pipe(
+        map(list =>
+          list.map(c => ({
+            ...c,
+            user2Id: c.user2Id === params.userId ? c.user1Id : c.user2Id
+          }))
+        ),
+        switchMap(list => this.userService.enrichList(list, user2 => user2.user2Id))
+      );
+    }
+  })
+
+  privateChatResource = () => rxResource({
+    params: () => ({
+      id: this.chatId(),
+      trigger: this.events.refreshTrigger()
+    }),
+
     stream: ({ params }) => {
       return this.http.get<PrivateChat[]>(`${this.apiUrl}/private-chats/`, {
         params: { id : params.id },
@@ -80,14 +109,15 @@ export class PrivateChatService {
     }
   });
 
-  privateChatMessagesResource = (userId: number, privateChatId: number) => rxResource({
-    params: () => ({ 
-      userId: userId,
-      privateChatId: privateChatId,
-      trigger: this.events.refreshTrigger() 
+  privateChatMessagesResource = (userId: Signal<number>) => rxResource({
+    params: () => ({
+      userId: userId(),
+      privateChatId: this.chatId(),
+      trigger: this.events.refreshTrigger()
     }),
-  
+
     stream: ({ params }) => {
+      if (params.userId == null) return of([]);
       return this.http.get<PrivateChatMessage[]>(`${this.apiUrl}/private-chats/messages`, {
         params: { userId: params.userId, privateChatId: params.privateChatId },
         withCredentials: true
@@ -95,10 +125,10 @@ export class PrivateChatService {
     }
   });
 
-  sendPrivateChatMessage(privateChatId : number, authorId : number, content : string, replyToMessageId : number | null) : Observable<NewPrivateChatMessageResponse> {
-    
+  sendPrivateChatMessage(authorId : number, content : string, replyToMessageId : number | null) : Observable<NewPrivateChatMessageResponse> {
+
     const newPrivateChatMessageRequest : NewPrivateChatMessageRequest = {
-      privateChatId : privateChatId,
+      privateChatId : this.chatId(),
       authorId : authorId,
       content : content,
       replyToMessageId : replyToMessageId
@@ -130,5 +160,15 @@ export class PrivateChatService {
         tap(() => this.events.notifyChanged())
       );
   }
+
+  switchToPrivateChat(chatId: number, user2Id: number) : void {
+    const currentUserId = this.auth.getUserId();
+    if (currentUserId == null) return;
+    this.chatId.set(chatId);
+    this.user1Id.set(currentUserId);
+    this.user2Id.set(user2Id);
+    this.homeOverviewService.activeOverviewScreen.set("private-chat");
+  }
+
 
 }

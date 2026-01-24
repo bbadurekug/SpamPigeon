@@ -1,9 +1,9 @@
 <div class="message-bar-container">
-  @for ( friendship of friendshipsResource.value(); track friendship.user.id) {
-    <div class="message-bar-user" [class.selected]="friendship.friendId === selectedFriendId()" (click)="selectFriend(friendship.friendId)">
-        <img class="message-bar-user-icon" [src]="friendship.user.imageData | base64Image" alt="User Icon">
+  @for ( chat of chatsResource.value(); track chat.id) {
+    <div class="message-bar-user" [class.selected]="chat.user.id === selectedFriendId()" (click)="switchToPrivateChat(chat.id, chat.user2Id)">
+        <img class="message-bar-user-icon" [src]="chat.user.imageData | base64Image" alt="User Icon">
         <div class="message-bar-user-name">
-            <p>{{ friendship.user.displayedName }}</p>
+            <p>{{ chat.user.displayedName }}</p>
         </div>
     </div>
   }

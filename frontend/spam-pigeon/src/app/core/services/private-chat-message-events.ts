@@ -8,6 +8,7 @@ import { Auth } from './auth';
 export class PrivateChatMessageEvents {
 
   private refreshSignal = signal<number>(0);
+  private selectedChat = signal<number | null>(null);
   refreshTrigger = this.refreshSignal.asReadonly();
 
   notifyChanged() {
