@@ -1,7 +1,7 @@
 import { inject, Injectable } from '@angular/core';
 import { UserViewModel, UserViewModelService } from './user-view-model-service';
 import { enviroment } from '../../../enviroments/enviroment';
-import { BehaviorSubject, map, of, switchMap, tap } from 'rxjs';
+import { map, of, switchMap, tap } from 'rxjs';
 import { HttpClient } from '@angular/common/http';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Auth } from './auth';

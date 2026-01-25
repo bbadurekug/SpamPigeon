@@ -95,11 +95,11 @@
                             @if (shouldRepeat(message.id)) {
                                 <div class="message-single-side-date">{{ message.createdAt | date: 'HH.mm' }}</div>
                             } @else {
-                                @if ( message.authorId == 1 ) {
-                                    <img class="message-single-side-picture" [src]="user1Resource.value()?.imageData | base64Image" alt="User Image"/>
+                                @if ( message.authorId == localUserId ) {
+                                    <img class="message-single-side-picture" [src]="localUserResource.value()?.imageData | base64Image" alt="User Image"/>
                                 }
                                 @else {
-                                    <img class="message-single-side-picture" [src]="user2Resource.value()?.imageData | base64Image" alt="User Image"/>
+                                    <img class="message-single-side-picture" [src]="chatterResource.value()?.imageData | base64Image" alt="User Image"/>
                                 }
                             }
                         </div>

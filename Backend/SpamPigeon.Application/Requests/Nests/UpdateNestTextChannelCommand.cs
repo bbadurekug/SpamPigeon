@@ -4,6 +4,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.Extensions;
+using SpamPigeon.Application.Notifications;
 using SpamPigeon.Database;
 using System;
 using System.Collections.Generic;
@@ -64,11 +65,13 @@ namespace SpamPigeon.Application.Requests.Nests
     {
         private readonly IAppDbContext _dbContext;
         private readonly IMapper _mapper;
+        private readonly IMediator _mediator;
 
-        public UpdateNestTextChannelCommandHandler(IAppDbContext dbContext, IMapper mapper)
+        public UpdateNestTextChannelCommandHandler(IAppDbContext dbContext, IMapper mapper, IMediator mediator)
         {
             _dbContext = dbContext;
             _mapper = mapper;
+            _mediator = mediator;
         }
 
         public async Task Handle(UpdateNestTextChannelCommand request, CancellationToken cancellationToken)
@@ -76,6 +79,18 @@ namespace SpamPigeon.Application.Requests.Nests
             var channel = await _dbContext.NestTextChannels.FindAsync(request.Id);
             _mapper.Map(request, channel);
             await _dbContext.SaveChangesAsync();
+
+            var nestMembers = await _dbContext.Nests.Where(x => x.Id == channel.NestId)
+                .Select(x => x.Members.Select(y => y.UserId).ToArray())
+                .FirstAsync();
+
+            var notificationData = new
+            {
+                ChannelId = channel.Id,
+                channel.NestId,
+                channel.Name
+            };
+            await _mediator.Publish(new RequestResultNotification("NestTextChannelUpdated", nestMembers, notificationData));
         }
     }
 }

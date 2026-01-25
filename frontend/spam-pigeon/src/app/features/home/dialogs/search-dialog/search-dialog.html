@@ -1,0 +1,26 @@
+<div class="page">
+  <p>Wyszukaj <span class="accent">konwersację!</span></p>
+  <form [formGroup]="searchForm" class="form-container">
+    <input type="text" placeholder="Szukaj..." formControlName="searchValue" />
+    <div class="search-bar-items-container">
+      @for( friendship of filteredFrendships() ; track friendship.friendId) {
+        <div class="search-bar-item" (click)="navigateToPrivateChat(friendship.friendId)">
+          <img class="search-bar-item-icon" [src]="friendship.user.imageData | base64Image" alt="User Icon">
+          <div class="search-bar-item-name">
+              <p>{{ friendship.user.displayedName }}</p>
+          </div>
+          <div class="search-bar-item-type">Znajomy</div>
+        </div>
+        }
+      @for (nest of filteredNests() ; track nest.id) {
+        <div class="search-bar-item" (click)="navigateToNest(nest.id)">
+          <img class="search-bar-item-icon" [src]="nest.imageData | base64Image" alt="User Icon">
+          <div class="search-bar-item-name">
+              <p>{{ nest.name }}</p>
+          </div>
+          <div class="search-bar-item-type">Gniazdko</div>
+        </div>
+      }
+    </div>
+  </form>
+</div>
