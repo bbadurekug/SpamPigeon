@@ -26,6 +26,7 @@ export class PrivateChat {
   messageEditContent = model('');
   editingMessageId = signal<number | null>(null);
   replyingMessageId = signal<number | null>(null);
+  chatterInfoStatus = signal<boolean>(true);
 
   private privateChatService = inject(PrivateChatService);
   private userService = inject(UserService);
@@ -106,8 +107,6 @@ export class PrivateChat {
     return allMessages;
   });
 
-  //TODO zoptymalizowac kod, zeby robic 2 GET'y, a nie 4
-
   localUserResource = this.userService.userDataResource(() => this.localUserId!);
   chatterResource = this.userService.userDataResource(this.chatter);
 
@@ -131,6 +130,11 @@ export class PrivateChat {
       top: div.scrollHeight
     });
   }
+
+  changeChatterInfoStatus() : void {
+    this.chatterInfoStatus.update(status => !status);
+  }
+
 
   shouldSeparate(id : number) : boolean {
 

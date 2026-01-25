@@ -1,4 +1,4 @@
-import { Component, computed, ElementRef, inject, model, signal, ViewChild, viewChild } from '@angular/core';
+import { afterEveryRender, Component, computed, effect, ElementRef, inject, model, signal, ViewChild, viewChild } from '@angular/core';
 import { NestTextChatMessage, NestTextChatService } from '../../../../core/services/nest-text-chat-service';
 import { DatePipe } from '@angular/common';
 import { IonIcon } from '@ionic/angular/standalone';
@@ -7,6 +7,7 @@ import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
 import { Auth } from '../../../../core/services/auth';
 import { Nests, NestUserViewModel } from '../../../../core/services/nests';
 import { PrivateChatService } from '../../../../core/services/private-chat-service';
+import { NestsEventsService } from '../../../../core/services/events/nests-events-service';
 
 @Component({
   selector: 'app-nest-text-chat',
@@ -21,12 +22,14 @@ export class NestTextChat {
 
   private messageEditInput = viewChild<ElementRef>('messageEditInput');
 
+  protected membersListStatus = signal<boolean>(true);
+
   private nestTextChatService = inject(NestTextChatService);
+  private nestEventsService = inject(NestsEventsService);
   private authService = inject(Auth);
   private nestsService = inject(Nests);
   private privateChatService = inject(PrivateChatService);
 
-  channelId = this.nestTextChatService.channelId;
   localUserId = this.authService.getUserId();
 
   messageContent = model('');
@@ -35,14 +38,33 @@ export class NestTextChat {
   editingMessageId = signal<number | null>(null);
   nestResource = this.nestsService.nestResource;
 
+  constructor() {
+    afterEveryRender(() => {
+      this.scrollToBottom();
+    })
+
+    effect(() => {
+      const input = this.messageEditInput();
+
+      if (input) {
+        input.nativeElement.focus();
+      }
+    })
+  }
+
+  private scrollToBottom() : void {
+    const div = this.messageChatHistory.nativeElement;
+
+    div.scrollTo({
+      top: div.scrollHeight
+    });
+  }
+
   //TODO poprawic przy wprowadzaniu signalR
 
   private messagesCache : NestTextChatMessage[] = [];
 
   messages = computed<NestTextChatMessage[]>(() => {
-
-    if (this.channelId() == null) return this.messagesCache;
-
     const nestMessages = this.nestTextChatService.nestTextChatMessagesResource.value();
 
     if (nestMessages === undefined || nestMessages === null) {
@@ -61,8 +83,12 @@ export class NestTextChat {
   });
 
   textChannelName = computed<string>(() => {
-    return this.nestResource.value()?.textChannels.find(t => t.id === this.channelId())?.name!;
+    return this.nestResource.value()?.textChannels.find(t => t.id == this.nestEventsService.selectedChannel())?.name!;
   });
+
+  changeMembersListStatus() : void {
+    this.membersListStatus.update(status => !status);
+  }
 
   shouldSeparate(id : number) : boolean {
 

@@ -1,9 +1,10 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { enviroment } from '../../../enviroments/enviroment';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
 import { NestTextChatMessageEvents } from './events/nest-text-chat-message-events';
 import { EMPTY, Observable, of, tap } from 'rxjs';
+import { NestsEventsService } from './events/nests-events-service';
 
 export interface NestTextChannel {
   id: number;
@@ -51,8 +52,9 @@ export class NestTextChatService {
 
   private http = inject(HttpClient);
   private events = inject(NestTextChatMessageEvents);
+  private nestEvenst = inject(NestsEventsService);
 
-  channelId = signal<number | null>(null);
+  private channelId = this.nestEvenst.selectedChannel;
 
   nestTextChatMessagesResource = rxResource({
     params: () => ({

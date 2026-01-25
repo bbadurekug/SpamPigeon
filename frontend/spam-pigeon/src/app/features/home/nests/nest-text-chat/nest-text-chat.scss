@@ -13,8 +13,8 @@
 }
 
 .message-screen-container {
-    width: 75%;
     height: 100%;
+    flex-grow: 1;
 
     display: flex;
     flex-direction: column;
@@ -97,51 +97,25 @@
 
     border-bottom: solid $color-primary 1px;
 
+    gap: 5px;
+
     padding: 5px;
     margin-bottom: 5px;
 }
 
 .message-initial-picture {
-    width: 15vh;
-    height: 15vh;
-    border-radius: 15vh;
+    width: 5vh;
+    height: 5vh;
 }
 
-.message-initial-displayed-name {
-    margin-top: 5px;
+.message-initial-welcome {
+    font-weight: 400;
+    font-size: xx-large;
 }
 
-.message-initial-nick-name {
-    margin-top: 5px;
+.message-initial-beginning {
     font-weight: 300;
-}
-
-.message-initial-message {
-    margin-top: 10px;
-    font-weight: 300;
-}
-
-.message-initial-common-nests {
-    display: flex;
-    flex-direction: row;
-
-    margin-top: 10px;
-    font-weight: 300;
-
-    align-items: center;
-
-    gap: 5px;
-}
-
-.message-initial-common-nests-list {
-    display: flex;
-    gap: 5px;
-}
-
-.message-initial-common-nests-list-icon {
-    width: 3vh;
-    height: 3vh;
-    border-radius: 3vh;
+    font-size: medium;
 }
 
 .message-separator {
@@ -520,13 +494,18 @@
 }
 
 .nest-members-info-container {
-    width: 25%;
     height: 100%;
+    min-width: 25%;
+    flex-shrink: 0;
 
     display: flex;
     flex-direction: column;
 
     padding: 5px;
+
+    &.hidden {
+        display: none;
+    }
 }
 
 .nest-members-info-member {

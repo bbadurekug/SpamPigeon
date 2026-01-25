@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable } from '@angular/core';
 import { enviroment } from '../../../enviroments/enviroment';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { Observable, of, tap } from 'rxjs';
@@ -76,6 +76,29 @@ export class Nests {
       if (!params.nestId || params.nestId == null) return of(null);
       return this.http.get<NestViewModel>(`${this.apiUrl}/nests/${params.nestId}`, { withCredentials: true });
     }
+  });
+
+  readonly firstChatId = computed<number | null>(() => {
+    const nestsResourceData = this.nestsResource.value();
+    
+    if (!nestsResourceData) return null;
+
+    const selectedNestResource = nestsResourceData.find(n => n.id == this.nestsEventsService.selectedNest());
+
+    if (!selectedNestResource) return null;
+
+    const nestTextChannels = selectedNestResource.textChannels;
+
+    if (!nestTextChannels) return null;
+
+    const nestTextChannelsIds = nestTextChannels.map(c => c.id).sort((a, b) => {
+        return a - b;
+      }) ?? [];
+
+    if (!nestTextChannelsIds) return null;
+
+
+    return nestTextChannelsIds[0];
   });
 
   addNest( name: string, ownerId: number | null, imageData: string | null): Observable<void> {
