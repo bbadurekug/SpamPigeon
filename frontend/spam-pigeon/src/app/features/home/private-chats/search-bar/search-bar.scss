@@ -4,6 +4,7 @@
 .search-bar-container {
     display: flex;
     align-items: center;
+    justify-content: center;
     flex: 0 0 auto;
     margin-bottom: 1vh;
     min-width: 0;
@@ -12,28 +13,41 @@
 
 .search-bar-background {
     display: flex;
-    flex-direction: row;
     align-items: center;
-    justify-content: left;
+    justify-content: center;
+    background-color: $color-background-secondary;
+    border-radius: 10px;
+    height: 5vh;
+    padding: 0 1em;
+    width: 100%;
+    box-sizing: border-box;
+    color: $color-primary;
+}
+
+.search-bar-background:hover {
     background-color: $color-surface;
-    border-radius: 3vh;
-    padding: 0.5vh 1vh;
-    height: 4vh;
-    
+    cursor: pointer;
 }
 
 .search-bar-icon {
-    color: $color-secondary;
-    width: 1.5vh;
-    height: 1.5vh;
-    margin-right: 0.5vh;
+    width: 1em;
+    height: 1em;
+    margin-left: 0.5em;
+    align-items: center;
+}
+
+.search-bar-message-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
 }
 
 .search-bar-message {
-    flex: 1;
-    color: $color-secondary;
     background: transparent;
     border: none;
     outline: none;
     font-size: 0.8em;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
 }
