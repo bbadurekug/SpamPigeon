@@ -1,9 +1,12 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Injectable, Signal, signal } from '@angular/core';
-import { Observable, tap } from 'rxjs';
+import { map, Observable, of, switchMap, tap } from 'rxjs';
 import { enviroment } from '../../../enviroments/enviroment';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { PrivateChatMessageEvents } from './private-chat-message-events';
+import { UserViewModelService } from './user-view-model-service';
+import { HomeOverview } from './home-overview';
+import { Auth } from './auth';
 
 export interface PrivateChatMessage {
   id : number;
@@ -51,6 +54,21 @@ export interface DeletePrivateChatMessageResponse {
   messageId : number
 }
 
+export interface CreatePrivateChatMessage {
+  authorId: number;
+  content: string;
+}
+
+export interface CreatePrivateChatRequest {
+  user1Id: number;
+  user2Id: number;
+  messages: CreatePrivateChatMessage[];
+}
+
+type ChatMode =
+  | { kind: 'existing'; chatId: number}
+  | { kind: 'new'; userId: number};
+
 @Injectable({
   providedIn: 'root'
 })
@@ -63,8 +81,36 @@ export class PrivateChatService {
   user1Id = signal<number>(1);
   user2Id = signal<number>(2);
 
+  chatMode = signal<ChatMode | null>(null);
+
   private http = inject(HttpClient);
   private events = inject(PrivateChatMessageEvents);
+  private userService = inject(UserViewModelService);
+  private homeOverviewService = inject(HomeOverview);
+  private auth = inject(Auth);
+
+  privateChatsResource = rxResource({
+    params: () => ({
+      userId: this.auth.getUserId(),
+      trigger: this.events.refreshTrigger()
+    }),
+
+    stream: ({ params }) => {
+      if (params.userId == null) return of([]);
+      return this.http.get<PrivateChat[]>(`${this.apiUrl}/private-chats/`, {
+        params: { user1Id: params.userId },
+        withCredentials: true
+      }).pipe(
+        map(list =>
+          list.map(c => ({
+            ...c,
+            user2Id: c.user2Id === params.userId ? c.user1Id : c.user2Id
+          }))
+        ),
+        switchMap(list => this.userService.enrichList(list, user2 => user2.user2Id))
+      );
+    }
+  })
 
   privateChatResource = () => rxResource({
     params: () => ({
@@ -88,6 +134,7 @@ export class PrivateChatService {
     }),
 
     stream: ({ params }) => {
+      if (params.userId == null) return of([]);
       return this.http.get<PrivateChatMessage[]>(`${this.apiUrl}/private-chats/messages`, {
         params: { userId: params.userId, privateChatId: params.privateChatId },
         withCredentials: true
@@ -129,6 +176,64 @@ export class PrivateChatService {
       .pipe(
         tap(() => this.events.notifyChanged())
       );
+  }
+
+  switchToPrivateChat(chatId: number, user2Id: number) : void {
+    const currentUserId = this.auth.getUserId();
+    if (currentUserId == null) return;
+    
+    this.events.changeSelectedChat(chatId);
+    this.chatId.set(chatId);
+    this.user1Id.set(currentUserId);
+    this.user2Id.set(user2Id);
+
+    this.chatMode.set({ kind: 'existing', chatId});
+
+    this.homeOverviewService.activeOverviewScreen.set("private-chat");
+  }
+
+  openOrCreateChatWith(user2Id: number) {
+    const chatId = this.getPrivateChatIdWith(user2Id);
+    if (chatId) {
+      this.switchToPrivateChat(chatId, user2Id);
+      return;
+    }
+
+    this.chatMode.set({ kind: 'new', userId: user2Id });
+    this.user2Id.set(user2Id);
+    this.user1Id.set(this.auth.getUserId()!);
+    this.chatId.set(0);
+    this.homeOverviewService.activeOverviewScreen.set("private-chat")
+  }
+
+  getPrivateChatIdWith(userId: number): number | null {
+    const chats = this.privateChatsResource.value();
+    if (!chats) return null;
+
+    const chat = chats.find(c => c.user2Id === userId);
+    return chat ? chat.id : null;
+  }
+
+  createPrivateChat(user2Id: number, firstMessageContent: string) {
+    const user1Id = this.auth.getUserId();
+    if (!user1Id) return;
+
+    const body: CreatePrivateChatRequest = {
+      user1Id,
+      user2Id,
+      messages: [
+        {
+          authorId: user1Id,
+          content: firstMessageContent
+        }
+      ]
+    };
+
+    return this.http.post<{ chatId: number }> (`${this.apiUrl}/private-chats`, body, { withCredentials: true })
+      .pipe(
+        tap(() => this.events.notifyChanged()),
+        map(res => res.chatId)
+      )
   }
 
 }
