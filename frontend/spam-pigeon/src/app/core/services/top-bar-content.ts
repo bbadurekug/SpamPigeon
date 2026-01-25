@@ -8,7 +8,7 @@ export class TopBarContent {
 
   //TODO centralny system sterowania wiadmoscia na top barze
 
-  private _topBarMessage = signal("Welcome to SpamPigeon!")
+  private _topBarMessage = signal("Witaj w SpamPigeon!");
 
   readonly topBarMessage = this._topBarMessage.asReadonly();
 
@@ -18,7 +18,7 @@ export class TopBarContent {
   }
 
   setDefaultTopBarMessage() {
-    this._topBarMessage.set("Welcome to SpamPigeon!");
+    this._topBarMessage.set("Witaj w SpamPigeon!");
   }
 
 }

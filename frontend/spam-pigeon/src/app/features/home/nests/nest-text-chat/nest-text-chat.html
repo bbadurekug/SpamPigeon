@@ -6,13 +6,20 @@
                 <p class="message-top-bar-channel-name">{{ textChannelName() }}</p>
             </div>
             <div class="message-top-bar-action">
-
-                <!--TODO dodac logike akcji na gniazdku/czacie-->
-
-                <ion-icon class="message-top-bar-icon" name="people"></ion-icon>
+                <ion-icon class="message-top-bar-icon" name="people" (click)="changeMembersListStatus()"></ion-icon>
             </div>    
         </div>
         <div class="message-chat-history" #messageChatHistory>
+            <div class="message-initial">
+                <img class="message-initial-picture" src="/assets/icons/wing.svg" alt="Nest Icon"/>
+                <div class="message-initial-welcome">
+                    Witaj w <b>{{ textChannelName() }}!</b>
+                </div>
+                <div class="message-initial-beginning">
+                    To jest początek konwersacji na kanale <b>{{ textChannelName() }}.</b>
+                </div>
+            </div>
+
             @for (message of messages(); track message.id) {
                 
                 @if (shouldSeparate(message.id)){
@@ -108,7 +115,7 @@
             @if (replyingMessageId() !== null) {
                 <div class="message-send-reply">
                     <div class="message-send-reply-info">
-                        Replying to <b>{{ getReplyedToMessageNickname(replyingMessageId()!) }}</b>
+                        Odpowiadasz <b>{{ getReplyedToMessageNickname(replyingMessageId()!) }}</b>
                     </div>
                     <div class="message-send-reply-cancel">
                         <ion-icon class="message-send-reply-cancel-icon" name="close-circle" (click)="cancelReplying()"></ion-icon>
@@ -118,7 +125,7 @@
             <div class="message-send-main">
                 <div class="message-send-send">
                     <ion-icon class="message-send-icon" name="add-circle"></ion-icon>
-                    <input #messageInput [(ngModel)]="messageContent" name="messageContent" class="message-send-send-write" placeholder="Send a message...">
+                    <input #messageInput [(ngModel)]="messageContent" name="messageContent" class="message-send-send-write" placeholder="Wyślij wiadomość...">
                 </div>
                 <div class="message-send-action">
                     <ion-icon class="message-send-icon" name="happy"></ion-icon>
@@ -129,7 +136,7 @@
             </div>   
         </form>
     </div>
-    <div class="nest-members-info-container">
+    <div class="nest-members-info-container" [class.hidden]="!membersListStatus()">
 
         <!--TODO inny kolor/ oznaczenie na podstawie roli-->
         <!--TODO kliknięcie rozwija akcje (np. napisz prywatna wiadomosc)-->
