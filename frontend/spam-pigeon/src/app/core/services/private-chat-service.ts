@@ -3,7 +3,7 @@ import { inject, Injectable, Signal, signal } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { enviroment } from '../../../enviroments/enviroment';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { PrivateChatMessageEvents } from './private-chat-message-events';
+import { PrivateChatMessageEvents } from './events/private-chat-message-events';
 
 export interface PrivateChatMessage {
   id : number;
