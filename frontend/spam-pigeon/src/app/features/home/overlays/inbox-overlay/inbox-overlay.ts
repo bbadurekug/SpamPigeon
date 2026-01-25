@@ -17,6 +17,7 @@ import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
 export class InboxOverlay implements OnInit {
   private invitationsService = inject(InvitationsService);
   protected invitationsResource = this.invitationsService.invitationsResource;
+  protected invitationsOutgoingResource = this.invitationsService.invitationsOutgoingResource;
 
   ngOnInit(): void {
     this.invitationsResource.reload();
@@ -28,5 +29,9 @@ export class InboxOverlay implements OnInit {
 
   rejectInvitationFrom(senderId: number) : void {
     this.invitationsService.rejectInvitation(senderId).subscribe();
+  }
+
+  cancelInvitationTo(receiverId: number) : void {
+    this.invitationsService.cancelInvitation(receiverId).subscribe();
   }
 }

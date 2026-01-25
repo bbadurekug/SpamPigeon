@@ -1,13 +1,20 @@
 import { Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
-import { Nests } from '../../../../core/services/nests';
-import { FriendshipsService } from '../../../../core/services/friendships';
+import { Nest, Nests } from '../../../../core/services/nests';
+import { FriendshipsService, FriendshipViewModel } from '../../../../core/services/friendships';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { startWith } from 'rxjs';
 import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
 import { HomeScreen } from '../../../../core/services/home-screen';
 import { MatDialogRef } from '@angular/material/dialog';
-import { PrivateChatService } from '../../../../core/services/private-chat-service';
+import { PrivateChat, PrivateChatService } from '../../../../core/services/private-chat-service';
+import { UserViewModel } from '../../../../core/services/user-view-model-service';
+
+
+type SearchResult =
+  | { type: 'friend'; data: FriendshipViewModel }
+  | { type: 'nest'; data: Nest }
+  | { type: 'chat'; data: PrivateChat; user: UserViewModel};
 
 @Component({
   selector: 'app-search-dialog',
@@ -26,6 +33,7 @@ export class SearchDialog implements OnInit {
 
   protected nestsResource = this.nestsService.nestsResource;
   protected friendshipsResource = this.friendshipsService.friendshipsResource;
+  protected privateChatsResource = this.privateChatsService.privateChatsResource;
 
   searchForm = this.fb.nonNullable.group({
     searchValue: '',
@@ -38,21 +46,32 @@ export class SearchDialog implements OnInit {
     { initialValue: '' }
   );
 
-  filteredFrendships = computed(() => {
+  protected searchResults = computed<SearchResult[]>(() => {
     const search = this.searchValue().toLowerCase();
 
-    return this.friendshipsResource.value()?.filter(
-      friendship => friendship.user.displayedName.toLowerCase().includes(search)
-    ) ?? [];
-  });
+    const friends = this.friendshipsResource.value() ?? [];
+    const nests = this.nestsResource.value() ?? [];
+    const chats = this.privateChatsResource.value() ?? [];
 
-  filteredNests = computed(() => {
-    const search = this.searchValue().toLowerCase();
+    const friendsResults: SearchResult[] = friends
+      .filter(f => f.user.displayedName.toLowerCase().includes(search))
+      .map(f => ({ type: 'friend', data: f }));
 
-    return this.nestsResource.value()?.filter(
-      nest => nest.name.toLowerCase().includes(search)
-    ) ?? [];
-  });
+    const nestsResults: SearchResult[] = nests
+      .filter(n => n.name.toLowerCase().includes(search))
+      .map(n => ({ type: 'nest', data: n }));
+
+    const friendIds = new Set(friends.map(f => f.friendId));
+
+    const chatResults: SearchResult[] = chats
+      .filter(c => !friendIds.has(c.user.id))
+      .filter(c => c.user.displayedName.toLowerCase().includes(search))
+      .map(c => ({ type: 'chat', data: c , user: c.user}));
+
+
+
+  return [...friendsResults, ...nestsResults, ...chatResults];
+});
 
   ngOnInit(): void {
     this.friendshipsResource.reload();
@@ -69,4 +88,27 @@ export class SearchDialog implements OnInit {
     this.dialogRef.close();
   }
 
+  handleClick(item: SearchResult) {
+  if (item.type === 'friend') {
+    this.navigateToPrivateChat(item.data.friendId);
+  } else if (item.type === 'nest') {
+    this.navigateToNest(item.data.id);
+  } else {
+    this.navigateToPrivateChat(item.user.id);
+  }
+}
+
+  getImage(item: SearchResult) {
+    if (item.type === 'nest') return item.data.imageData;
+    if (item.type == 'chat') return item.user.imageData;
+    if (item.type == 'friend') return item.data.user.imageData;
+    return
+  }
+
+  getName(item: SearchResult) {
+    if (item.type === 'nest') return item.data.name;
+    if (item.type === 'chat') return item.user.displayedName;
+    if (item.type === 'friend') return item.data.user.displayedName;
+    return
+  }
 }
