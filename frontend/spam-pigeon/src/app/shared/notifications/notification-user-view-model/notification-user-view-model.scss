@@ -1,0 +1,41 @@
+@use 'variables' as *;
+
+.notification-snackbar {
+  flex: 1;
+  background: transparent;
+  box-shadow: none;
+  border: 2px solid $color-background-primary;
+  border-radius: 12px;
+  padding: 0;
+}
+
+.notification {
+  display: flex;
+  gap: 1em;
+  align-items: flex-start;
+  background-color: $color-surface;
+}
+
+.message {
+  color: $color-primary;
+}
+
+.title {
+  color: $color-accent;
+}
+
+.avatar {
+  width: 2em;
+  height: 2em;
+  border-radius: 50%;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+}
+
+.actions {
+  display: flex;
+  gap: 0.5em;
+}

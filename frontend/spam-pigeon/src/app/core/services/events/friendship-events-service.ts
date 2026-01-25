@@ -1,9 +1,21 @@
-import { Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
+import { SignalrService } from '../signalr-service';
+import { Auth } from '../auth';
+import { NotificationService } from '../notification-service';
+import { UserViewModelService } from '../user-view-model-service';
+
+
+export interface FriendshipInvitationCreatedEvent {
+  senderId: number;
+  receiverId: number;
+  createdAt: string;
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class FriendshipEventsService {
+
   private _version = signal(0);
   private _selectedFriend = signal<number | null>(null);
 

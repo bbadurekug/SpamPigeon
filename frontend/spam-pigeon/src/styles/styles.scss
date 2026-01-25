@@ -76,3 +76,13 @@ body, html {
     active-indicator-color: $color-accent,
   ));
 }
+
+.mat-mdc-snack-bar-container.notification-snackbar,
+.mat-mdc-snack-bar-container.notification-snackbar .mat-mdc-snack-bar,
+.mat-mdc-snack-bar-container.notification-snackbar .mdc-snackbar__surface {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+}
+

@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { Observable, tap } from 'rxjs';
 import { enviroment } from '../../../enviroments/enviroment';
+import { SignalrService } from './signalr-service';
 
 interface LoginRequest {
   login: string;
@@ -31,19 +32,24 @@ interface LoginResponse {
 export class Auth {
   private apiUrl = enviroment.apiUrl;
 
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient);
+  private signalR = inject(SignalrService);
+
 
   login(credentials: LoginRequest): Observable<LoginResponse> {
     return this.http.post<LoginResponse>(`${this.apiUrl}/tokens`, credentials, {withCredentials: true})
       .pipe(tap(
         response => {
-          sessionStorage.setItem("userId", response.userId.toString())
-      })
+          sessionStorage.setItem("userId", response.userId.toString());
+      }),
     );
   }
 
   register(credentials: RegisterRequest): Observable<any> {
-    return this.http.post(`${this.apiUrl}/users`, credentials);
+    return this.http.post(`${this.apiUrl}/users`, credentials)
+      .pipe(
+        tap(() => this.signalR.stopConnection())
+      );
   }
 
   getUserId(): number | null {
