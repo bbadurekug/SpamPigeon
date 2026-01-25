@@ -60,7 +60,7 @@ export class SettingsModal implements OnInit {
       email: user.email,
       bio: user.bio,
       gender: user.gender,
-      dateOfBirth: user.dateOfBirth ? user.dateOfBirth.substring(0, 10) : null
+      dateOfBirth: user.dateOfBirth ? user.dateOfBirth.substring(0, 10) : ''
     });
 
     this.previewImageData = user.imageData;
@@ -83,9 +83,14 @@ export class SettingsModal implements OnInit {
 
     for (const field of fields) {
       const newValue = formValue[field as keyof typeof formValue];
-      const oldValue = user[field as keyof typeof user];
 
-      if (newValue !== oldValue) {
+      if (newValue !== undefined) {
+
+        if (field === 'dateOfBirth' && newValue) {
+          payload.dateOfBirth = new Date(newValue + 'T00:00:00Z').toISOString();
+          continue;
+        }
+
         payload[field] = newValue as any;
       }
     }
@@ -123,9 +128,11 @@ export class SettingsModal implements OnInit {
     this.auth.logout().subscribe({
       next: () => {
         this.finishLogout();
+        window.location.reload();
       },
       error: () => {
         this.finishLogout();
+        window.location.reload();
       }
     });
   }

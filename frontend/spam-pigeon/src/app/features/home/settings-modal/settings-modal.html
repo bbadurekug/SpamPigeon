@@ -26,14 +26,13 @@
 
           </div>
           <button class="button clickable" type="submit">Zapisz zmiany</button>
-          <button class="button clickable" type="button" (click)="onLogout()">Wyloguj</button>
+          <button class="button clickable logoutButton" type="button" (click)="onLogout()">Wyloguj</button>
         </form>
         <div class="user-info-container">
           <div class="user-info-top">
             @if (userImage || previewImageData) {
               <img class="user-avatar-preview" [src]="userImage ? previewImageUrl : (previewImageData | base64Image)"/>
-            }
-            @if (!previewImageData) {
+            } @else {
               <img class="user-avatar-preview" [src]="null | base64Image">
             }
           </div>

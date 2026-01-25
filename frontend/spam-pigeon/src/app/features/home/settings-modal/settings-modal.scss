@@ -166,6 +166,10 @@ label {
     border: 3px solid $color-accent;
 }
 
+.logoutButton {
+  background-color: $color-warning;
+}
+
 textarea {
   resize: none;
   height: 6em;
