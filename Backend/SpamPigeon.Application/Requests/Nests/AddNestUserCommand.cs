@@ -3,6 +3,7 @@ using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.Extensions;
+using SpamPigeon.Application.Notifications;
 using SpamPigeon.Database;
 using SpamPigeon.Database.Models;
 using System;
@@ -56,24 +57,30 @@ namespace SpamPigeon.Application.Requests.Nests
     public class AddNestUserCommandHandler : IRequestHandler<AddNestUserCommand>
     {
         private readonly IAppDbContext _dbContext;
+        private readonly IMediator _mediator;
 
-        public AddNestUserCommandHandler(IAppDbContext dbContext)
+        public AddNestUserCommandHandler(IAppDbContext dbContext, IMediator mediator)
         {
             _dbContext = dbContext;
+            _mediator = mediator;
         }
 
         public async Task Handle(AddNestUserCommand request, CancellationToken cancellationToken)
         {
             var nest = await _dbContext.Nests.Include(x => x.Members).FirstAsync(x => x.JoinCode == request.JoinCode);
 
-            nest.Members.Add(new NestUser 
-            { 
+            var newUser = new NestUser
+            {
                 NestId = nest.Id,
                 UserId = request.UserId,
                 JoinedAt = DateTime.UtcNow
-            });
+            };
+            nest.Members.Add(newUser);
 
             await _dbContext.SaveChangesAsync();
+
+            var nestMembers = nest.Members.Select(x => x.UserId).ToArray();
+            await _mediator.Publish(new RequestResultNotification("NestUserAdded", nestMembers, newUser));
         }
     }
 }
