@@ -42,6 +42,13 @@ namespace SpamPigeon.WebAPI.Controllers
             return Ok(new { userId = id });
         }
 
+        [HttpPut]
+        public async Task<IActionResult> UpdateUser([FromBody] UpdateUserCommand command)
+        {
+            await _mediator.Send(command);
+            return Ok();
+        }
+
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteUser([FromRoute] long id)
         {

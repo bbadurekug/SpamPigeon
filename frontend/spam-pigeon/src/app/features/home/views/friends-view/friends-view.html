@@ -3,7 +3,7 @@
 
   <header class="friendships-header">Znajomi</header>
 
-  <div class="friendships-body"> 
+  <div class="friendships-body">
     @if (friendshipsResource.isLoading()) {
       <div class="spinner-container">
         <mat-spinner></mat-spinner>
@@ -19,10 +19,10 @@
 
     @else {
       @for (friendship of friendshipsResource.value(); track friendship.user.id) {
-        <app-friendship-item-component [friendship]="friendship" (deleteFriend)="onDeleteFriend($event)"/>
+        <app-friendship-item-component [friendship]="friendship" (deleteFriend)="onDeleteFriend($event)" (switchChat)="onNavigateToPrivateChat($event)"/>
       }
     }
-  
+
   </div>
 
 

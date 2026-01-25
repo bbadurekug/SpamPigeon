@@ -1,25 +1,34 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, OnInit } from '@angular/core';
+import { FriendshipEventsService } from '../../../../core/services/events/friendship-events-service';
+import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
 import { PrivateChatService } from '../../../../core/services/private-chat-service';
-import { HomeOverview } from '../../../../core/services/home-overview';
+import { PrivateChatMessageEvents } from '../../../../core/services/private-chat-message-events';
 
 @Component({
   selector: 'app-message-bar',
-  imports: [],
+  imports: [Base64ImagePipe],
   templateUrl: './message-bar.html',
   styleUrl: './message-bar.scss'
 })
-export class MessageBar {
-
+export class MessageBar implements OnInit{
   private privateChatService = inject(PrivateChatService);
-  private homeOverviewService = inject(HomeOverview);
+  private privateChatEvents = inject(PrivateChatMessageEvents);
 
-  switchToPrivateChat(chatId: number, user1Id: number, user2Id: number) : void {
-    this.privateChatService.chatId.set(chatId);
-    //kolejnosc user'ow jest obojetna - komponent sam wybiera, ktory user jest local user'em
-    this.privateChatService.user1Id.set(user1Id);
-    this.privateChatService.user2Id.set(user2Id);
+  protected chatsResource = this.privateChatService.privateChatsResource;
+  protected selectedChatId = this.privateChatEvents.selectedChat;
 
-    this.homeOverviewService.activeOverviewScreen.set("private-chat");
+  ngOnInit() : void {
+    this.chatsResource.reload();
+  }
+
+  selectChatWith(friendId: number) : void {
+    const chatId = this.privateChatService.getPrivateChatIdWith(friendId)
+    this.privateChatEvents.changeSelectedChat(chatId);
+  }
+
+  switchToPrivateChat(chatId: number, user2Id: number) : void {
+    this.selectChatWith(user2Id);
+    this.privateChatService.switchToPrivateChat(chatId, user2Id)
   }
 
 }

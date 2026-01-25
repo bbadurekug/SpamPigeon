@@ -13,6 +13,7 @@ import { Base64ImagePipe } from "../../../../../shared/pipes/base64-image-pipe";
 export class FriendshipItemComponent {
   @Input({ required: true }) friendship!: FriendshipViewModel;
   @Output() deleteFriend = new EventEmitter<number>();
+  @Output() switchChat = new EventEmitter<number>();
 
   optsOverlayOpen = false;
 
@@ -27,5 +28,9 @@ export class FriendshipItemComponent {
   onDeleteFriendClick() {
     this.deleteFriend.emit(this.friendship.user.id);
     this.optsOverlayOpen = false;
+  }
+
+  onNavigateToPrivateChatClick() {
+    this.switchChat.emit(this.friendship.user.id);
   }
 }
