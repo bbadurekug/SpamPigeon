@@ -6,6 +6,7 @@ import { FormsModule } from '@angular/forms';
 import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
 import { Auth } from '../../../../core/services/auth';
 import { Nests, NestUserViewModel } from '../../../../core/services/nests';
+import { PrivateChatService } from '../../../../core/services/private-chat-service';
 
 @Component({
   selector: 'app-nest-text-chat',
@@ -23,6 +24,7 @@ export class NestTextChat {
   private nestTextChatService = inject(NestTextChatService);
   private authService = inject(Auth);
   private nestsService = inject(Nests);
+  private privateChatService = inject(PrivateChatService);
 
   channelId = this.nestTextChatService.channelId;
   localUserId = this.authService.getUserId();
@@ -181,6 +183,10 @@ export class NestTextChat {
 
   deleteMessage(messageId: number) : void {
     this.nestTextChatService.deleteNestTextChatMessage(messageId).subscribe();
+  }
+
+  onNavigateToPrivateChat(userId: number) {
+    this.privateChatService.openOrCreateChatWith(userId);
   }
 
 }

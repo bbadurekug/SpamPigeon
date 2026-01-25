@@ -7,6 +7,7 @@ import { PrivateChatMessageEvents } from './private-chat-message-events';
 import { UserViewModelService } from './user-view-model-service';
 import { HomeOverview } from './home-overview';
 import { Auth } from './auth';
+import { HomeScreen } from './home-screen';
 
 export interface PrivateChatMessage {
   id : number;
@@ -87,6 +88,7 @@ export class PrivateChatService {
   private events = inject(PrivateChatMessageEvents);
   private userService = inject(UserViewModelService);
   private homeOverviewService = inject(HomeOverview);
+  private homeScreen = inject(HomeScreen);
   private auth = inject(Auth);
 
   privateChatsResource = rxResource({
@@ -181,14 +183,14 @@ export class PrivateChatService {
   switchToPrivateChat(chatId: number, user2Id: number) : void {
     const currentUserId = this.auth.getUserId();
     if (currentUserId == null) return;
-    
+
     this.events.changeSelectedChat(chatId);
     this.chatId.set(chatId);
     this.user1Id.set(currentUserId);
     this.user2Id.set(user2Id);
 
     this.chatMode.set({ kind: 'existing', chatId});
-
+    this.homeScreen.activeScreen.set("overview");
     this.homeOverviewService.activeOverviewScreen.set("private-chat");
   }
 
@@ -203,6 +205,7 @@ export class PrivateChatService {
     this.user2Id.set(user2Id);
     this.user1Id.set(this.auth.getUserId()!);
     this.chatId.set(0);
+    this.homeScreen.activeScreen.set("overview");
     this.homeOverviewService.activeOverviewScreen.set("private-chat")
   }
 

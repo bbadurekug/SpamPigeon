@@ -10,11 +10,11 @@
                 <!--TODO dodac logike akcji na gniazdku/czacie-->
 
                 <ion-icon class="message-top-bar-icon" name="people"></ion-icon>
-            </div>    
+            </div>
         </div>
         <div class="message-chat-history" #messageChatHistory>
             @for (message of messages(); track message.id) {
-                
+
                 @if (shouldSeparate(message.id)){
                     <div class="message-separator">
                         <div class="message-separator-text">
@@ -55,7 +55,7 @@
                                 <div class="message-single-content-info">
                                     <div class="message-single-content-name">
                                         {{ nestUsersMap().get(message.authorId)?.displayedName }}
-                                    </div> 
+                                    </div>
                                     <div class="message-single-content-date">
                                         {{ message.createdAt | date: 'dd.MM.yyyy HH:mm' }}
                                     </div>
@@ -80,14 +80,14 @@
                     </div>
                     <div class="message-single-action">
                         <div class="message-single-action-bar">
-                            
+
                             <div class="message-single-action-bar-respond">
                                 <ion-icon class="message-single-action-bar-icon" name="return-up-back" (click)="replyToMessage(message.id)"></ion-icon>
                             </div>
-                            @if (message.authorId === localUserId) {    
+                            @if (message.authorId === localUserId) {
                                 <div class="message-single-action-bar-edit">
                                     <ion-icon class="message-single-action-bar-icon" name="pencil" (click)="setEditingMessage(message.id, message.content)"></ion-icon>
-                                </div> 
+                                </div>
                             }
 
                             <!--TODO dodac 'czy jestes pewien' modal-->
@@ -98,7 +98,7 @@
                                 </div>
                             }
                         </div>
-                    </div>   
+                    </div>
                 </div>
             }
 
@@ -125,8 +125,8 @@
                     <button type="submit" class="message-send-icon-wrapper">
                         <ion-icon class="message-send-icon" name="send"></ion-icon>
                     </button>
-                </div> 
-            </div>   
+                </div>
+            </div>
         </form>
     </div>
     <div class="nest-members-info-container">
@@ -134,9 +134,9 @@
         <!--TODO inny kolor/ oznaczenie na podstawie roli-->
         <!--TODO kliknięcie rozwija akcje (np. napisz prywatna wiadomosc)-->
         <!--TODO dodac podzial na online i offline-->
-        
+
         @for (member of this.nestResource.value()?.members;; track member.userId) {
-            <div class="nest-members-info-member">
+            <div class="nest-members-info-member" (click)="onNavigateToPrivateChat(member.userId)">
                 <img class="nest-members-info-member-picture" [src]="member.imageData| base64Image" alt="User Image"/>
                 <div class="nest-members-info-member-name">
                     {{ member.displayedName }}
