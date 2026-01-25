@@ -61,7 +61,7 @@ namespace SpamPigeon.Application.Requests.Friendships
             _dbContext.FriendshipInvitations.Remove(invitation);
 
             var users = new long[] { newFriendship.UserId, newFriendship.FriendId };
-            await _mediator.Publish(new RequestResultNotification("FriendshipInvitationCreated", users, newFriendship));
+            await _mediator.Publish(new RequestResultNotification("FriendshipInvitationApproved", users, newFriendship));
 
             await _dbContext.SaveChangesAsync();
         }
