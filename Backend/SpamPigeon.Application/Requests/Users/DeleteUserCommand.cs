@@ -33,11 +33,13 @@ namespace SpamPigeon.Application.Requests.Users
     {
         private readonly IAppDbContext _dbContext;
         private readonly IMediator _mediator;
+        private readonly IAuthenticatedUserContext _userContext;
 
-        public DeleteUserCommandHandler(IAppDbContext dbContext, IMediator mediator)
+        public DeleteUserCommandHandler(IAppDbContext dbContext, IMediator mediator, IAuthenticatedUserContext userContext)
         {
             _dbContext = dbContext;
             _mediator = mediator;
+            _userContext = userContext;
         }
 
         public async Task Handle(DeleteUserCommand request, CancellationToken cancellationToken)
@@ -46,7 +48,8 @@ namespace SpamPigeon.Application.Requests.Users
             _dbContext.Users.Remove(user);
             await _dbContext.SaveChangesAsync();
 
-            await _mediator.Send(new DeleteTokenCommand());
+            if (_userContext.UserId == request.Id)
+                await _mediator.Send(new DeleteTokenCommand());
         }
     }
 }
