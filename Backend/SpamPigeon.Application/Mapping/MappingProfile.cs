@@ -20,7 +20,6 @@ namespace SpamPigeon.Application.Mapping
     {
         public MappingProfile()
         {
-            CreateMap<User, UserPreviewDTO>();
             CreateMap<User, UserDTO>();
             CreateMap<CreateUserCommand, User>();
             CreateMap<UpdateUserCommand, User>();
