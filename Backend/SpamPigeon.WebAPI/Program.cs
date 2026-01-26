@@ -69,8 +69,8 @@ builder.Services.AddAuthentication(options =>
     {
         OnMessageReceived = context =>
         {
-            if (context.Request.Cookies.ContainsKey("access-token-cookie"))
-                context.Token = context.Request.Cookies["access-token-cookie"];
+            if (context.Request.Cookies.ContainsKey(authorizationConfig.TokenCookieName))
+                context.Token = context.Request.Cookies[authorizationConfig.TokenCookieName];
 
             return Task.CompletedTask;
         }

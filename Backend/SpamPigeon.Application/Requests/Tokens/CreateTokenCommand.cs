@@ -72,7 +72,7 @@ namespace SpamPigeon.Application.Requests.Tokens
             var tokenHandler = new JwtSecurityTokenHandler();
             var token = tokenHandler.WriteToken(jwtSecurityToken);
 
-            _contextAccessor.HttpContext.Response.Cookies.Append("access-token-cookie", token, new CookieOptions
+            _contextAccessor.HttpContext.Response.Cookies.Append(_authorizationConfig.TokenCookieName, token, new CookieOptions
             {
                 HttpOnly = true,
                 Secure = false, // TODO: użyj secure mode gdy aplikacja będzie chodzić na https
