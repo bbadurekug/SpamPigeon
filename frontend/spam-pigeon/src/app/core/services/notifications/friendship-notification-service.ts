@@ -1,10 +1,22 @@
-import { inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable } from '@angular/core';
 import { SignalrService } from '../signalr-service';
 import { Auth } from '../auth';
 import { NotificationService } from '../notification-service';
 import { UserViewModelService } from '../user-view-model-service';
-import { FriendshipEventsService, FriendshipInvitationCreatedEvent } from '../events/friendship-events-service';
+import { FriendshipEventsService } from '../events/friendship-events-service';
 import { InvitationsService } from '../invitations';
+
+export interface FriendshipInvitationCreatedEvent {
+  senderId: number;
+  receiverId: number;
+  createdAt: string;
+}
+
+export interface FriendshipInvitationApprovedEvent {
+  userId: number;
+  friendId: number;
+  createdAt: string;
+}
 
 @Injectable({
   providedIn: 'root',
@@ -22,6 +34,10 @@ export class FriendshipNotificationService {
     this.signalR.on<FriendshipInvitationCreatedEvent>(
       'FriendshipInvitationCreated',
       (data) => this.handleInvitation(data)
+    );
+    this.signalR.on<FriendshipInvitationApprovedEvent>(
+      'FriendshipInvitationApproved',
+      (data) => this.handleInvitationApproved(data)
     );
   }
 
@@ -41,5 +57,21 @@ export class FriendshipNotificationService {
         ]
       });
     });
+  }
+  
+  private handleInvitationApproved(data: FriendshipInvitationApprovedEvent) {
+    this.events.notifyDataChange();
+
+    if (data.userId !== this.auth.getUserId()) return;
+
+    this.userService.getUser(data.friendId).subscribe(user => {
+      this.notification.show({
+        title: 'Zaakceptowane Twoje zaproszenie',
+        message: `${user.displayedName} zaakceptował Twoje zaproszenie do znajomych!`,
+        actions : [
+          {label: 'OK', action: () => this.notification.dismiss()}
+        ]
+      })
+    })
   }
 }

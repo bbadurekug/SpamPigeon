@@ -2,16 +2,9 @@ import { Component, inject, Inject } from '@angular/core';
 import { MAT_SNACK_BAR_DATA, MatSnackBarRef } from '@angular/material/snack-bar';
 import { Base64ImagePipe } from "../../pipes/base64-image-pipe";
 import { MatAnchor } from "@angular/material/button";
+import { NotificationPayload } from '../../../core/services/notification-service';
 
-export interface NotificationPayload {
-  title?: string;
-  message: string;
-  imageData?: string;
-  actions?: Array<{
-    label: string;
-    action: () => void;
-  }>;
-}
+
 
 @Component({
   selector: 'app-notification-user-view-model',

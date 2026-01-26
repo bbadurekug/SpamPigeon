@@ -1,12 +1,11 @@
 <div class="notification">
-  @if (data.imageData) {
-    <img class="avatar" [src]="data.imageData | base64Image">
-  }
+  <img class="avatar" [src]="data.imageData | base64Image">
 
   <div class="content">
     @if (data.title) {
       <strong class="title">{{ data.title }}</strong>
     }
+
     <p class="message">{{ data.message }}</p>
 
     <div class="actions">
@@ -17,5 +16,4 @@
       }
     </div>
   </div>
-
 </div>

@@ -1,41 +1,39 @@
 @use 'variables' as *;
 
-.notification-snackbar {
-  flex: 1;
-  background: transparent;
-  box-shadow: none;
-  border: 2px solid $color-background-primary;
-  border-radius: 12px;
-  padding: 0;
-}
-
 .notification {
   display: flex;
   gap: 1em;
-  align-items: flex-start;
+  align-items: center;
   background-color: $color-surface;
-}
-
-.message {
-  color: $color-primary;
-}
-
-.title {
-  color: $color-accent;
+  padding: 1em;
 }
 
 .avatar {
-  width: 2em;
-  height: 2em;
+  width: 3em;
+  height: 3em;
   border-radius: 50%;
+  flex-shrink: 0;
 }
 
 .content {
   display: flex;
   flex-direction: column;
+  gap: 0.25em;
+}
+
+.title {
+  color: $color-accent;
+  font-weight: 600;
+}
+
+.message {
+  color: $color-primary;
+  margin: 0;
 }
 
 .actions {
   display: flex;
   gap: 0.5em;
+  margin-top: 0.25em;
 }
+

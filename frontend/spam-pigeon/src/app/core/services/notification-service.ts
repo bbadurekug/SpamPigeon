@@ -1,6 +1,17 @@
 import { Injectable } from '@angular/core';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import { NotificationPayload, NotificationUserViewModel } from '../../shared/notifications/notification-user-view-model/notification-user-view-model';
+import { NotificationUserViewModel } from '../../shared/notifications/notification-user-view-model/notification-user-view-model';
+
+export interface NotificationPayload {
+  title?: string;
+  message: string;
+  imageData?: string;
+  actions?: Array<{
+    label: string;
+    action: () => void;
+  }>;
+  
+}
 
 @Injectable({ providedIn: 'root' })
 export class NotificationService {
@@ -9,10 +20,14 @@ export class NotificationService {
   show(payload: NotificationPayload) {
     this.snackBar.openFromComponent(NotificationUserViewModel, {
       data: payload,
-      duration: 80000,
+      duration: 8000,
       horizontalPosition: 'right',
       verticalPosition: 'bottom',
-      panelClass: 'notification-snackbar'
+      panelClass: 'notification-snackbar',
     })
+  }
+
+  dismiss() {
+    this.snackBar.dismiss();
   }
 }
