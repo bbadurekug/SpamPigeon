@@ -20,8 +20,8 @@ using System.Text;
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-var webApiProjectAssembly = Assembly.Load("SpamPigeon.WebAPI");
-var applicationProjectAssembly = Assembly.Load("SpamPigeon.Application");
+var currentProjectAssembly = typeof(Program).Assembly;
+var applicationProjectAssembly = typeof(AuthorizationConfig).Assembly;
 const string defaultCorsPolicyName = "AllowAll";
 
 var authorizationConfig = builder.Configuration.GetSection("AuthorizationConfig").Get<AuthorizationConfig>();
@@ -31,11 +31,7 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
 builder.Services.AddScoped<IAppDbContext, AppDbContext>();
 
 builder.Services.AddControllers();
-builder.Services.AddMediatR(cfg => 
-{ 
-    cfg.RegisterServicesFromAssembly(webApiProjectAssembly); 
-    cfg.RegisterServicesFromAssembly(applicationProjectAssembly); 
-});
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(currentProjectAssembly, applicationProjectAssembly));
 builder.Services.AddValidatorsFromAssembly(applicationProjectAssembly);
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
 builder.Services.AddAutoMapper(applicationProjectAssembly);
