@@ -227,22 +227,6 @@ namespace SpamPigeon.Database.Migrations
                     b.ToTable("PrivateChatMessages");
                 });
 
-            modelBuilder.Entity("SpamPigeon.Database.Models.Test", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<string>("SomeValue")
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Tests");
-                });
-
             modelBuilder.Entity("SpamPigeon.Database.Models.User", b =>
                 {
                     b.Property<long>("Id")
