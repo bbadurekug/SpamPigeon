@@ -10,6 +10,7 @@ using System.Threading.Tasks;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.Extensions;
+using SpamPigeon.Application.Requests.Tokens;
 
 namespace SpamPigeon.Application.Requests.Users
 {
@@ -31,10 +32,12 @@ namespace SpamPigeon.Application.Requests.Users
     public class DeleteUserCommandHandler : IRequestHandler<DeleteUserCommand>
     {
         private readonly IAppDbContext _dbContext;
+        private readonly IMediator _mediator;
 
-        public DeleteUserCommandHandler(IAppDbContext dbContext)
+        public DeleteUserCommandHandler(IAppDbContext dbContext, IMediator mediator)
         {
             _dbContext = dbContext;
+            _mediator = mediator;
         }
 
         public async Task Handle(DeleteUserCommand request, CancellationToken cancellationToken)
@@ -42,6 +45,8 @@ namespace SpamPigeon.Application.Requests.Users
             var user = await _dbContext.Users.FindAsync(request.Id);
             _dbContext.Users.Remove(user);
             await _dbContext.SaveChangesAsync();
+
+            await _mediator.Send(new DeleteTokenCommand());
         }
     }
 }
