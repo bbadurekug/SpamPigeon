@@ -39,7 +39,7 @@ body {
 body, html {
   font-family: 'Inter', sans-serif;
   font-size: 1vw;
-  line-height: 1.2px;
+  line-height: 1.4;
   color: $color-primary;
   margin: 0;
   padding: 0;
@@ -87,3 +87,7 @@ body, html {
   border-radius: 10px;
 }
 
+.notification-snackbar {
+  width: clamp(200px, 20%, 300px); 
+  margin: 0 auto;
+}

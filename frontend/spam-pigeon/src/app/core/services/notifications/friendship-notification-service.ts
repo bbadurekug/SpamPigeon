@@ -18,6 +18,16 @@ export interface FriendshipInvitationApprovedEvent {
   createdAt: string;
 }
 
+export interface FriendshipInvitationDeletedEvent {
+  senderId: number;
+  receiverId: number;
+}
+
+export interface FriendshipDeletedEvent {
+  userId: number;
+  friendId: number;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -39,6 +49,14 @@ export class FriendshipNotificationService {
       'FriendshipInvitationApproved',
       (data) => this.handleInvitationApproved(data)
     );
+    this.signalR.on<FriendshipInvitationDeletedEvent>(
+      'FriendshipInvitationDeleted',
+      (data) => this.events.notifyDataChange()
+    );
+    this.signalR.on<FriendshipDeletedEvent>(
+      'FriendshipDeleted',
+      (data) => this.events.notifyDataChange()
+    )
   }
 
   private handleInvitation(data: FriendshipInvitationCreatedEvent) {
@@ -58,7 +76,7 @@ export class FriendshipNotificationService {
       });
     });
   }
-  
+
   private handleInvitationApproved(data: FriendshipInvitationApprovedEvent) {
     this.events.notifyDataChange();
 

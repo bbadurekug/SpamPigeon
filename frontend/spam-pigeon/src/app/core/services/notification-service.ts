@@ -10,7 +10,7 @@ export interface NotificationPayload {
     label: string;
     action: () => void;
   }>;
-  
+
 }
 
 @Injectable({ providedIn: 'root' })
@@ -20,7 +20,7 @@ export class NotificationService {
   show(payload: NotificationPayload) {
     this.snackBar.openFromComponent(NotificationUserViewModel, {
       data: payload,
-      duration: 8000,
+      duration: 80000,
       horizontalPosition: 'right',
       verticalPosition: 'bottom',
       panelClass: 'notification-snackbar',
