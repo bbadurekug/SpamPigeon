@@ -2,10 +2,11 @@ import { Component, inject, OnInit } from '@angular/core';
 import { Channels } from '../../../../core/services/channels';
 import { MatDialogRef } from '@angular/material/dialog';
 import { FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
+import { IonIcon } from '@ionic/angular/standalone';
 
 @Component({
   selector: 'app-settings-channel-dialog',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, IonIcon],
   templateUrl: './settings-channel-dialog.html',
   styleUrl: './settings-channel-dialog.scss',
 })
@@ -51,5 +52,9 @@ export class SettingsChannelDialog implements OnInit {
       next: () => this.dialogRef.close(),
       error: err => console.error("Error: ", err)
     });
+  }
+
+  closeDialog() {
+    this.dialogRef.close();
   }
 }

@@ -3,10 +3,11 @@ import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
 import { MatDialogRef } from '@angular/material/dialog'
 import { InvitationsService } from '../../../../core/services/invitations';
 import { Auth } from '../../../../core/services/auth';
+import { IonIcon } from '@ionic/angular/standalone';
 
 @Component({
   selector: 'app-add-friend-dialog',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, IonIcon],
   templateUrl: './add-friend-dialog.html',
   styleUrl: './add-friend-dialog.scss'
 })
@@ -39,6 +40,10 @@ export class AddFriendDialog {
         }
       }
     });
+  }
+
+  closeDialog() {
+    this.dialogRef.close();
   }
 
 }

@@ -9,7 +9,6 @@
 
     display: flex;
     flex-direction: column;
-    overflow: hidden;
 }
 
 .dialog-page, .dialog-page * {
@@ -53,7 +52,7 @@
 .name-settings, .avatar-settings {
   display: flex;
   flex-direction: column;
-  gap: 1em;
+  gap: 0.7em;
 }
 
 .avatar-settings {
@@ -71,8 +70,8 @@
 
 .preview {
     box-sizing: border-box;
-    width: 4em;
-    height: 4em;
+    width: 3.5em;
+    height: 3.5em;
     border-radius: 10px;
 }
 
@@ -82,6 +81,6 @@
 
 .delete {
   margin: 1em;
-  background-color: red;
+  background-color: $color-warning;
 }
 

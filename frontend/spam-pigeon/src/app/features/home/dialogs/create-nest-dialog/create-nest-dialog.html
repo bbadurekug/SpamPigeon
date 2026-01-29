@@ -1,5 +1,8 @@
 <div class="page">
-  <p>Stwórz <span class="accent">gniazdko!</span></p>
+  <div class="dialog-header">
+        <h2>Stwórz <span class="accent">gniazdko!</span></h2>
+        <ion-icon class="header-icon" name="close-outline" (click)="closeDialog()"></ion-icon>
+  </div>
   <form class="form-container" (ngSubmit)="onAddNest()">
 
     <input type="text" placeholder="Nazwa gniazda" [(ngModel)]="nestName" name="nestName" required="">
