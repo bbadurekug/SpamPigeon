@@ -26,12 +26,13 @@ export class UserService {
   private auth = inject(Auth);
   private apiUrl = enviroment.apiUrl;
 
-  userDataResource = (id: () => number) => rxResource({
+  userDataResource = (id: () => number | null) => rxResource({
     params: () => ({
       id: id()
     }),
 
     stream: ({ params }) => {
+      if (id() == null) return of(null);
       return this.http.get<User>(`${this.apiUrl}/users/${params.id}`, {
         withCredentials: true
       });

@@ -8,9 +8,9 @@ import { AddNestDialog } from '../dialogs/add-nest-dialog/add-nest-dialog';
 import { HomeOverview } from '../../../core/services/home-overview';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Base64ImagePipe } from '../../../shared/pipes/base64-image-pipe';
-import { NestTextChatService } from '../../../core/services/nest-text-chat-service';
 import { NestOverview } from '../../../core/services/nest-overview';
 import { TopBarContent } from '../../../core/services/top-bar-content';
+import { PrivateChatMessageEvents } from '../../../core/services/events/private-chat-message-events';
 
 @Component({
   selector: 'app-side-bar',
@@ -29,6 +29,7 @@ export class SideBar implements OnInit {
   private homeOverview = inject(HomeOverview);
   private nestOverview = inject(NestOverview);
   private topBarContentService = inject(TopBarContent);
+  private privateChatMessageEventsService = inject(PrivateChatMessageEvents);
 
   protected nestsResource = this.nestsService.nestsResource;
   protected selectedNestId = this.nestEventsService.selectedNest;
@@ -39,11 +40,14 @@ export class SideBar implements OnInit {
 
   switchToOverviewScreen(): void {
     this.nestEventsService.changeSelectedNest(null);
+    this.nestEventsService.changeSelectedChannel(null);
+    this.privateChatMessageEventsService.changeSelectedChat(null);
     this.homeScreen.activeScreen.set("overview");
     this.homeOverview.activeOverviewScreen.set("friends");
   }
 
   swtichToNestScreen(): void {
+    this.privateChatMessageEventsService.changeSelectedChat(null);
     this.homeScreen.activeScreen.set("nest");
   }
 

@@ -14,6 +14,7 @@
 
 .message-screen-container {
     height: 100%;
+    width: 75%;
     flex-grow: 1;
 
     display: flex;
@@ -277,8 +278,6 @@
 .message-single-side {
     width: 5vh;
     height: 100%;
-
-    padding: 5px;
 
     display: flex;
     justify-content: center;

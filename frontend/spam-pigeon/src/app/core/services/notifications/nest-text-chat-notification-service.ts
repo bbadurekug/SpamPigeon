@@ -1,0 +1,103 @@
+import { inject, Injectable } from '@angular/core';
+import { SignalrService } from '../signalr-service';
+import { Auth } from '../auth';
+import { NotificationService } from '../notification-service';
+import { UserViewModelService } from '../user-view-model-service';
+import { NestTextChatMessageEvents } from '../events/nest-text-chat-message-events';
+import { NestTextChatService } from '../nest-text-chat-service';
+import { forkJoin, take } from 'rxjs';
+import { NestsEventsService } from '../events/nests-events-service';
+import { Nests } from '../nests';
+
+export interface NestUserMessageCreated {
+  id : number,
+  channelId : number,
+  authorId : number,
+  content : string,
+  createdAt : string,
+  editedAt : string | null,
+  replyToMessageId : number | null
+}
+  
+export interface NestUserMessageUpdated {
+  id : number,
+  channelId : number,
+  authorId : number,
+  content : string,
+  createdAt : string,
+  editedAt : string | null,
+  replyToMessageId : number | null
+}
+  
+export interface NestUserMessageDeleted {
+  messageOldId : number
+}
+  
+@Injectable({
+  providedIn: 'root',
+})
+
+export class NestTextChatNotificationService {
+  
+  private signalR = inject(SignalrService);
+  private auth = inject(Auth);
+  private notification = inject(NotificationService);
+  private userService = inject(UserViewModelService);
+  private nestTextChatService = inject(NestTextChatService);
+  private nestsService = inject(Nests);
+  private events = inject(NestTextChatMessageEvents);
+  private nestEvents = inject(NestsEventsService);
+  
+  constructor() {
+    this.signalR.on<NestUserMessageCreated>(
+      'NestUserMessageCreated',
+      (data) => this.handleMessageCreation(data)
+    );
+    this.signalR.on<NestUserMessageUpdated>(
+      'NestUserMessageUpdated',
+      (data) => this.handleMessageUpdate(data)
+    );
+    this.signalR.on<NestUserMessageDeleted>(
+      'NestUserMessageDeleted',
+      (data) => this.events.notifyChanged()
+    );
+  }
+  
+  private handleMessageCreation(data: NestUserMessageCreated) {
+    const userId = this.auth.getUserId();
+
+    if (!userId) return;
+
+    const nests = this.nestsService.nestsResource.value();
+
+    if (!nests) return;
+
+    if (!nests.find(pc => pc.members.find(m => m.userId == userId))) return;
+
+    this.events.notifyChanged();
+    
+    if (data.channelId != this.nestEvents.selectedChannel()){
+      forkJoin({
+        channel: this.nestTextChatService.nestTextChatResource(data.channelId).pipe(take(1)),
+        user: this.userService.getUser(data.authorId).pipe(take(1))
+      }).subscribe({
+        next: ({ channel, user }) => {
+          this.notification.show({
+            title: `${user.displayedName} (${channel.name}, kanał tekstowy)`,
+            message: data.content,
+            imageData: user.imageData,
+            actions: [
+              { label: 'Przejdź do wiadomości', action: () => this.nestTextChatService.switchToTextChat(channel.nestId, channel.id) }
+            ]
+          });
+        },   
+      });
+    }
+  }
+  
+  private handleMessageUpdate(data: NestUserMessageUpdated) { 
+    if (data.channelId !== this.nestEvents.selectedChannel()) return;
+    
+    this.events.notifyChanged();
+  }
+}
