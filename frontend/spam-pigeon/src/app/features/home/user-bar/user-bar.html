@@ -1,7 +1,7 @@
 <div class="user-bar-container">
     <div class="user-bar-background">
         <div class="user-bar-user">
-            <img class="user-bar-user-icon" [src]="currentUserResource.value()?.imageData | base64Image" alt="User Icon">
+            <img class="user-bar-user-icon rounded" [src]="currentUserResource.value()?.imageData | base64Image" alt="User Icon">
             <div class="user-bar-user-name">
                 <p>{{ currentUserResource.value()?.displayedName }}</p>
             </div>
