@@ -7,7 +7,7 @@
 
     <input type="text" placeholder="Login/e-mail" formControlName="login">
     <input type="password" placeholder="Hasło" formControlName="password">
-    <button class="button clickable" type="submit">Zaloguj</button>
+    <button class="button clickable" type="submit" (click)="notificationService.unlockAudio()">Zaloguj</button>
 
     @if (errorMessage()) {
       <p class="error-message"> {{ errorMessage() }}</p>

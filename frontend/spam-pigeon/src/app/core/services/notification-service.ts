@@ -17,15 +17,32 @@ export interface NotificationPayload {
 export class NotificationService {
   constructor(private snackBar: MatSnackBar) {}
 
+  private audio = new Audio('/assets/sounds/notification.mp3');
+
   show(payload: NotificationPayload) {
+    this.playSound();
     this.snackBar.openFromComponent(NotificationUserViewModel, {
       data: payload,
-      duration: 80000,
+      duration: 6000,
       horizontalPosition: 'right',
       verticalPosition: 'bottom',
       panelClass: 'notification-snackbar',
     })
   }
+
+  playSound() {
+    this.audio.currentTime = 0;
+    this.audio.volume = 0.3;
+    this.audio.play().catch(() => {
+
+    })
+  }
+
+  unlockAudio() {
+  this.audio.play()
+    .then(() => this.audio.pause())
+    .catch(() => {});
+}
 
   dismiss() {
     this.snackBar.dismiss();

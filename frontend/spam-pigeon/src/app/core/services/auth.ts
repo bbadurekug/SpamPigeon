@@ -41,6 +41,7 @@ export class Auth {
       .pipe(tap(
         response => {
           sessionStorage.setItem("userId", response.userId.toString());
+          this.signalR.startConnection();
       }),
     );
   }
@@ -56,6 +57,7 @@ export class Auth {
     return this.http.delete(`${this.apiUrl}/tokens`, { withCredentials: true })
     .pipe(tap(() => {
       sessionStorage.removeItem("userId");
+      this.signalR.stopConnection();
     }));
   }
 

@@ -1,4 +1,4 @@
-import { Component, inject, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialogModule } from '@angular/material/dialog';
 import { RouterOutlet } from '@angular/router';
@@ -6,6 +6,7 @@ import { addIcons } from 'ionicons';
 import { enviroment } from '../enviroments/enviroment';
 import { closeOutline, arrowBackOutline, arrowForwardOutline, mailOutline, save, addCircle, add, checkmarkCircle, closeCircle, ellipsisVertical, settings, personAdd, call, videocam, send, happy, pencil, trash, returnUpBack, chevronForward, mic, headset, people, person } from 'ionicons/icons';
 import { SignalrService } from './core/services/signalr-service';
+import { Auth } from './core/services/auth';
 
 addIcons({
   'close-outline': closeOutline,
@@ -44,13 +45,20 @@ addIcons({
   `,
   styles: [],
 })
-export class App {
+export class App implements OnInit{
 
   protected readonly title = signal('spam-pigeon');
-
+  private auth = inject(Auth);
   private signalR = inject(SignalrService)
 
-  constructor() {
+
+  ngOnInit(): void {
+    if (this.auth.getUserId()) {
+      this.startConnection();
+    }
+  }
+
+  startConnection() {
     this.signalR.startConnection()
       .catch(err => console.error('SignalR connection error', err))
   }
