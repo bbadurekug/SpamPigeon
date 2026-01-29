@@ -16,9 +16,17 @@
 .nest-app-sidebar-container {
     display: flex;
     flex-direction: column;
-    flex: 0 0 15%;
+    flex: 0 0 15vw;
     gap: 1vh;
     box-sizing: border-box;
     padding: 0;
     align-items: stretch;
+}
+
+.nest-body {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+    min-width: 0;
 }
