@@ -10,7 +10,6 @@ namespace SpamPigeon.Database
 {
     public class AppDbContext : DbContext, IAppDbContext
     {
-        public DbSet<Test> Tests { get; set; }
         public DbSet<User> Users { get; set; }
         public DbSet<Friendship> Friendships { get; set; }
         public DbSet<FriendshipInvitation> FriendshipInvitations { get; set; }

@@ -2,6 +2,7 @@
 using MediatR;
 using Microsoft.AspNetCore.Http;
 using SpamPigeon.Application.Authentication;
+using SpamPigeon.Application.Common;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -27,15 +28,17 @@ namespace SpamPigeon.Application.Requests.Tokens
     public class DeleteTokenCommandHandler : IRequestHandler<DeleteTokenCommand>
     {
         private readonly IHttpContextAccessor _contextAccessor;
+        private readonly AuthorizationConfig _authorizationConfig;
 
-        public DeleteTokenCommandHandler(IHttpContextAccessor contextAccessor)
+        public DeleteTokenCommandHandler(IHttpContextAccessor contextAccessor, AuthorizationConfig authorizationConfig)
         {
             _contextAccessor = contextAccessor;
+            _authorizationConfig = authorizationConfig;
         }
 
         public Task Handle(DeleteTokenCommand request, CancellationToken cancellationToken)
         {
-            _contextAccessor.HttpContext.Response.Cookies.Delete("access-token-cookie");
+            _contextAccessor.HttpContext.Response.Cookies.Delete(_authorizationConfig.TokenCookieName);
             return Task.CompletedTask;
         }
     }

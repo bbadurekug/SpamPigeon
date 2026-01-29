@@ -18,7 +18,7 @@ namespace SpamPigeon.WebAPI.NotificationHandlers
         {
             var usersIds = notification.UsersToNotify.Select(x => x.ToString()).ToArray();
 
-            await _hub.Clients.Users(usersIds).SendAsync(notification.NotificationName, notification.DataToSend);
+            await _hub.Clients.Users(usersIds).SendAsync(notification.NotificationName, notification.NotificationContent);
         }
     }
 }

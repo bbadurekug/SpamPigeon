@@ -15,7 +15,7 @@ using System.Threading.Tasks;
 
 namespace SpamPigeon.Application.Requests.Users
 {
-    public class GetUsersQuery : IRequest<List<UserPreviewDTO>>
+    public class GetUsersQuery : IRequest<List<UserDTO>>
     {
     }
 
@@ -29,7 +29,7 @@ namespace SpamPigeon.Application.Requests.Users
         }
     }
 
-    public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, List<UserPreviewDTO>>
+    public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, List<UserDTO>>
     {
         private readonly IAppDbContext _dbContext;
         private readonly IMapper _mapper;
@@ -40,10 +40,10 @@ namespace SpamPigeon.Application.Requests.Users
             _mapper = mapper;
         }
 
-        public async Task<List<UserPreviewDTO>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
+        public async Task<List<UserDTO>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
         {
             var users = await _dbContext.Users.AsNoTracking().ToListAsync();
-            return _mapper.Map<List<UserPreviewDTO>>(users);
+            return _mapper.Map<List<UserDTO>>(users);
         }
     }
 }

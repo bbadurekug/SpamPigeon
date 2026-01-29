@@ -11,13 +11,13 @@ namespace SpamPigeon.Application.Notifications
     {
         public string NotificationName { get; set; }
         public long[] UsersToNotify { get; set; }
-        public object DataToSend { get; set; }
+        public object NotificationContent { get; set; }
 
-        public RequestResultNotification(string notificationName, long[] usersToNotify, object dataToSend)
+        public RequestResultNotification(string notificationName, long[] usersToNotify, object notificationContent)
         {
             NotificationName = notificationName;
             UsersToNotify = usersToNotify;
-            DataToSend = dataToSend;
+            NotificationContent = notificationContent;
         }
     }
 }
