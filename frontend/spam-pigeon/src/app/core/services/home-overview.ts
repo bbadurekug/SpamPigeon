@@ -4,5 +4,5 @@ import { Injectable, signal } from '@angular/core';
   providedIn: 'root'
 })
 export class HomeOverview {
-  activeOverviewScreen = signal("private-chat");
+  activeOverviewScreen = signal("friends");
 }
