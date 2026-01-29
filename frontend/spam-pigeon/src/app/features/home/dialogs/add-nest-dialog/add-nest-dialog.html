@@ -1,10 +1,14 @@
 <div class="page">
   <p>Dołącz do <span class="accent">gniazdka</span> używając kodu!</p>
-  <form class="form-container" (ngSubmit)="onJoinToNest()">
+  <form class="form-container" [formGroup]="joinToNestForm" (ngSubmit)="onJoinToNest()">
 
-    <input type="text" placeholder="Kod zapraszający" [(ngModel)]="nestJoinCode" name="nestJoinCode" required="">
+    <input type="text" placeholder="Kod zapraszający" formControlName="nestJoinCode" name="nestJoinCode" required="">
     <button class="button clickable" type="submit">Dołącz!</button>
+    @if (errorMessage()) {
+      <p class="error-message">{{ errorMessage() }}</p>
+    }
   </form>
   <p>Lub stwórz swoje własne <span class="accent">gniazdko!</span></p>
   <button class="button clickable" (click)="openCreateNestDialog()">Stwórz gniazdko!</button>
+
 </div>

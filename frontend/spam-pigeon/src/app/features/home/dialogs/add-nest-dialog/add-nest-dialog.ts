@@ -1,27 +1,40 @@
-import { Component, inject } from '@angular/core';
-import { FormsModule } from '@angular/forms';
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Nests } from '../../../../core/services/nests';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
-import { NestsEventsService } from '../../../../core/services/events/nests-events-service';
 import { CreateNestDialog } from '../create-nest-dialog/create-nest-dialog';
 
 @Component({
   selector: 'app-add-nest-dialog',
-  imports: [FormsModule],
+  imports: [ReactiveFormsModule],
   templateUrl: './add-nest-dialog.html',
   styleUrl: './add-nest-dialog.scss'
 })
 export class AddNestDialog {
-  nestJoinCode: string = '';
-
   private nestsService = inject(Nests);
   private matDialog = inject(MatDialog);
   private dialogRef = inject(MatDialogRef<AddNestDialog>);
+  private fb = inject(FormBuilder);
+
+  errorMessage = signal<string | null>(null);
+
+  joinToNestForm = this.fb.nonNullable.group({
+    nestJoinCode: ['', Validators.required]
+  });
 
   async onJoinToNest(): Promise<void> {
-    this.nestsService.joinToNest(this.nestJoinCode).subscribe({
+    const { nestJoinCode } = this.joinToNestForm.getRawValue()
+    this.nestsService.joinToNest(nestJoinCode).subscribe({
       next: () => this.dialogRef.close('added'),
-      error: err => console.error("Error: ", err)
+      error: err => {
+        switch(err.status) {
+          case 400:
+            this.errorMessage.set("Niepoprawny kod dołączenia!");
+            break;
+          default:
+            this.errorMessage.set("Coś poszło nie tak!");
+        }
+      }
     })
   }
 

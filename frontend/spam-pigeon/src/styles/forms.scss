@@ -85,3 +85,9 @@
 .message {
   font-size: clamp(12px, 0.7vw, 0.7rem);
 }
+
+.error-message {
+  color: $color-warning;
+  font-size: 0.7em;
+}
+
