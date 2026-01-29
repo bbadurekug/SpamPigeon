@@ -7,6 +7,7 @@ import { closeOutline, arrowBackOutline, arrowForwardOutline, mailOutline, save,
 import { FriendshipNotificationService } from './core/services/notifications/friendship-notification-service';
 import { SignalrService } from './core/services/signalr-service';
 import { enviroment } from '../enviroments/enviroment';
+import { PrivateChatNotification } from './core/services/notifications/private-chat-notification';
 
 addIcons({
   'close-outline': closeOutline,
@@ -46,12 +47,11 @@ addIcons({
 export class App {
 
   protected readonly title = signal('spam-pigeon');
-  private apiUrl = enviroment.apiUrl;
 
   private signalR = inject(SignalrService)
 
   constructor() {
-    this.signalR.startConnection(`${this.apiUrl}/listing/notifications`)
+    this.signalR.startConnection()
       .catch(err => console.error('SignalR connection error', err))
   }
 }

@@ -8,6 +8,7 @@ import { TopBarContent } from '../../core/services/top-bar-content';
 import { Subscription } from 'rxjs';
 import { HomeScreenOutlet } from "./home-screen-outlet/home-screen-outlet";
 import { FriendshipNotificationService } from '../../core/services/notifications/friendship-notification-service';
+import { PrivateChatNotification } from '../../core/services/notifications/private-chat-notification';
 
 @Component({
   selector: 'app-home',
@@ -17,6 +18,7 @@ import { FriendshipNotificationService } from '../../core/services/notifications
 })
 export class Home {
   
+  private privateChatNotifications = inject(PrivateChatNotification);
   private friendshipNotifications = inject(FriendshipNotificationService);
 
   constructor(
