@@ -1,0 +1,19 @@
+<div class="notification">
+  <img class="avatar" [src]="data.imageData | base64Image">
+
+  <div class="content">
+    @if (data.title) {
+      <strong class="title">{{ data.title }}</strong>
+    }
+
+    <p class="message">{{ data.message }}</p>
+
+    <div class="actions">
+      @for (a of data.actions; track a.label) {
+        <button mat-button (click)="run(a.action)">
+          {{ a.label }}
+        </button>
+      }
+    </div>
+  </div>
+</div>

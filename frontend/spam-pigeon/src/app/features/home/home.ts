@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { TopBar } from './top-bar/top-bar';
 import { SideBar } from './side-bar/side-bar';
 import { UserBar } from './user-bar/user-bar';
@@ -7,6 +7,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { TopBarContent } from '../../core/services/top-bar-content';
 import { Subscription } from 'rxjs';
 import { HomeScreenOutlet } from "./home-screen-outlet/home-screen-outlet";
+import { FriendshipNotificationService } from '../../core/services/notifications/friendship-notification-service';
 
 @Component({
   selector: 'app-home',
@@ -15,6 +16,8 @@ import { HomeScreenOutlet } from "./home-screen-outlet/home-screen-outlet";
   styleUrl: './home.scss'
 })
 export class Home {
+  
+  private friendshipNotifications = inject(FriendshipNotificationService);
 
   constructor(
     public dialog: MatDialog,
@@ -37,6 +40,5 @@ export class Home {
       this.topBarContent.setDefaultTopBarMessage();
       this.cdr.detectChanges();
     });
-
   }
 }

@@ -1,0 +1,54 @@
+@use 'variables' as *;
+
+.notification {
+  display: flex;
+  gap: 1em;
+  align-items: flex-start;
+  background-color: $color-surface;
+  padding: 1em;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.avatar {
+  width: 3em;
+  height: 3em;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25em;
+  min-width: 0;
+  flex: 1;
+}
+
+.title {
+  color: $color-accent;
+  font-weight: 600;
+}
+
+.message {
+  line-height: 1.4;
+  color: $color-primary;
+  margin: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  overflow: hidden;
+
+  max-height: calc(1.4em * 3);
+  min-width: 0;
+}
+
+
+.actions {
+  display: flex;
+  gap: 0.5em;
+  margin-top: 0.25em;
+  justify-content: center;
+}
+

@@ -39,7 +39,7 @@ body {
 body, html {
   font-family: 'Inter', sans-serif;
   font-size: 1vw;
-  line-height: 1.2px;
+  line-height: 1.4;
   color: $color-primary;
   margin: 0;
   padding: 0;
@@ -75,4 +75,19 @@ body, html {
   @include mat.progress-spinner-overrides((
     active-indicator-color: $color-accent,
   ));
+}
+
+.mat-mdc-snack-bar-container.notification-snackbar,
+.mat-mdc-snack-bar-container.notification-snackbar .mat-mdc-snack-bar,
+.mat-mdc-snack-bar-container.notification-snackbar .mdc-snackbar__surface {
+  background: transparent !important;
+  box-shadow: none !important;
+  border: none !important;
+  padding: 0 !important;
+  border-radius: 10px;
+}
+
+.notification-snackbar {
+  width: clamp(200px, 20%, 300px); 
+  margin: 0 auto;
 }

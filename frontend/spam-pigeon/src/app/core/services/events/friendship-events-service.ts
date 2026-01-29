@@ -4,6 +4,7 @@ import { Injectable, signal } from '@angular/core';
   providedIn: 'root',
 })
 export class FriendshipEventsService {
+
   private _version = signal(0);
   private _selectedFriend = signal<number | null>(null);
 
