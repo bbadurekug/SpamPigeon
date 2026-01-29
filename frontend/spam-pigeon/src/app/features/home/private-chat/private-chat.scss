@@ -4,23 +4,29 @@
     box-sizing: border-box;
 }
 
-.private-chat-container {
-    width: 100%;
-    height: 95vh;
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
 
+.private-chat-container {
+    flex: 1 1 100%;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 1em;
     display: flex;
     flex-direction: row;
 }
 
 .message-screen-container {
-    height: 100%;
-    max-width: 75%;
+    flex: 1 1 auto;
 
     display: flex;
     flex-direction: column;
 
-    flex-grow: 1;
-    
+
     background-color: $color-background-secondary;
 
     padding: 5px;
@@ -66,8 +72,8 @@
 
 .message-top-bar-icon {
     color: $color-primary;
-    width: 4vh;
-    height: 4vh;
+    width: 3vh;
+    height: 3vh;
 }
 
 .message-top-bar-icon:hover {
@@ -79,7 +85,7 @@
 
 .message-chat-history {
     width: 100%;
-    
+
     flex-grow: 1;
 
     overflow-y: scroll;
@@ -201,7 +207,7 @@
 .message-single-reply {
     display: flex;
     flex-direction: row;
-    
+
     font-size: small;
 
     white-space: normal;
@@ -233,7 +239,7 @@
     flex-direction: row;
 
     width: auto;
-    
+
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
@@ -371,7 +377,7 @@
     height: auto;
 
     overflow-wrap: break-word;
-    word-wrap: break-word; 
+    word-wrap: break-word;
 
     font-weight: 300;
 }
@@ -438,7 +444,7 @@
 
 .message-send-reply-info {
     flex-grow: 1;
-    
+
     font-size: small;
     font-weight: 300;
 }
