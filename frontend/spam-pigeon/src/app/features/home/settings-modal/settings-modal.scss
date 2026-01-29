@@ -1,9 +1,9 @@
 @use 'variables' as *;
+@use 'forms';
 
 ::ng-deep .settings-modal-container {
     height: 100%;
     background-color: $color-surface;
-
     padding: 1vw;
 }
 
@@ -13,7 +13,7 @@
     justify-content: space-between;
 
     width: 100%;
-    height: 10%;
+    height: 5%;
 }
 
 .settings-modal-header-icon {
@@ -29,10 +29,10 @@
 }
 
 .settings-modal-content {
+    margin-top: 2em;
+    justify-content: flex-start;
     display: flex;
-    flex-direction: column;
-    
-    width: 100%;
+    gap: 1vw;
 }
 
 .settings-modal-footer {
@@ -42,7 +42,7 @@
 
     width: 100%;
     height: 10%;
-}   
+}
 
 .settings-modal-footer-icon {
     z-index: 10;
@@ -54,4 +54,123 @@
 .settings-modal-footer-icon:hover {
     color: $color-accent;
     cursor: pointer;
+}
+
+.form-container {
+    flex: 1 1 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    margin-left: 5em;
+    gap: 1em;
+}
+
+.user-info-container {
+    flex: 1 1 50%;
+    background-color: $color-background-primary;
+    display: flex;
+    flex-direction: column;
+    border-radius: 10px;
+    margin-right: 5em;
+    max-height: 80vh;
+    overflow: hidden;
+}
+
+.user-info-top {
+    background-color: $color-accent;
+    position: relative;
+    padding: 0.5em;
+    border-radius: 10px 10px 0 0;
+}
+
+.user-avatar-preview {
+    width: 10vh;
+    height: 10vh;
+    margin-top: 5vh;
+    margin-bottom: -5vh;
+
+    border-radius: 15vh;
+
+    border: solid $color-background-primary
+}
+
+.user-info {
+    width: 100%;
+    max-height: 80%;
+
+    display: flex;
+    flex-direction: column;
+
+    white-space: normal;
+    line-height: normal;
+
+    padding: 0.5em;
+    box-sizing: border-box;
+    padding-top: calc(5vh + 5px);
+}
+
+.user-info-displayed-name {
+    width: 100%;
+    height: auto;
+
+    margin-bottom: 0.5em;
+}
+
+.user-info-nick {
+    width: 100%;
+    height: auto;
+
+    font-weight: 300;
+
+    margin-bottom: 0.5em;
+}
+
+.user-info-bio-box {
+    box-sizing: border-box;
+    width: 100%;
+    border-radius: 5px;
+    background-color: $color-surface;
+    padding: 0.5em;
+    min-height: 4em;
+    height: auto;
+    overflow-y: auto;
+    max-height: 14em;
+}
+
+.user-info-bio-box-body {
+  margin-top: 0.5em;
+  font-size: 0.8em;
+  overflow-wrap: break-word;
+  word-wrap: break-word;
+  white-space: pre-wrap;
+}
+
+.chatter-info-description-box-header {
+    color: $color-secondary;
+}
+
+label {
+  font-size: 0.8em;
+}
+
+.avatar-settings {
+  align-items: center;
+}
+
+
+.custom-file-button {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background-color: $color-surface;
+    border: 3px solid $color-accent;
+}
+
+.logoutButton {
+  background-color: $color-warning;
+}
+
+textarea {
+  resize: none;
+  height: 6em;
 }
