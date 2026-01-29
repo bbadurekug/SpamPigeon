@@ -14,12 +14,13 @@
 
 .message-screen-container {
     height: 100%;
-
-    flex-grow: 1;
+    max-width: 75%;
 
     display: flex;
     flex-direction: column;
 
+    flex-grow: 1;
+    
     background-color: $color-background-secondary;
 
     padding: 5px;
@@ -185,7 +186,7 @@
     }
 
     &.repeating {
-        margin-top: 0px;
+        margin: 0px;
     }
 }
 
@@ -306,8 +307,6 @@
     width: 5vh;
     height: 100%;
 
-    padding: 5px;
-
     display: flex;
     justify-content: center;
     align-items: center;
@@ -321,9 +320,8 @@
 
 .message-single-side-date {
     display: none;
-    height: 100%;
-
-    padding-top: 3px;
+    padding: 0;
+    margin: 0;
 
     color: $color-secondary;
 
@@ -343,7 +341,7 @@
     line-height: normal;
 
     width: 95%;
-    height: auto;
+    min-height: auto;
 }
 
 .message-single-content-edited-date {

@@ -5,6 +5,13 @@ import { HttpClient } from '@angular/common/http';
 import { NestTextChatMessageEvents } from './events/nest-text-chat-message-events';
 import { EMPTY, Observable, of, tap } from 'rxjs';
 import { NestsEventsService } from './events/nests-events-service';
+import { Auth } from './auth';
+import { HomeOverviewOutlet } from '../../features/home/private-chats/home-overview-outlet/home-overview-outlet';
+import { NestOverviewOutlet } from '../../features/home/nests/nest-overview-outlet/nest-overview-outlet';
+import { HomeScreenOutlet } from '../../features/home/home-screen-outlet/home-screen-outlet';
+import { HomeOverview } from './home-overview';
+import { NestOverview } from './nest-overview';
+import { HomeScreen } from './home-screen';
 
 export interface NestTextChannel {
   id: number;
@@ -51,10 +58,18 @@ export class NestTextChatService {
   private apiUrl = enviroment.apiUrl;
 
   private http = inject(HttpClient);
+  private auth = inject(Auth);
   private events = inject(NestTextChatMessageEvents);
   private nestEvenst = inject(NestsEventsService);
 
+  private homeScreen = inject(HomeScreen);
+  private nestOverview = inject(NestOverview);
+
   private channelId = this.nestEvenst.selectedChannel;
+
+  nestTextChatResource(channelId: number): Observable<NestTextChannel> {
+    return this.http.get<NestTextChannel>(`${this.apiUrl}/nests/text-channels/${channelId}`, { withCredentials: true });
+  }
 
   nestTextChatMessagesResource = rxResource({
     params: () => ({
@@ -105,6 +120,17 @@ export class NestTextChatService {
       .pipe(
         tap(() => this.events.notifyChanged())
       );
+  }
+
+  switchToTextChat(nestId : number, channelId : number) : void {
+    const currentUserId = this.auth.getUserId();
+    if (currentUserId == null) return;
+
+    this.nestEvenst.changeSelectedNest(nestId);
+    this.nestEvenst.changeSelectedChannel(channelId);
+
+    this.homeScreen.activeScreen.set("nest");
+    this.nestOverview.activeOverviewScreen.set("text");
   }
 
 }

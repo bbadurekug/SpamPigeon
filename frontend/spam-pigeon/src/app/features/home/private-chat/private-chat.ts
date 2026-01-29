@@ -49,21 +49,6 @@ export class PrivateChat {
     })
   }
 
-  //TODO - zamienic logike odsiezania na signalR (aktualnie troche nieoptymalne, ale dziala)
-
-  private refetchInterval : any;
-
-  ngOnInit() {
-    this.refetchInterval = setInterval(() => {
-      this.user1MessagesResource.reload();
-      this.user2MessagesResource.reload();
-    }, 50000);
-  }
-
-  ngOnDestroy() {
-    clearInterval(this.refetchInterval);
-  }
-
   localUserId = this.authService.getUserId();
 
   private user1Id = this.privateChatService.user1Id;
@@ -73,7 +58,9 @@ export class PrivateChat {
   user1MessagesResource = this.privateChatService.privateChatMessagesResource(this.user1Id);
   user2MessagesResource = this.privateChatService.privateChatMessagesResource(this.user2Id);
 
-  chatter = computed(() => {
+  chatter = computed<number | null>(() => {
+    if (this.user1Id() == null || this.user2Id() == null) return null;
+
     return this.localUserId == this.user1Id() ? this.user2Id() : this.user1Id();
   });
 
