@@ -1,7 +1,7 @@
 <div class="settings-modal-container">
     <div class="settings-modal-header">
         <h2>Ustawienia profilu</h2>
-        <ion-icon class="settings-modal-header-icon" name="close-outline"></ion-icon>
+        <ion-icon class="settings-modal-header-icon" name="close-outline" (click)="closeDialog()"></ion-icon>
     </div>
     <div class="settings-modal-content">
         <form class="form-container" [formGroup]="form" (ngSubmit)="onModifyUser()">
