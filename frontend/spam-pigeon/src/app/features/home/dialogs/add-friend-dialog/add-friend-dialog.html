@@ -1,7 +1,10 @@
 <div class="page">
   <p>Dodaj <span class="accent">znajomego!</span></p>
-  <form class="form-container" (ngSubmit)="onAddFriend()">
-    <input type="text" placeholder="Nick znajomego" [(ngModel)]="receiverNick" name="addedFriendNick" required="">
+  <form class="form-container" [formGroup]="addFriendForm"  (ngSubmit)="onAddFriend()">
+    <input type="text" placeholder="Nick znajomego" formControlName="receiverNick" name="addedFriendNick" required="">
     <button class="button clickable" type="submit">Dodaj znajomego</button>
+    @if (errorMessage()) {
+      <p class="error-message">{{ errorMessage() }}</p>
+    }
   </form>
 </div>

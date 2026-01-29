@@ -11,6 +11,7 @@
 
                 <ion-icon class="message-top-bar-icon" name="call"></ion-icon>
                 <ion-icon class="message-top-bar-icon" name="videocam"></ion-icon>
+                <ion-icon class="message-top-bar-icon" name="person" (click)="changeChatterInfoStatus()"></ion-icon>
             </div>    
         </div>
         <div class="message-chat-history" #messageChatHistory>
@@ -27,21 +28,21 @@
                         {{ chatterResource.value()?.nick }}
                     </div>
                     <div class="message-initial-message">
-                        This is the beginning of your chat history with <b>{{ chatterResource.value()?.displayedName }}</b>.
+                        To jest początek Twojej konwersacji z <b>{{ chatterResource.value()?.displayedName }}</b>.
                     </div>
 
                     <!--TODO klikniecie w serwer sprawia przesieniesie do niego-->
                     @if (localUserNestsResource.isLoading()) {
                         <div class="message-initial-common-nests">
                             <div class="message-initial-common-nests-message">
-                                Loading nests...
+                                Ładuje gniazdka...
                             </div>
                         </div>     
                     } @else {
                         @if (hasCommonNests()) {
                             <div class="message-initial-common-nests">
                                 <div class="message-initial-common-nests-message">
-                                    Common nests:
+                                    Wspólne gnizdka:
                                 </div>
                                 <div class="message-initial-common-nests-list">
                                     @for (nest of commonNests(); track  nest.id) {
@@ -52,7 +53,7 @@
                         } @else {
                             <div class="message-initial-common-nests">
                                 <div class="message-initial-common-nests-message">
-                                    No common nests!
+                                    Brak wspólnych gniazdek!
                                 </div>
                             </div> 
                         }
@@ -63,7 +64,6 @@
 
             @for (message of messages(); track message.id) {
 
-                <!--TODO dadac separator jak jest nowa data-->
                 @if (shouldSeparate(message.id)){
                     <div class="message-separator">
                         <div class="message-separator-text">
@@ -130,7 +130,7 @@
                                 </div>
                                 @if (message.editedAt != null) {
                                     <div class="message-single-content-edited-date">
-                                        (last edited: {{ message.editedAt | date: 'dd.MM.yyyy HH.mm' }})
+                                        (ostatnio edytowana: {{ message.editedAt | date: 'dd.MM.yyyy HH.mm' }})
                                     </div>
                                 }
                             }
@@ -166,7 +166,7 @@
             @if (replyingMessageId() !== null) {
                 <div class="message-send-reply">
                     <div class="message-send-reply-info">
-                        Replying to <b>{{ getReplyedToMessageNickname(replyingMessageId()!) }}</b>
+                        Odpowiadasz <b>{{ getReplyedToMessageNickname(replyingMessageId()!) }}</b>
                     </div>
                     <div class="message-send-reply-cancel">
                         <ion-icon class="message-send-reply-cancel-icon" name="close-circle" (click)="cancelReplying()"></ion-icon>
@@ -176,7 +176,7 @@
             <div class="message-send-main">
                 <div class="message-send-send">
                     <ion-icon class="message-send-icon" name="add-circle"></ion-icon>
-                    <input #messageInput [(ngModel)]="messageContent" name="messageContent" class="message-send-send-write" placeholder="Send a message...">
+                    <input #messageInput [(ngModel)]="messageContent" name="messageContent" class="message-send-send-write" placeholder="Wyślij wiadomość...">
                 </div>
                 <div class="message-send-action">
                     <ion-icon class="message-send-icon" name="happy"></ion-icon>
@@ -187,7 +187,7 @@
             </div>   
         </form>
     </div>
-    <div class="chatter-info-container">
+    <div class="chatter-info-container" [class.hidden]="!chatterInfoStatus()">
         <div class="chatter-top">
             <img class="chatter-top-picture" [src]="chatterResource.value()?.imageData | base64Image" alt="User Icon"/>
         </div>

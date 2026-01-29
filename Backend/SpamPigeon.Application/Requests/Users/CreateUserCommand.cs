@@ -62,8 +62,10 @@ namespace SpamPigeon.Application.Requests.Users
         {
             var user = _mapper.Map<User>(request);
             user.PasswordHash = _passwordHasher.HashPassword(user, request.Password);
+
             await _dbContext.Users.AddAsync(user);
             await _dbContext.SaveChangesAsync();
+
             return user.Id;
         }
     }

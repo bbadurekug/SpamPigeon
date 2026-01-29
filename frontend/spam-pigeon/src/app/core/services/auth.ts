@@ -52,6 +52,13 @@ export class Auth {
       );
   }
 
+  logout() {
+    return this.http.delete(`${this.apiUrl}/tokens`, { withCredentials: true })
+    .pipe(tap(() => {
+      sessionStorage.removeItem("userId");
+    }));
+  }
+
   getUserId(): number | null {
     const id = sessionStorage.getItem("userId");
     return id ? +id : null;

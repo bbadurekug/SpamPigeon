@@ -13,7 +13,6 @@ namespace SpamPigeon.Application.DTOs.Users
         public string Nick { get; set; }
         public string DisplayedName { get; set; }
         public string Email { get; set; }
-        public string PasswordHash { get; set; }
         public string Bio { get; set; }
         public Gender Gender { get; set; }
         public DateTime DateOfBirth { get; set; }

@@ -7,6 +7,7 @@ import { closeOutline, arrowBackOutline, arrowForwardOutline, mailOutline, save,
 import { FriendshipNotificationService } from './core/services/notifications/friendship-notification-service';
 import { SignalrService } from './core/services/signalr-service';
 import { enviroment } from '../enviroments/enviroment';
+import { closeOutline, arrowBackOutline, arrowForwardOutline, mailOutline, save, addCircle, add, checkmarkCircle, closeCircle, ellipsisVertical, settings, personAdd, call, videocam, send, happy, pencil, trash, returnUpBack, chevronForward, mic, headset, people, person } from 'ionicons/icons';
 
 addIcons({
   'close-outline': closeOutline,
@@ -30,7 +31,9 @@ addIcons({
   'settings': settings,
   'checkmark-circle': checkmarkCircle,
   'ellipsis-vertical' : ellipsisVertical,
-  'person-add': personAdd
+  'person-add': personAdd,
+  'people': people,
+  'person': person
 });
 
 @Component({

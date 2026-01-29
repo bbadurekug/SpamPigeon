@@ -18,35 +18,36 @@ using System.Reflection;
 using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// TODO: skonfiguruj pod https
-// TODO: zrobiæ podzia³ na dev i prod
+builder.Configuration.AddJsonFile("appconfig.json", optional: false, reloadOnChange: true);
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection");
-var webApiProjectAssembly = Assembly.Load("SpamPigeon.WebAPI");
-var applicationProjectAssembly = Assembly.Load("SpamPigeon.Application");
+var currentProjectAssembly = typeof(Program).Assembly;
+var applicationProjectAssembly = typeof(AuthorizationConfig).Assembly;
+const string defaultCorsPolicyName = "AllowAll";
 
 var authorizationConfig = builder.Configuration.GetSection("AuthorizationConfig").Get<AuthorizationConfig>();
 builder.Services.AddSingleton(authorizationConfig);
+
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 builder.Services.AddScoped<IAppDbContext, AppDbContext>();
+
 builder.Services.AddControllers();
-builder.Services.AddMediatR(cfg => 
-{ 
-    cfg.RegisterServicesFromAssembly(webApiProjectAssembly); 
-    cfg.RegisterServicesFromAssembly(applicationProjectAssembly); 
-});
-builder.Services.AddAutoMapper(applicationProjectAssembly);
-builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
-builder.Services.AddHttpContextAccessor();
-builder.Services.AddScoped<IAuthenticatedUserContext, AuthenticatedUserContext>();
+builder.Services.AddMediatR(cfg => cfg.RegisterServicesFromAssemblies(currentProjectAssembly, applicationProjectAssembly));
 builder.Services.AddValidatorsFromAssembly(applicationProjectAssembly);
 builder.Services.AddTransient(typeof(IPipelineBehavior<,>), typeof(ValidationBehavior<,>));
+builder.Services.AddAutoMapper(applicationProjectAssembly);
+
+builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
+
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddScoped<IAuthenticatedUserContext, AuthenticatedUserContext>();
 builder.Services.AddSignalR();
-// Learn more about configuring Swagger/OpenAPI at https://aka.ms/aspnetcore/swashbuckle
+
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
-builder.Services.AddCors(options => options.AddPolicy("AllowAll", policy => policy.SetIsOriginAllowed(origin => true).AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
+
+builder.Services.AddCors(options => options.AddPolicy(defaultCorsPolicyName, policy => policy.SetIsOriginAllowed(origin => true)
+    .AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 
 builder.Services.AddAuthentication(options =>
 {
@@ -68,8 +69,8 @@ builder.Services.AddAuthentication(options =>
     {
         OnMessageReceived = context =>
         {
-            if (context.Request.Cookies.ContainsKey("access-token-cookie"))
-                context.Token = context.Request.Cookies["access-token-cookie"];
+            if (context.Request.Cookies.ContainsKey(authorizationConfig.TokenCookieName))
+                context.Token = context.Request.Cookies[authorizationConfig.TokenCookieName];
 
             return Task.CompletedTask;
         }
@@ -78,7 +79,7 @@ builder.Services.AddAuthentication(options =>
 
 var app = builder.Build();
 
-app.UseCors("AllowAll");
+app.UseCors(defaultCorsPolicyName);
 
 if (app.Environment.IsDevelopment())
 {
@@ -91,8 +92,6 @@ if (app.Environment.IsDevelopment())
         return Task.CompletedTask;
     });
 }
-
-//app.UseHttpsRedirection();
 
 app.UseAuthentication();
 app.UseAuthorization();
