@@ -1,6 +1,4 @@
-import { inject, Injectable, signal } from '@angular/core';
-import { PrivateChatService } from './private-chat-service';
-import { Auth } from './auth';
+import { Injectable, signal } from '@angular/core';
 
 @Injectable({
   providedIn: 'root'

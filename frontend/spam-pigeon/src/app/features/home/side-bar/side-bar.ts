@@ -8,6 +8,9 @@ import { AddNestDialog } from '../dialogs/add-nest-dialog/add-nest-dialog';
 import { HomeOverview } from '../../../core/services/home-overview';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { Base64ImagePipe } from '../../../shared/pipes/base64-image-pipe';
+import { NestTextChatService } from '../../../core/services/nest-text-chat-service';
+import { NestOverview } from '../../../core/services/nest-overview';
+import { TopBarContent } from '../../../core/services/top-bar-content';
 
 @Component({
   selector: 'app-side-bar',
@@ -24,6 +27,8 @@ export class SideBar implements OnInit {
   private homeScreen = inject(HomeScreen);
   private nestEventsService = inject(NestsEventsService);
   private homeOverview = inject(HomeOverview);
+  private nestOverview = inject(NestOverview);
+  private topBarContentService = inject(TopBarContent);
 
   protected nestsResource = this.nestsService.nestsResource;
   protected selectedNestId = this.nestEventsService.selectedNest;
@@ -46,8 +51,11 @@ export class SideBar implements OnInit {
     this.matDialog.open(AddNestDialog);
   }
 
-  selectNest(nestId: number): void {
+  selectNest(nestId: number, nestName: string): void {
     this.nestEventsService.changeSelectedNest(nestId);
+    this.nestEventsService.changeSelectedChannel(this.nestsService.firstChatId());
+    this.nestOverview.activeOverviewScreen.set("text");
+    this.topBarContentService.updateTopBarMessage(nestName);
   }
 
 }

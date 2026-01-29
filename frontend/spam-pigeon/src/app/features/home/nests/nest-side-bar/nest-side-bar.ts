@@ -10,6 +10,8 @@ import { InviteNestDialog } from '../../dialogs/invite-nest-dialog/invite-nest-d
 import { SettingsNestDialog } from '../../dialogs/settings-nest-dialog/settings-nest-dialog';
 import { Auth } from '../../../../core/services/auth';
 import { SettingsChannelDialog } from '../../dialogs/settings-channel-dialog/settings-channel-dialog';
+import { NestTextChatService } from '../../../../core/services/nest-text-chat-service';
+import { NestOverview } from '../../../../core/services/nest-overview';
 
 @Component({
   selector: 'app-nest-side-bar',
@@ -22,6 +24,8 @@ export class NestSideBar implements OnInit{
   private matDialog = inject(MatDialog);
   private nestEventsService = inject(NestsEventsService);
   private auth = inject(Auth);
+  private nestTextChatService = inject(NestTextChatService);
+  private nestOverview = inject(NestOverview);
 
   protected nestResource = this.nestsService.nestResource;
   protected selectedChannelId = this.nestEventsService.selectedChannel;
@@ -57,6 +61,7 @@ export class NestSideBar implements OnInit{
 
   selectChannel(channelId: number) : void {
     this.nestEventsService.changeSelectedChannel(channelId);
+    this.nestOverview.activeOverviewScreen.set("text");
   }
 
   isOwner() {

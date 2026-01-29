@@ -3,11 +3,8 @@ import { FormsModule } from '@angular/forms';
 import { MatDialogModule } from '@angular/material/dialog';
 import { RouterOutlet } from '@angular/router';
 import { addIcons } from 'ionicons';
-import { closeOutline, arrowBackOutline, arrowForwardOutline, mailOutline, save, addCircle, add, checkmarkCircle, closeCircle, ellipsisVertical, settings, personAdd, call, videocam, send, happy, pencil, trash, returnUpBack, chevronForward, mic, headset } from 'ionicons/icons';
-import { FriendshipNotificationService } from './core/services/notifications/friendship-notification-service';
+import { closeOutline, arrowBackOutline, arrowForwardOutline, mailOutline, save, addCircle, add, checkmarkCircle, closeCircle, ellipsisVertical, settings, personAdd, call, videocam, send, happy, pencil, trash, returnUpBack, chevronForward, mic, headset, people, person } from 'ionicons/icons';
 import { SignalrService } from './core/services/signalr-service';
-import { enviroment } from '../enviroments/enviroment';
-import { PrivateChatNotification } from './core/services/notifications/private-chat-notification';
 
 addIcons({
   'close-outline': closeOutline,
@@ -31,7 +28,9 @@ addIcons({
   'settings': settings,
   'checkmark-circle': checkmarkCircle,
   'ellipsis-vertical' : ellipsisVertical,
-  'person-add': personAdd
+  'person-add': personAdd,
+  'people': people,
+  'person': person
 });
 
 @Component({

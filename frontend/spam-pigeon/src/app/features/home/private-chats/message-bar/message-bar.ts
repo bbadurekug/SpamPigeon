@@ -1,8 +1,7 @@
 import { Component, inject, OnInit } from '@angular/core';
-import { FriendshipEventsService } from '../../../../core/services/events/friendship-events-service';
 import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
 import { PrivateChatService } from '../../../../core/services/private-chat-service';
-import { PrivateChatMessageEvents } from '../../../../core/services/private-chat-message-events';
+import { PrivateChatMessageEvents } from '../../../../core/services/events/private-chat-message-events';
 
 @Component({
   selector: 'app-message-bar',
