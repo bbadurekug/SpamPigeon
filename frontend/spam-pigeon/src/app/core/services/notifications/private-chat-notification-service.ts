@@ -3,8 +3,8 @@ import { SignalrService } from '../signalr-service';
 import { Auth } from '../auth';
 import { NotificationService } from '../notification-service';
 import { UserViewModelService } from '../user-view-model-service';
-import { PrivateChatMessageEvents } from '../private-chat-message-events';
 import { PrivateChatService } from '../private-chat-service';
+import { PrivateChatMessageEvents } from '../events/private-chat-message-events';
 
 export interface PrivateChatMessageCreated {
   id : number,
@@ -34,7 +34,7 @@ export interface PrivateChatMessageDeleted {
   providedIn: 'root',
 })
 
-export class PrivateChatNotification {
+export class PrivateChatNotificationService {
   
   private signalR = inject(SignalrService);
   private auth = inject(Auth);
@@ -59,8 +59,6 @@ export class PrivateChatNotification {
   }
   
   private handleMessageCreation(data: PrivateChatMessageCreated) {
-    console.log(data);
-
     const userId = this.auth.getUserId();
 
     if (!userId) return;
@@ -73,10 +71,10 @@ export class PrivateChatNotification {
 
     this.events.notifyChanged();
     
-    if (data.privateChatId !== this.privateChatService.chatId()){
+    if (data.privateChatId != this.privateChatService.chatId()){
       this.userService.getUser(data.authorId).subscribe(user => {
         this.notification.show({
-          title: 'Nowa wiadomość',
+          title: user.displayedName,
           message: `${data.content}`,
           imageData: user.imageData,
           actions: [
@@ -88,8 +86,6 @@ export class PrivateChatNotification {
   }
   
   private handleMessageUpdate(data: PrivateChatMessageUpdated) {
-    console.log(data);
-
     if (data.privateChatId !== this.privateChatService.chatId()) return;
     
     this.events.notifyChanged();

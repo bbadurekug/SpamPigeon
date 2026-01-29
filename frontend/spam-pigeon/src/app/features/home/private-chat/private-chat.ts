@@ -58,7 +58,9 @@ export class PrivateChat {
   user1MessagesResource = this.privateChatService.privateChatMessagesResource(this.user1Id);
   user2MessagesResource = this.privateChatService.privateChatMessagesResource(this.user2Id);
 
-  chatter = computed(() => {
+  chatter = computed<number | null>(() => {
+    if (this.user1Id() == null || this.user2Id() == null) return null;
+
     return this.localUserId == this.user1Id() ? this.user2Id() : this.user1Id();
   });
 

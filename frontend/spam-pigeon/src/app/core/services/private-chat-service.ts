@@ -1,6 +1,6 @@
 import { HttpClient, httpResource } from '@angular/common/http';
 import { inject, Injectable, Signal, signal } from '@angular/core';
-import { map, Observable, of, switchMap, tap } from 'rxjs';
+import { EMPTY, map, Observable, of, switchMap, tap } from 'rxjs';
 import { enviroment } from '../../../enviroments/enviroment';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { PrivateChatMessageEvents } from './events/private-chat-message-events';
@@ -78,9 +78,9 @@ export class PrivateChatService {
 
   private apiUrl = enviroment.apiUrl;
 
-  chatId = signal<number>(1);
-  user1Id = signal<number>(1);
-  user2Id = signal<number>(2);
+  chatId = signal<number | null>(null);
+  user1Id = signal<number | null>(null);
+  user2Id = signal<number | null>(null);
 
   chatMode = signal<ChatMode | null>(null);
 
@@ -121,6 +121,7 @@ export class PrivateChatService {
     }),
 
     stream: ({ params }) => {
+      if (params.id == null) return of([]);
       return this.http.get<PrivateChat[]>(`${this.apiUrl}/private-chats/`, {
         params: { id : params.id },
         withCredentials: true
@@ -128,7 +129,7 @@ export class PrivateChatService {
     }
   });
 
-  privateChatMessagesResource = (userId: Signal<number>) => rxResource({
+  privateChatMessagesResource = (userId: Signal<number | null>) => rxResource({
     params: () => ({
       userId: userId(),
       privateChatId: this.chatId(),
@@ -136,7 +137,7 @@ export class PrivateChatService {
     }),
 
     stream: ({ params }) => {
-      if (params.userId == null) return of([]);
+      if (params.userId == null || params.privateChatId == null) return of([]);
       return this.http.get<PrivateChatMessage[]>(`${this.apiUrl}/private-chats/messages`, {
         params: { userId: params.userId, privateChatId: params.privateChatId },
         withCredentials: true
@@ -145,9 +146,10 @@ export class PrivateChatService {
   });
 
   sendPrivateChatMessage(authorId : number, content : string, replyToMessageId : number | null) : Observable<NewPrivateChatMessageResponse> {
+    if (this.chatId() == null) return EMPTY;
 
     const newPrivateChatMessageRequest : NewPrivateChatMessageRequest = {
-      privateChatId : this.chatId(),
+      privateChatId : this.chatId()!,
       authorId : authorId,
       content : content,
       replyToMessageId : replyToMessageId

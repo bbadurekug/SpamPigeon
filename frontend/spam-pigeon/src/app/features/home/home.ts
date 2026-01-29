@@ -8,7 +8,8 @@ import { TopBarContent } from '../../core/services/top-bar-content';
 import { Subscription } from 'rxjs';
 import { HomeScreenOutlet } from "./home-screen-outlet/home-screen-outlet";
 import { FriendshipNotificationService } from '../../core/services/notifications/friendship-notification-service';
-import { PrivateChatNotification } from '../../core/services/notifications/private-chat-notification';
+import { PrivateChatNotificationService } from '../../core/services/notifications/private-chat-notification-service';
+import { NestTextChatNotificationService } from '../../core/services/notifications/nest-text-chat-notification-service';
 
 @Component({
   selector: 'app-home',
@@ -18,7 +19,8 @@ import { PrivateChatNotification } from '../../core/services/notifications/priva
 })
 export class Home {
   
-  private privateChatNotifications = inject(PrivateChatNotification);
+  private privateChatNotifications = inject(PrivateChatNotificationService);
+  private nestTextMessagesNotifications = inject(NestTextChatNotificationService);
   private friendshipNotifications = inject(FriendshipNotificationService);
 
   constructor(
