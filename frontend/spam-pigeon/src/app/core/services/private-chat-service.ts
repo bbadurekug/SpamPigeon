@@ -1,4 +1,4 @@
-import { HttpClient, httpResource } from '@angular/common/http';
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, Signal, signal } from '@angular/core';
 import { EMPTY, map, Observable, of, switchMap, tap } from 'rxjs';
 import { enviroment } from '../../../enviroments/enviroment';
@@ -78,18 +78,18 @@ export class PrivateChatService {
 
   private apiUrl = enviroment.apiUrl;
 
-  chatId = signal<number | null>(null);
-  user1Id = signal<number | null>(null);
-  user2Id = signal<number | null>(null);
-
-  chatMode = signal<ChatMode | null>(null);
-
   private http = inject(HttpClient);
   private events = inject(PrivateChatMessageEvents);
   private userService = inject(UserViewModelService);
   private homeOverviewService = inject(HomeOverview);
   private homeScreen = inject(HomeScreen);
   private auth = inject(Auth);
+
+  chatId = this.events.selectedChat;
+  user1Id = signal<number | null>(null);
+  user2Id = signal<number | null>(null);
+
+  chatMode = signal<ChatMode | null>(null);
 
   privateChatsResource = rxResource({
     params: () => ({
@@ -187,7 +187,6 @@ export class PrivateChatService {
     if (currentUserId == null) return;
 
     this.events.changeSelectedChat(chatId);
-    this.chatId.set(chatId);
     this.user1Id.set(currentUserId);
     this.user2Id.set(user2Id);
 
@@ -206,7 +205,7 @@ export class PrivateChatService {
     this.chatMode.set({ kind: 'new', userId: user2Id });
     this.user2Id.set(user2Id);
     this.user1Id.set(this.auth.getUserId()!);
-    this.chatId.set(0);
+    this.events.changeSelectedChat(0);
     this.homeScreen.activeScreen.set("overview");
     this.homeOverviewService.activeOverviewScreen.set("private-chat")
   }
