@@ -16,8 +16,8 @@ export class SignalrService {
       .build();
   }
 
-  startConnection() {
-    return this.hubConnection.start();
+  async startConnection() {
+    return await this.hubConnection.start();
   }
 
   stopConnection() {

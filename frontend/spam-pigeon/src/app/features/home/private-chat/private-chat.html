@@ -108,7 +108,10 @@
                             @if (!shouldRepeat(message.id)) {
                                 <div class="message-single-content-info">
                                     <div class="message-single-content-name">
-                                        @if ( message.authorId === localUserId ) {
+                                        @if ( !message.authorId) {
+                                            Usunięty użytkownik
+                                        }
+                                        @else if ( message.authorId === localUserId ) {
                                             {{ localUserResource.value()?.displayedName }}
                                         }
                                         @else {

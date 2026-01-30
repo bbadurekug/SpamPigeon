@@ -61,7 +61,12 @@
                             @if (!shouldRepeat(message.id)) {
                                 <div class="message-single-content-info">
                                     <div class="message-single-content-name">
-                                        {{ nestUsersMap().get(message.authorId)?.displayedName }}
+                                        @if ( nestUsersMap().get(message.authorId) == undefined ) {
+                                            Usunięty użytkownik
+                                        }
+                                        @else {
+                                            {{ nestUsersMap().get(message.authorId)?.displayedName }}
+                                        }
                                     </div>
                                     <div class="message-single-content-date">
                                         {{ message.createdAt | date: 'dd.MM.yyyy HH:mm' }}
@@ -79,7 +84,7 @@
                                 </div>
                                 @if (message.editedAt != null) {
                                     <div class="message-single-content-edited-date">
-                                        (last edited: {{ message.editedAt | date: 'dd.MM.yyyy HH.mm' }})
+                                        (ostatnio edytowana: {{ message.editedAt | date: 'dd.MM.yyyy HH.mm' }})
                                     </div>
                                 }
                             }

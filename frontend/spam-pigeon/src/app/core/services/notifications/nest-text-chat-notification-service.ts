@@ -9,6 +9,15 @@ import { forkJoin, take } from 'rxjs';
 import { NestsEventsService } from '../events/nests-events-service';
 import { Nests } from '../nests';
 
+export interface INestTextChannelListAltered {
+  nestId : number,
+  name : string
+}
+
+export interface NestTextChannelDeleted {
+  textChatOldId : number
+}
+
 export interface NestUserMessageCreated {
   id : number,
   channelId : number,
@@ -47,8 +56,22 @@ export class NestTextChatNotificationService {
   private nestsService = inject(Nests);
   private events = inject(NestTextChatMessageEvents);
   private nestEvents = inject(NestsEventsService);
+
+  protected nestResource = this.nestsService.nestResource;
   
   constructor() {
+    this.signalR.on<INestTextChannelListAltered>(
+      'NestTextChannelCreated',
+      (data) => this.refreshTextChannelList(data)
+    );
+    this.signalR.on<INestTextChannelListAltered>(
+      'NestTextChannelUpdated',
+      (data) => this.refreshTextChannelList(data)
+    );
+    this.signalR.on<INestTextChannelListAltered>(
+      'NestTextChannelDeleted',
+      (data) => this.nestResource.reload()
+    );
     this.signalR.on<NestUserMessageCreated>(
       'NestUserMessageCreated',
       (data) => this.handleMessageCreation(data)
@@ -61,6 +84,16 @@ export class NestTextChatNotificationService {
       'NestUserMessageDeleted',
       (data) => this.events.notifyChanged()
     );
+  }
+
+  private refreshTextChannelList(data: INestTextChannelListAltered) {
+    const userId = this.auth.getUserId();
+
+    if (!userId) return;
+
+    if (this.nestEvents.selectedNest() != data.nestId) return;
+
+    this.nestResource.reload();
   }
   
   private handleMessageCreation(data: NestUserMessageCreated) {
