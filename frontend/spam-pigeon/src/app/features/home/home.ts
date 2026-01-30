@@ -31,7 +31,7 @@ export class Home {
 
   openSettingsModal(): void {
 
-    this.topBarContent.updateTopBarMessage('Change your preferences!');
+    this.topBarContent.updateTopBarMessage('Zmień swoje ustawienia!');
 
     const dialogRef = this.dialog.open(SettingsModal, {
       width: '100%',

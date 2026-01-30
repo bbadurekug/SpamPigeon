@@ -329,6 +329,8 @@
     display: flex;
     flex-direction: row;
 
+    align-items: center;
+
     gap: 5px;
 
     width: 100%;
@@ -336,6 +338,9 @@
 }
 
 .message-single-content-date {
+    font-weight: 200;
+    font-size: small;
+
     color: $color-secondary;
 }
 

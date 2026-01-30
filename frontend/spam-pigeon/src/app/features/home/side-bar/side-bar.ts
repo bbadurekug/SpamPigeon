@@ -43,6 +43,7 @@ export class SideBar implements OnInit {
     this.nestEventsService.changeSelectedChannel(null);
     this.privateChatMessageEventsService.changeSelectedChat(null);
     this.homeScreen.activeScreen.set("overview");
+    this.topBarContentService.updateTopBarMessage("Znajomi");
     this.homeOverview.activeOverviewScreen.set("friends");
   }
 
