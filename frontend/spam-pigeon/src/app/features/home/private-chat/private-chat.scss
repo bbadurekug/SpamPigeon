@@ -269,16 +269,21 @@
 
     display: flex;
     justify-content: flex-end;
+    align-items: center;
 }
 
 .message-single-action-bar {
     display: none;
+    height: min-content;
     position: absolute;
     top: -2vh;
     background-color: $color-surface;
     border: solid $color-primary 1px;
     border-radius: 3px;
     gap: 3px;
+
+    padding: 0px;
+    margin: 0px;
 
     flex-direction: row;
 }
@@ -291,6 +296,8 @@
     color: $color-primary;
     height: 2vh;
     width: 2vh;
+    margin: 0;
+    padding: 0;
 }
 
 .message-single-action-bar-icon:hover {

@@ -5,6 +5,7 @@ import { NotificationService } from '../notification-service';
 import { UserViewModelService } from '../user-view-model-service';
 import { FriendshipEventsService } from '../events/friendship-events-service';
 import { InvitationsService } from '../invitations';
+import { FriendshipsService } from '../friendships';
 
 export interface FriendshipInvitationCreatedEvent {
   senderId: number;
@@ -39,6 +40,9 @@ export class FriendshipNotificationService {
   private userService = inject(UserViewModelService);
   private invitations = inject(InvitationsService);
   private events = inject(FriendshipEventsService);
+
+  private friendshipService = inject(FriendshipsService);
+  private friendshipsResource = this.friendshipService.friendshipsResource;
 
   constructor() {
     this.signalR.on<FriendshipInvitationCreatedEvent>(
@@ -81,6 +85,8 @@ export class FriendshipNotificationService {
     this.events.notifyDataChange();
 
     if (data.userId !== this.auth.getUserId()) return;
+
+    this.friendshipsResource.reload();
 
     this.userService.getUser(data.friendId).subscribe(user => {
       this.notification.show({
