@@ -1,8 +1,9 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { Component, computed, inject, OnInit } from '@angular/core';
 import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
 import { PrivateChatService } from '../../../../core/services/private-chat-service';
 import { PrivateChatMessageEvents } from '../../../../core/services/events/private-chat-message-events';
 import { TopBarContent } from '../../../../core/services/top-bar-content';
+import { PrivateChat } from '../../private-chat/private-chat';
 
 @Component({
   selector: 'app-message-bar',
@@ -17,6 +18,21 @@ export class MessageBar implements OnInit{
 
   protected chatsResource = this.privateChatService.privateChatsResource;
   protected selectedChatId = this.privateChatEvents.selectedChat;
+
+  private chatsCache : any = [];
+
+  chats = computed<any>(() => {
+
+    const chatsValue = this.chatsResource.value();
+
+    if (chatsValue === undefined) {
+      return this.chatsCache;
+    }
+
+    this.chatsCache = chatsValue;
+
+    return chatsValue;
+  });
 
   ngOnInit() : void {
     this.chatsResource.reload();
