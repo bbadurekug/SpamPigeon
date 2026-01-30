@@ -3,10 +3,11 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Nests } from '../../../../core/services/nests';
 import { MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { CreateNestDialog } from '../create-nest-dialog/create-nest-dialog';
+import { IonIcon } from '@ionic/angular/standalone';
 
 @Component({
   selector: 'app-add-nest-dialog',
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, IonIcon],
   templateUrl: './add-nest-dialog.html',
   styleUrl: './add-nest-dialog.scss'
 })
@@ -40,6 +41,10 @@ export class AddNestDialog {
 
   openCreateNestDialog() {
     this.matDialog.open(CreateNestDialog);
+    this.dialogRef.close();
+  }
+
+  closeDialog() {
     this.dialogRef.close();
   }
 }

@@ -86,6 +86,7 @@ export class FriendshipNotificationService {
       this.notification.show({
         title: 'Zaakceptowane Twoje zaproszenie',
         message: `${user.displayedName} zaakceptował Twoje zaproszenie do znajomych!`,
+        imageData: user.imageData,
         actions : [
           {label: 'OK', action: () => this.notification.dismiss()}
         ]

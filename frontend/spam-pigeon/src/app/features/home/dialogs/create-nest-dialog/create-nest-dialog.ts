@@ -4,10 +4,11 @@ import { Auth } from '../../../../core/services/auth';
 import { FormsModule } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { ImageConverter } from '../../../../core/services/utils/image-converter';
+import { IonIcon } from '@ionic/angular/standalone';
 
 @Component({
   selector: 'app-create-nest-dialog',
-  imports: [FormsModule],
+  imports: [FormsModule, IonIcon],
   templateUrl: './create-nest-dialog.html',
   styleUrl: './create-nest-dialog.scss'
 })
@@ -47,5 +48,9 @@ export class CreateNestDialog {
     } else {
       this.nestImage = null;
     }
+  }
+
+  closeDialog() {
+    this.dialogRef.close();
   }
 }

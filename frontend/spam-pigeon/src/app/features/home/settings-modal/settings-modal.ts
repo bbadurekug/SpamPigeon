@@ -141,4 +141,8 @@ export class SettingsModal implements OnInit {
     this.dialogRef.close();
     this.router.navigate(["/login"], { replaceUrl: true });
   }
+
+  closeDialog() {
+    this.dialogRef.close();
+  }
 }

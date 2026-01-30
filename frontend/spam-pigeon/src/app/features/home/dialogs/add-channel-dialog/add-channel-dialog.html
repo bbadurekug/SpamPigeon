@@ -1,5 +1,8 @@
 <div class="page">
-  <p>Stwórz <span class="accent">kanał!</span></p>
+  <div class="dialog-header">
+        <h2>Dodaj <span class="accent">kanał</span></h2>
+        <ion-icon class="header-icon" name="close-outline" (click)="closeDialog()"></ion-icon>
+  </div>
   <form class="form-container" (ngSubmit)="onAddChannel()">
 
     <input type="text" placeholder="Nazwa kanału" [(ngModel)]="channelName" name="channelName" required="">

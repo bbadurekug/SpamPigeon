@@ -14,7 +14,7 @@
 
 .member-image{
   box-sizing: border-box;
-  height: 5vh;
+  height: 6vh;
   width: auto;
   margin: 1vw;
 }
@@ -58,6 +58,6 @@
   width: auto;
   text-align: left;
   font-size: 0.8em;
-  color: red;
+  color: $color-warning;
 
 }

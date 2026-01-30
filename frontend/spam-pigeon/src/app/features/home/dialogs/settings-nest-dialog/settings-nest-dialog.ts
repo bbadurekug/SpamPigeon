@@ -7,6 +7,7 @@ import { ImageConverter } from '../../../../core/services/utils/image-converter'
 import { MemberItemComponent } from "./member-item-component/member-item-component";
 import { NestMembersService } from '../../../../core/services/nest-members-service';
 import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
+import { IonIcon } from '@ionic/angular/standalone';
 
 export interface ModifyNestPayload {
   id: number;
@@ -60,7 +61,7 @@ export class SettingsNestDialog implements OnInit{
 
     const payload: ModifyNestPayload = { id: nest.id };
     const { name, ownerId } = this.form.value;
-    
+
     if ( name !== null && name !== nest.name) {
       payload.name = name;
     } else {
@@ -114,5 +115,9 @@ export class SettingsNestDialog implements OnInit{
       this.nestImage = null;
     }
   }
-  
+
+  closeDialog() {
+    this.dialogRef.close();
+  }
+
 }

@@ -9,6 +9,7 @@ import { HomeScreen } from '../../../../core/services/home-screen';
 import { MatDialogRef } from '@angular/material/dialog';
 import { PrivateChat, PrivateChatService } from '../../../../core/services/private-chat-service';
 import { UserViewModel } from '../../../../core/services/user-view-model-service';
+import { IonIcon } from '@ionic/angular/standalone';
 
 
 type SearchResult =
@@ -18,7 +19,7 @@ type SearchResult =
 
 @Component({
   selector: 'app-search-dialog',
-  imports: [ReactiveFormsModule, Base64ImagePipe],
+  imports: [ReactiveFormsModule, Base64ImagePipe, IonIcon],
   templateUrl: './search-dialog.html',
   styleUrl: './search-dialog.scss',
 })
@@ -110,5 +111,9 @@ export class SearchDialog implements OnInit {
     if (item.type === 'chat') return item.user.displayedName;
     if (item.type === 'friend') return item.data.user.displayedName;
     return
+  }
+
+  closeDialog() {
+    this.dialogRef.close();
   }
 }
