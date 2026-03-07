@@ -34,7 +34,7 @@ export class SettingsChannelDialog implements OnInit {
       return;
     }
 
-    this.channelsSerrvice.modifyChannel(channelId, channelName).subscribe({
+    this.channelsSerrvice.modifyTextChannel(channelId, channelName).subscribe({
       next: () => this.dialogRef.close(),
       error: err => console.error("Error: ", err)
     });
@@ -48,7 +48,7 @@ export class SettingsChannelDialog implements OnInit {
       return;
     }
 
-    this.channelsSerrvice.deleteChannel(channelId).subscribe({
+    this.channelsSerrvice.deleteTextChannel(channelId).subscribe({
       next: () => this.dialogRef.close(),
       error: err => console.error("Error: ", err)
     });

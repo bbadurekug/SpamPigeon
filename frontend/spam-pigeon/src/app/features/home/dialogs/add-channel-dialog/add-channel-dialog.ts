@@ -22,7 +22,7 @@ export class AddChannelDialog {
   async onAddChannel(): Promise<void> {
     const selectedNestId = this.nestsEventService.selectedNest();
     if (selectedNestId != null) {
-      this.channelsService.addChannel(selectedNestId, this.channelName, this.channelType).subscribe({
+      this.channelsService.addTextChannel(selectedNestId, this.channelName).subscribe({
         next: () => this.dialogRef.close('added'),
         error: err => console.error("Error ", err)
       });
