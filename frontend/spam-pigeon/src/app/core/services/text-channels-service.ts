@@ -12,15 +12,15 @@ import { rxResource } from '@angular/core/rxjs-interop';
 })
 
 
-export class Channels {
+export class TextChannelsService {
   
   private apiUrl = enviroment.apiUrl;
   private http = inject(HttpClient);
   private nestsEventsService = inject(NestsEventsService);
 
-  readonly textChannelResource = rxResource({
+  readonly channelResource = rxResource({
     params: () => ({
-      channelId: this.nestsEventsService.selectedChannel(),
+      channelId: this.nestsEventsService.selectedTextChannel(),
       v: this.nestsEventsService.version()
     }),
 
@@ -30,19 +30,19 @@ export class Channels {
     }
   });
   
-  addTextChannel(nestId: number, name: string) {
+  addChannel(nestId: number, name: string) {
     return this.http.post<void>(`${this.apiUrl}/nests/text-channels`, { nestId, name }, { withCredentials: true }).pipe(
       tap(() => this.nestsEventsService.notifyDataChange())
     );
   }
 
-  modifyTextChannel(id: number, name: string) {
+  modifyChannel(id: number, name: string) {
     return this.http.put<NestTextChannel>(`${this.apiUrl}/nests/text-channels`, { id, name }, { withCredentials: true }).pipe(
       tap(() => this.nestsEventsService.notifyDataChange())
     );
   }
 
-  deleteTextChannel(id: number) {
+  deleteChannel(id: number) {
     return this.http.delete<void>(`${this.apiUrl}/nests/text-channels/${id}`, {body: { id }, withCredentials: true }).pipe(
       tap(() => this.nestsEventsService.notifyDataChange())
     );

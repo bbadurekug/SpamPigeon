@@ -350,7 +350,7 @@ server.delete('/api/nests/users', (req, res) => {
   res.status(204).send();
 });
 
-
+// Endpoint /api/private-chats
 
 server.post('/api/nests/text-channels', (req, res) => {
   const { nestId, name } = req.body;
@@ -431,7 +431,86 @@ server.delete('/api/nests/text-channels/:id', (req, res) => {
   res.status(204).send();
 })
 
-// Endpoint /api/private-chats
+// Endpoint /api/voice-chats
+
+server.post('/api/nests/voice-channels', (req, res) => {
+  const { nestId, name } = req.body;
+
+  const channels = router.db.get('voiceChannels').value();
+  const newChannelId = (channels.length ? Math.max(...channels.map(c => c.id)) : 0) + 1;
+
+  if (Number.isNaN(nestId)) {
+    return res.status(400).jsonp({ error: 'Invalid parameters' });
+  }
+
+  const nest = router.db.get('nests')
+    .find({ id: nestId })
+    .value();
+
+  if (!nest) {
+    return res.status(404).jsonp({ error: 'Nest not found' });
+  }
+
+  const newChannel = {
+    id: newChannelId,
+    nestId: nestId,
+    name: name,
+  }
+
+  router.db.get('voiceChannels').push(newChannel).write();
+
+  res.status(200).jsonp(newChannel);
+});
+
+server.put('/api/nests/voice-channels', (req, res) => {
+  const { id, name } = req.body;
+
+  const channel = router.db.get('voiceChannels').find({ id: id }).value();
+
+  if (!channel) {
+    return res.status(404).jsonp({ error: 'Channel not found' })
+  }
+
+  if (name !== undefined) channel.name = name;
+
+  router.db.get('voiceChannels').find({ id: id }).assign(channel).write();
+
+  res.jsonp(channel);
+});
+
+server.get('/api/nests/voice-channels/:id', (req, res) => {
+  const channelId = parseInt(req.params.id, 10);
+
+  if (Number.isNaN(channelId)) {
+    return res.status(400).jsonp('Missing parameter')
+  }
+
+  const channel = router.db.get('voiceChannels').find({ id: channelId }).value();
+
+  if (!channel) {
+    return res.status(400).jsonp('Channel not found')
+  }
+
+  res.jsonp(channel);
+});
+
+server.delete('/api/nests/voice-channels/:id', (req, res) => {
+  const channelId = parseInt(req.params.id, 10);
+
+  if (Number.isNaN(channelId)) {
+    return res.status(400).jsonp('Missing parameter')
+  }
+
+  const channel = router.db.get('voiceChannels').find({ id: channelId }).value();
+
+  if (!channel) {
+    return res.status(400).jsonp('Channel not found')
+  }
+
+  router.db.get('voiceChannels').remove({ id: channelId }).write();
+
+  res.status(204).send();
+})
 
 server.get('/api/private-chats/messages', (req, res) => {
   const userId = parseInt(req.query.userId);

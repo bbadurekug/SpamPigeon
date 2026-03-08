@@ -65,7 +65,7 @@ export class NestTextChatService {
   private homeScreen = inject(HomeScreen);
   private nestOverview = inject(NestOverview);
 
-  private channelId = this.nestEvenst.selectedChannel;
+  private channelId = this.nestEvenst.selectedTextChannel;
 
   nestTextChatResource(channelId: number): Observable<NestTextChannel> {
     return this.http.get<NestTextChannel>(`${this.apiUrl}/nests/text-channels/${channelId}`, { withCredentials: true });
@@ -127,7 +127,7 @@ export class NestTextChatService {
     if (currentUserId == null) return;
 
     this.nestEvenst.changeSelectedNest(nestId);
-    this.nestEvenst.changeSelectedChannel(channelId);
+    this.nestEvenst.changeSelectedTextChannel(channelId);
 
     this.homeScreen.activeScreen.set("nest");
     this.nestOverview.activeOverviewScreen.set("text");

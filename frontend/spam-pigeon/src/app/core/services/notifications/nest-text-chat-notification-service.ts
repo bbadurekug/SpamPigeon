@@ -109,7 +109,7 @@ export class NestTextChatNotificationService {
 
     this.events.notifyChanged();
     
-    if (data.channelId != this.nestEvents.selectedChannel()){
+    if (data.channelId != this.nestEvents.selectedTextChannel()){
       forkJoin({
         channel: this.nestTextChatService.nestTextChatResource(data.channelId).pipe(take(1)),
         user: this.userService.getUser(data.authorId).pipe(take(1))
@@ -129,7 +129,7 @@ export class NestTextChatNotificationService {
   }
   
   private handleMessageUpdate(data: NestUserMessageUpdated) { 
-    if (data.channelId !== this.nestEvents.selectedChannel()) return;
+    if (data.channelId !== this.nestEvents.selectedTextChannel()) return;
     
     this.events.notifyChanged();
   }

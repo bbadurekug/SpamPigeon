@@ -47,6 +47,8 @@ export type Nest = BaseNest<NestUser>;
 
 export type NestViewModel = BaseNest<NestUserViewModel>;
 
+export type ChannelType = 'TEXT' | 'VOICE';
+
 
 @Injectable({
   providedIn: 'root'

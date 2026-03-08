@@ -122,14 +122,24 @@
   ],
   "textChannels": [
     {
-      "id": 1,
-      "nestId": 1,
-      "name": "general"
-    },
-    {
       "id": 2,
       "nestId": 1,
       "name": "test"
+    },
+    {
+      "id": 3,
+      "nestId": 1,
+      "name": "test"
+    },
+    {
+      "id": 4,
+      "nestId": 1,
+      "name": "test"
+    },
+    {
+      "id": 5,
+      "nestId": 1,
+      "name": "voicetest"
     }
   ],
   "nestsUsers": [
@@ -144,6 +154,11 @@
       "id": 1,
       "nestId": 1,
       "name": "general voice"
+    },
+    {
+      "id": 2,
+      "nestId": 1,
+      "name": "testVoice"
     }
   ]
 }

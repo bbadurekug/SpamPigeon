@@ -83,7 +83,7 @@ export class NestTextChat {
   });
 
   textChannelName = computed<string>(() => {
-    return this.nestResource.value()?.textChannels.find(t => t.id == this.nestEventsService.selectedChannel())?.name!;
+    return this.nestResource.value()?.textChannels.find(t => t.id == this.nestEventsService.selectedTextChannel())?.name!;
   });
 
   changeMembersListStatus() : void {

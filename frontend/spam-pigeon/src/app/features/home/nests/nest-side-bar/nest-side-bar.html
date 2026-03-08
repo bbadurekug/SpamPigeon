@@ -34,11 +34,11 @@
       </div>
 
       @for ( channel of nestResource.value()?.textChannels; track channel.name ) {
-        <div class="channel-item" [class.selected]="channel.id === selectedChannelId()" (click)="selectChannel(channel.id)">
+        <div class="channel-item" [class.selected]="channel.id === selectedTextChannelId()" (click)="selectTextChannel(channel.id)">
           <img class="channel-icon" src="/assets/icons/wing.svg"/>
           <div class="channel-name">{{ channel.name }}</div>
-          @if (channel.id === selectedChannelId() && isOwner()) {
-            <div role="button" class="channel-settings-icon-background" (click)="openChannelSettingsDialog()">
+          @if (channel.id === selectedTextChannelId() && isOwner()) {
+            <div role="button" class="channel-settings-icon-background" (click)="openChannelSettingsDialog('TEXT')">
               <ion-icon class="channel-icon" name="settings"></ion-icon>
             </div>
           }
@@ -55,11 +55,11 @@
       </div>
 
       @for ( channel of nestResource.value()?.voiceChannels; track channel.name ) {
-        <div class="channel-item" [class.selected]="channel.id === selectedChannelId()" (click)="selectChannel(channel.id)">
+        <div class="channel-item" [class.selected]="channel.id === selectedVoiceChannelId()" (click)="selectVoiceChannel(channel.id)">
           <img class="channel-icon" src="/assets/icons/beak.svg"/>
           <div class="channel-name">{{ channel.name }}</div>
-          @if (channel.id === selectedChannelId() && isOwner()) {
-            <div role="button" class="channel-settings-icon-background" (click)="openChannelSettingsDialog()">
+          @if (channel.id === selectedVoiceChannelId() && isOwner()) {
+            <div role="button" class="channel-settings-icon-background" (click)="openChannelSettingsDialog('VOICE')">
               <ion-icon class="channel-icon" name="settings"></ion-icon>
             </div>
           }
