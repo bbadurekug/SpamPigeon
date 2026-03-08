@@ -25,6 +25,12 @@ export interface NestTextChannel {
   name: string;
 }
 
+export interface NestVoiceChannel {
+  id: number;
+  nestId: number;
+  name: string;
+}
+
 interface BaseNest<TMember> {
   id: number;
   name: string;
@@ -34,6 +40,7 @@ interface BaseNest<TMember> {
   joinCode: string;
   members: TMember[];
   textChannels: NestTextChannel[];
+  voiceChannels: NestVoiceChannel[];
 }
 
 export type Nest = BaseNest<NestUser>;

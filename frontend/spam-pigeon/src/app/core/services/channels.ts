@@ -13,6 +13,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 
 
 export class Channels {
+  
   private apiUrl = enviroment.apiUrl;
   private http = inject(HttpClient);
   private nestsEventsService = inject(NestsEventsService);
@@ -28,7 +29,7 @@ export class Channels {
       return this.http.get<NestTextChannel>(`${this.apiUrl}/nests/text-channels/${params.channelId}`, { withCredentials: true });
     }
   });
-
+  
   addTextChannel(nestId: number, name: string) {
     return this.http.post<void>(`${this.apiUrl}/nests/text-channels`, { nestId, name }, { withCredentials: true }).pipe(
       tap(() => this.nestsEventsService.notifyDataChange())
