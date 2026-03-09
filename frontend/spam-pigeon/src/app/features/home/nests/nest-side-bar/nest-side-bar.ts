@@ -66,7 +66,7 @@ export class NestSideBar implements OnInit{
 
   selectVoiceChannel(channeId: number) : void {
     this.nestEventsService.changeSelectedVoiceChannel(channeId);
-    // this.nestOverview.activeOverviewScreen.set("voice");
+    this.nestOverview.activeOverviewScreen.set("voice");
   }
 
   isOwner() {

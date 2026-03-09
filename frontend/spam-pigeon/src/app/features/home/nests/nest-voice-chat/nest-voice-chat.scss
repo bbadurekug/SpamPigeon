@@ -1,0 +1,125 @@
+@use 'variables' as *;
+
+:host {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+.nest-voice-chat-container {
+    flex: 1 1 100%;
+    border-radius: 0px 10px 10px 0;
+    overflow: hidden;
+    margin: 1em;
+    display: flex;
+    flex-direction: row;
+    margin-left: 0;
+}
+
+.voice-screen-container {
+    flex: 1 1 auto;
+
+    display: flex;
+    flex-direction: column;
+
+    background-color: $color-background-secondary;
+}
+
+.voice-chat-members-container {
+    display: grid;
+
+    justify-content: center;
+    align-content: center;
+
+    gap: 16px;
+
+    width: 100%;
+    height: 100%;
+    padding: 16px;
+
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    max-width: 900px;
+    margin: auto;
+}
+
+
+.voice-chat-member-box {
+    width: 100%;
+    aspect-ratio: 2 / 1;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    border-radius: 12px;
+    background-color: $color-highlighted;
+}
+
+.member-info-picture {
+    width: 10vh;
+    height: 10vh;
+    border-radius: 15vh;
+    border: solid $color-background-primary
+}
+
+.voice-bottom-bar {
+    display: flex;
+    flex-direction: row;
+
+    width: 100%;
+    height: 5vh;
+
+    justify-content: center;
+    align-items: center;
+
+    margin: 5px;
+}
+
+.voice-chat-options-container {
+    display: flex;
+    flex-direction: row;
+    gap: 2em;
+
+    width: 100%;
+    height: auto;
+    flex-shrink: 0;
+
+    z-index: 2;
+
+    align-items: center;
+    justify-content: center;
+
+
+    margin-top: 5px;
+    padding: 5px;
+    border-radius: 10px;
+}
+
+.voice-chat-option-container {
+    display: flex;
+    background-color: $color-surface;
+    border-radius: 10vh;
+    align-items: center;
+    justify-content: center;
+    width: 6vh;
+    height: 6vh;
+    cursor: pointer;
+}
+
+.voice-chat-option-container:hover {
+    background-color: $color-secondary;
+}
+
+.voice-chat-option-icon {
+    height: 3vh;
+    width: 3vh;
+}
+
+.voice-chat-end-call {
+    background-color: $color-warning;
+}
