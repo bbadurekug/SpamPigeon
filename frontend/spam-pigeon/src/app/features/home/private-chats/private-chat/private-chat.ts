@@ -1,12 +1,12 @@
 import { afterEveryRender, Component, computed, effect, ElementRef, inject, model, signal, viewChild, ViewChild } from '@angular/core';
 import { IonIcon } from "@ionic/angular/standalone";
-import { PrivateChatMessage, PrivateChatService } from '../../../core/services/private-chat-service';
-import { UserService } from '../../../core/services/user';
+import { PrivateChatMessage, PrivateChatService } from '../../../../core/services/private-chat-service';
+import { UserService } from '../../../../core/services/user';
 import { DatePipe } from '@angular/common';
-import { Auth } from '../../../core/services/auth';
+import { Auth } from '../../../../core/services/auth';
 import { FormsModule } from '@angular/forms';
-import { Nests } from '../../../core/services/nests';
-import { Base64ImagePipe } from "../../../shared/pipes/base64-image-pipe";
+import { Nests } from '../../../../core/services/nests';
+import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
 
 @Component({
   selector: 'app-private-chat',

@@ -1,0 +1,81 @@
+<div class="message-single-container">
+    <div class="message-single" [class.replying]="isReplying()" [class.repeating]="isRepeating()">
+        @if (isReplying()) {
+            <div class="message-single-reply">
+                <div class="message-single-reply-side">
+                    <ion-icon class="message-single-reply-side-icon" name="chevron-forward"></ion-icon>
+                </div>
+                <div class="message-single-reply-content">
+                    <img class="message-single-reply-content-picture" [src]="replyingToMessage()?.picture| base64Image" alt="User Image"/>
+                    <div class="message-single-reply-content-name">
+                        {{ replyingToMessage()?.nickname }}
+                    </div>
+                    <div class="message-single-reply-content-message">
+                        {{ replyingToMessage()?.content }}
+                    </div>
+                </div>
+            </div>
+        }
+        <div class="message-single-main">
+            <div class="message-single-side">
+                @if (isRepeating()) {
+                    <div class="message-single-side-date">{{ message().createdAt | date: 'HH.mm' }}</div>
+                } @else {
+                    <img class="message-single-side-picture" [src]="author().imageData| base64Image" alt="User Image"/>
+                }
+            </div>
+            <div class="message-single-content">
+                @if (!isRepeating()) {
+                    <div class="message-single-content-info">
+                        <div class="message-single-content-name">
+                            @if ( !message().authorId) {
+                                Usunięty użytkownik
+                            }
+                            @else {
+                                {{ author().displayedName }}
+                            }
+                        </div> 
+                        <div class="message-single-content-date">
+                            {{ message().createdAt | date: 'dd.MM.yyyy HH:mm' }}
+                        </div>
+                    </div>
+                }
+                @if (isEdited()) {
+                    <form class="message-single-edit" (ngSubmit)="notifyMessageEdited()" (keydown.esc)="closeEdit()">
+                        <input #messageEditInput [(ngModel)]="editedMessageContent" name="messageEditContent" class="message-single-edit-content">
+                    </form>
+                } @else {
+                    <div class="message-single-content-message">
+                        {{ message().content }}
+                    </div>
+                    @if (message().editedAt != null) {
+                        <div class="message-single-content-edited-date">
+                            (ostatnio edytowana: {{ message().editedAt | date: 'dd.MM.yyyy HH.mm' }})
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+        <div class="message-single-action">
+            <div class="message-single-action-bar">
+                
+                <div class="message-single-action-bar-respond">
+                    <ion-icon class="message-single-action-bar-icon" name="return-up-back" (click)="replyToMessage()"></ion-icon>
+                </div>
+                @if (isLocalUsers()) {    
+                    <div class="message-single-action-bar-edit">
+                        <ion-icon class="message-single-action-bar-icon" name="pencil" (click)="setEditingMessage()"></ion-icon>
+                    </div> 
+                }
+
+                <!--TODO dodac 'czy jestes pewien' modal-->
+
+                @if (isLocalUsers()) {
+                    <div class="message-single-action-bar-delete">
+                        <ion-icon class="message-single-action-bar-icon-delete" name="trash" (click)="deleteMessage()"></ion-icon>
+                    </div>
+                }
+            </div>
+        </div>   
+    </div>
+</div>
