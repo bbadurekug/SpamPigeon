@@ -1,0 +1,21 @@
+<div class="chatter-info-container" [class.hidden]="!chatterInfoStatus()">
+    <div class="chatter-top">
+        <img class="chatter-top-picture" [src]="chatterImage() | base64Image" alt="User Icon"/>
+    </div>
+    <div class="chatter-info">
+        <div class="chatter-info-displayed-name">
+            {{ chatterDisplayedName() }}
+        </div>
+        <div class="chatter-info-nick-name">
+            {{ chatterNickname() }}
+        </div>
+        <div class="chatter-info-description-box">
+            <div class="chatter-info-description-box-header">
+                Bio:
+            </div>
+            <div class="chatter-info-description-box-body">
+                {{ chatterBio() }}
+            </div>
+        </div>
+    </div>
+</div>
