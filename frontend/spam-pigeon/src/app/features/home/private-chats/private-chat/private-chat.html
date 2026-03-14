@@ -12,7 +12,7 @@
                 <ion-icon class="message-top-bar-icon" name="call"></ion-icon>
                 <ion-icon class="message-top-bar-icon" name="videocam"></ion-icon>
                 <ion-icon class="message-top-bar-icon" name="person" (click)="changeChatterInfoStatus()"></ion-icon>
-            </div>    
+            </div>
         </div>
         <div class="message-chat-history" #messageChatHistory>
             
@@ -37,7 +37,7 @@
                             <div class="message-initial-common-nests-message">
                                 Ładuje gniazdka...
                             </div>
-                        </div>     
+                        </div>
                     } @else {
                         @if (hasCommonNests()) {
                             <div class="message-initial-common-nests">
@@ -49,13 +49,13 @@
                                         <img class="message-initial-common-nests-list-icon" [src]="nest.imageData | base64Image" alt="User Icon"/>
                                     }
                                 </div>
-                            </div>                  
+                            </div>
                         } @else {
                             <div class="message-initial-common-nests">
                                 <div class="message-initial-common-nests-message">
                                     Brak wspólnych gniazdek!
                                 </div>
-                            </div> 
+                            </div>
                         }
                     }
 
@@ -117,7 +117,7 @@
                                         @else {
                                             {{ chatterResource.value()?.displayedName }}
                                         }
-                                    </div> 
+                                    </div>
                                     <div class="message-single-content-date">
                                         {{ message.createdAt | date: 'dd.MM.yyyy HH:mm' }}
                                     </div>
@@ -125,7 +125,7 @@
                             }
                             @if (editingMessageId() === message.id) {
                                 <form class="message-single-edit" (ngSubmit)="updateMessage()" (keydown.esc)="closeEdit()">
-                                    <input #messageEditInput [(ngModel)]="messageEditContent" name="messageEditContent" class="message-single-edit-content">
+                                    <input #messageEditInput [(ngModel)]="messageEditContent" name="messageEditContent" class="message-single-edit-content" aria-label="Edytuj treść wiadomości">
                                 </form>
                             } @else {
                                 <div class="message-single-content-message">
@@ -145,10 +145,10 @@
                             <div class="message-single-action-bar-respond">
                                 <ion-icon class="message-single-action-bar-icon" name="return-up-back" (click)="replyToMessage(message.id)"></ion-icon>
                             </div>
-                            @if (message.authorId === localUserId) {    
+                            @if (message.authorId === localUserId) {
                                 <div class="message-single-action-bar-edit">
                                     <ion-icon class="message-single-action-bar-icon" name="pencil" (click)="setEditingMessage(message.id, message.content)"></ion-icon>
-                                </div> 
+                                </div>
                             }
 
                             <!--TODO dodac 'czy jestes pewien' modal-->
@@ -159,7 +159,7 @@
                                 </div>
                             }
                         </div>
-                    </div>   
+                    </div>
                 </div>
             }
 
@@ -183,11 +183,11 @@
                 </div>
                 <div class="message-send-action">
                     <ion-icon class="message-send-icon" name="happy"></ion-icon>
-                    <button type="submit" class="message-send-icon-wrapper">
+                    <button type="submit" class="message-send-icon-wrapper" title="Send message button">
                         <ion-icon class="message-send-icon" name="send"></ion-icon>
                     </button>
-                </div> 
-            </div>   
+                </div>
+            </div>
         </form>
     </div>
     <div class="chatter-info-container" [class.hidden]="!chatterInfoStatus()">

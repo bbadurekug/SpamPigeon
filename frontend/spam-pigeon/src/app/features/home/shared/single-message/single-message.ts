@@ -14,7 +14,7 @@ export interface ReplyingToMessageData {
 
 @Component({
   selector: 'app-single-message',
-  imports: [DatePipe, IonIcon, Base64ImagePipe, FormsModule, ReactiveFormsModule],
+  imports: [DatePipe, IonIcon, Base64ImagePipe, ReactiveFormsModule],
   templateUrl: './single-message.html',
   styleUrl: './single-message.scss',
 })

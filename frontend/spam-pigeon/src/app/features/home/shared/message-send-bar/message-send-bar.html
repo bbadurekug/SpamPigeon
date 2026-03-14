@@ -1,0 +1,26 @@
+<div class="message-send-bar-container">
+    <form class="message-send" (ngSubmit)="sendMessage()" (keydown.esc)="isReplying() === null ? null : cancelReplying()">
+        @if (isReplying()) {
+            <div class="message-send-reply">
+                <div class="message-send-reply-info">
+                    Odpowiadasz <b>{{ replyingToNickname() }}</b>
+                </div>
+                <div class="message-send-reply-cancel">
+                    <ion-icon class="message-send-reply-cancel-icon" name="close-circle" (click)="cancelReplying()"></ion-icon>
+                </div>
+            </div>
+        }
+        <div class="message-send-main">
+            <div class="message-send-send">
+                <ion-icon class="message-send-icon" name="add-circle"></ion-icon>
+                <input [formControl]="messageEditInput" name="messageContent" class="message-send-send-write" placeholder="Wyślij wiadomość...">
+            </div>
+            <div class="message-send-action">
+                <ion-icon class="message-send-icon" name="happy"></ion-icon>
+                <button type="submit" class="message-send-icon-wrapper" title="Send message button">
+                    <ion-icon class="message-send-icon" name="send"></ion-icon>
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
