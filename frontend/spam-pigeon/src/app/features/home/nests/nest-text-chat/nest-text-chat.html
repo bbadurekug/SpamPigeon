@@ -76,7 +76,7 @@
                             @if (editingMessageId() === message.id) {
 
                                 <form class="message-single-edit" (ngSubmit)="updateMessage()" (keydown.esc)="closeEdit()">
-                                    <input #messageEditInput [(ngModel)]="messageEditContent" name="messageEditContent" class="message-single-edit-content">
+                                    <input #messageEditInput [(ngModel)]="messageEditContent" name="messageEditContent" class="message-single-edit-content" aria-label="Edytuj treść wiadomości">
                                 </form>
                             } @else {
                                 <div class="message-single-content-message">
@@ -134,7 +134,7 @@
                 </div>
                 <div class="message-send-action">
                     <ion-icon class="message-send-icon" name="happy"></ion-icon>
-                    <button type="submit" class="message-send-icon-wrapper">
+                    <button type="submit" class="message-send-icon-wrapper" title="Wyślij wiadomość">
                         <ion-icon class="message-send-icon" name="send"></ion-icon>
                     </button>
                 </div>

@@ -31,7 +31,7 @@ export class PrivateChat {
   private privateChatService = inject(PrivateChatService);
   private userService = inject(UserService);
   private authService = inject(Auth);
-  private nestService = inject(Nests)
+  private nestService = inject(Nests);
 
 
   constructor() {
