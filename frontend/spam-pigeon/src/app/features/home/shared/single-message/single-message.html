@@ -42,7 +42,7 @@
                 }
                 @if (isEdited()) {
                     <form class="message-single-edit" (ngSubmit)="notifyMessageEdited()" (keydown.esc)="closeEdit()">
-                        <input #messageEditInput [(ngModel)]="editedMessageContent" name="messageEditContent" class="message-single-edit-content">
+                        <input [formControl]="messageEditInput" class="message-single-edit-content" aria-label="Edytuj treść wiadomości">
                     </form>
                 } @else {
                     <div class="message-single-content-message">

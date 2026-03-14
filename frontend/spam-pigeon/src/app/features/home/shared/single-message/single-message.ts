@@ -4,7 +4,7 @@ import { DatePipe } from '@angular/common';
 import { IonIcon } from '@ionic/angular/standalone';
 import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
 import { User } from '../../../../core/services/user';
-import { FormsModule } from '@angular/forms';
+import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
 
 export interface ReplyingToMessageData {
   content : string;
@@ -14,13 +14,11 @@ export interface ReplyingToMessageData {
 
 @Component({
   selector: 'app-single-message',
-  imports: [ DatePipe, IonIcon, Base64ImagePipe, FormsModule ],
+  imports: [DatePipe, IonIcon, Base64ImagePipe, FormsModule, ReactiveFormsModule],
   templateUrl: './single-message.html',
   styleUrl: './single-message.scss',
 })
 export class SingleMessage {
-
-  private messageEditInput = viewChild<ElementRef>('messageEditInput');
 
   protected message = input.required<PrivateChatMessage>();
   protected author = input.required<User>();
@@ -38,11 +36,15 @@ export class SingleMessage {
   protected messageEditedOutput = output<string>();
 
   protected editedMessageContent = model<string>("");
+  protected messageEditInput = new FormControl();
 
   constructor() {
     effect(() => {
       untracked(() => {
-        this.editedMessageContent.set(this.message().content);
+        const messageContent = this.message().content;
+
+        this.editedMessageContent.set(messageContent);
+        this.messageEditInput.setValue(messageContent, { emitEvent: false });
       });
     }, { allowSignalWrites: true });
   }
