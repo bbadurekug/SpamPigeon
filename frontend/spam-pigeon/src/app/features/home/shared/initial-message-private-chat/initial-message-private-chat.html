@@ -26,7 +26,7 @@
                     </div>
                     <div class="message-initial-common-nests-list">
                         @for (nest of commonNests(); track  nest.id) {
-                            <img class="message-initial-common-nests-list-icon" [src]="nest.imageData | base64Image" alt="User Icon"/>
+                            <img class="message-initial-common-nests-list-icon" [src]="nest.imageData | base64Image" (click)="switchToNest(nest)" alt="User Icon"/>
                         }
                     </div>
                 </div>
