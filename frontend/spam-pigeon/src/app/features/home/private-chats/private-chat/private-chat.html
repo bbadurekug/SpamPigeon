@@ -17,10 +17,7 @@
         <div class="message-chat-history" #messageChatHistory>
             
             <app-initial-message-private-chat class="message-initial"
-                [chatterId]="chatterResource.value()?.id"
-                [chatterNickname]="chatterResource.value()?.nick"
-                [chatterImage]="chatterResource.value()?.imageData"
-                [chatterDisplayedName]="chatterResource.value()?.displayedName">
+                [chatter]="chatterResource.value()!">
             </app-initial-message-private-chat>
 
             @for (message of messages(); track message.id) {
@@ -151,25 +148,10 @@
             </div>
         </form>
     </div>
-    <div class="chatter-info-container" [class.hidden]="!chatterInfoStatus()">
-        <div class="chatter-top">
-            <img class="chatter-top-picture" [src]="chatterResource.value()?.imageData | base64Image" alt="User Icon"/>
-        </div>
-        <div class="chatter-info">
-            <div class="chatter-info-displayed-name">
-                {{ chatterResource.value()?.displayedName }}
-            </div>
-            <div class="chatter-info-nick-name">
-                {{ chatterResource.value()?.nick }}
-            </div>
-            <div class="chatter-info-description-box">
-                <div class="chatter-info-description-box-header">
-                    Bio:
-                </div>
-                <div class="chatter-info-description-box-body">
-                    {{ chatterResource.value()?.bio }}
-                </div>
-            </div>
-        </div>
-    </div>
+
+    <app-chatter-info class="chatter-info"
+        [chatterInfoStatus]="chatterInfoStatus()"
+        [chatter]="chatterResource.value()!">
+    </app-chatter-info>
+
 </div>

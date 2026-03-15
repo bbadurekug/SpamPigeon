@@ -1,17 +1,16 @@
 <div class="message-initial-container">
     <div class="message-initial">
-        <img class="message-initial-picture" [src]="chatterImage() | base64Image" alt="User Icon"/>
+        <img class="message-initial-picture" [src]="chatter()?.imageData| base64Image" alt="User Icon"/>
         <div class="message-initial-displayed-name">
-            {{ chatterDisplayedName() }}
+            {{ chatter()?.displayedName }}
         </div>
         <div class="message-initial-nick-name">
-            {{ chatterNickname() }}
+            {{ chatter()?.nick }}
         </div>
         <div class="message-initial-message">
-            To jest początek Twojej konwersacji z <b>{{ chatterDisplayedName() }}</b>.
+            To jest początek Twojej konwersacji z <b>{{ chatter()?.displayedName }}</b>.
         </div>
 
-        <!--TODO klikniecie w serwer sprawia przeniesienie do niego-->
         @if (localUserNestsResource.isLoading()) {
             <div class="message-initial-common-nests">
                 <div class="message-initial-common-nests-message">

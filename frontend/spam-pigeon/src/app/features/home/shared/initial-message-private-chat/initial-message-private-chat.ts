@@ -6,6 +6,7 @@ import { NestsEventsService } from '../../../../core/services/events/nests-event
 import { TopBarContent } from '../../../../core/services/top-bar-content';
 import { HomeScreen } from '../../../../core/services/home-screen';
 import { PrivateChatMessageEvents } from '../../../../core/services/events/private-chat-message-events';
+import { User } from '../../../../core/services/user';
 
 @Component({
   selector: 'app-initial-message-private-chat',
@@ -22,12 +23,9 @@ export class InitialMessagePrivateChat {
   private privateChatMessageEventsService = inject(PrivateChatMessageEvents);
   private topBarContentService = inject(TopBarContent);
 
-  //TODO? change to an interface so all data is sent as one variable?
+  //TODO what if chatter is null
 
-  public chatterId = input.required<number | undefined>();
-  public chatterImage = input.required<string | undefined>();
-  public chatterNickname = input.required<string | undefined>();
-  public chatterDisplayedName = input.required<string | undefined>();
+  public chatter = input.required<User | undefined>();
 
   protected localUserNestsResource = this.nestService.nestsResource;
 
@@ -38,7 +36,7 @@ export class InitialMessagePrivateChat {
     if (!nests) return [];
 
     return nests.filter(nest =>
-      nest.members.some(member => member.userId == this.chatterId())
+      nest.members.some(member => member.userId == this.chatter()?.id)
     );
   });
 

@@ -8,10 +8,11 @@ import { FormsModule } from '@angular/forms';
 import { Nests } from '../../../../core/services/nests';
 import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
 import { InitialMessagePrivateChat } from "../../shared/initial-message-private-chat/initial-message-private-chat";
+import { ChatterInfo } from "../../shared/chatter-info/chatter-info";
 
 @Component({
   selector: 'app-private-chat',
-  imports: [IonIcon, DatePipe, FormsModule, Base64ImagePipe, InitialMessagePrivateChat],
+  imports: [IonIcon, DatePipe, FormsModule, Base64ImagePipe, InitialMessagePrivateChat, ChatterInfo],
   templateUrl: './private-chat.html',
   styleUrl: './private-chat.scss'
 })
@@ -33,7 +34,6 @@ export class PrivateChat {
   private userService = inject(UserService);
   private authService = inject(Auth);
   private nestService = inject(Nests);
-
 
   constructor() {
 
@@ -122,7 +122,6 @@ export class PrivateChat {
   changeChatterInfoStatus() : void {
     this.chatterInfoStatus.update(status => !status);
   }
-
 
   shouldSeparate(id : number) : boolean {
 
@@ -257,9 +256,5 @@ export class PrivateChat {
 
   cancelReplying() : void {
     this.replyingMessageId.set(null);
-  }
-
-  hasCommonNests() : boolean {
-    return this.commonNests().length == 0 ? false : true;
   }
 }
