@@ -16,50 +16,12 @@
         </div>
         <div class="message-chat-history" #messageChatHistory>
             
-            <!--TODO kiedy ma sie wyswietlac poczatkowa wiadomosc-->
-
-            @if ( true ) {
-                <div class="message-initial">
-                    <img class="message-initial-picture" [src]="chatterResource.value()?.imageData | base64Image" alt="User Icon"/>
-                    <div class="message-initial-displayed-name">
-                        {{ chatterResource.value()?.displayedName }}
-                    </div>
-                    <div class="message-initial-nick-name">
-                        {{ chatterResource.value()?.nick }}
-                    </div>
-                    <div class="message-initial-message">
-                        To jest początek Twojej konwersacji z <b>{{ chatterResource.value()?.displayedName }}</b>.
-                    </div>
-
-                    <!--TODO klikniecie w serwer sprawia przesieniesie do niego-->
-                    @if (localUserNestsResource.isLoading()) {
-                        <div class="message-initial-common-nests">
-                            <div class="message-initial-common-nests-message">
-                                Ładuje gniazdka...
-                            </div>
-                        </div>
-                    } @else {
-                        @if (hasCommonNests()) {
-                            <div class="message-initial-common-nests">
-                                <div class="message-initial-common-nests-message">
-                                    Wspólne gnizdka:
-                                </div>
-                                <div class="message-initial-common-nests-list">
-                                    @for (nest of commonNests(); track  nest.id) {
-                                        <img class="message-initial-common-nests-list-icon" [src]="nest.imageData | base64Image" alt="User Icon"/>
-                                    }
-                                </div>
-                            </div>
-                        } @else {
-                            <div class="message-initial-common-nests">
-                                <div class="message-initial-common-nests-message">
-                                    Brak wspólnych gniazdek!
-                                </div>
-                            </div>
-                        }
-                    }
-                </div>
-            }
+            <app-initial-message-private-chat class="message-initial"
+                [chatterId]="chatterResource.value()?.id"
+                [chatterNickname]="chatterResource.value()?.nick"
+                [chatterImage]="chatterResource.value()?.imageData"
+                [chatterDisplayedName]="chatterResource.value()?.displayedName">
+            </app-initial-message-private-chat>
 
             @for (message of messages(); track message.id) {
 

@@ -7,10 +7,11 @@ import { Auth } from '../../../../core/services/auth';
 import { FormsModule } from '@angular/forms';
 import { Nests } from '../../../../core/services/nests';
 import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
+import { InitialMessagePrivateChat } from "../../shared/initial-message-private-chat/initial-message-private-chat";
 
 @Component({
   selector: 'app-private-chat',
-  imports: [IonIcon, DatePipe, FormsModule, Base64ImagePipe],
+  imports: [IonIcon, DatePipe, FormsModule, Base64ImagePipe, InitialMessagePrivateChat],
   templateUrl: './private-chat.html',
   styleUrl: './private-chat.scss'
 })

@@ -14,11 +14,12 @@ export class InitialMessagePrivateChat {
   private nestService = inject(Nests);
 
   //TODO change to an interface so all data is sent as one variable?
+  //TODO define string | undefined logic for when undefined or use different strategy
 
-  protected chatterId = input.required<number>();
-  protected chatterImage = input.required<string>();
-  protected chatterNickname = input.required<string>();
-  protected chatterDisplayedName = input.required<string>();
+  public chatterId = input.required<number | undefined>();
+  public chatterImage = input.required<string | undefined>();
+  public chatterNickname = input.required<string | undefined>();
+  public chatterDisplayedName = input.required<string | undefined>();
 
   protected localUserNestsResource = this.nestService.nestsResource;
 

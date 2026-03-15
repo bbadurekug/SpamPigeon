@@ -1,0 +1,70 @@
+@use 'variables' as *;
+
+* {
+    box-sizing: border-box;
+}
+
+.message-initial-container {
+    display: flex;
+
+    width: 100%;
+    height: fit-content;
+}
+
+.message-initial {
+    width: 100%;
+
+    display: flex;
+    flex-direction: column;
+
+    white-space: normal;
+    line-height: normal;
+
+    border-bottom: solid $color-primary 1px;
+
+    padding: 5px;
+    margin-bottom: 5px;
+}
+
+.message-initial-picture {
+    width: 15vh;
+    height: 15vh;
+    border-radius: 15vh;
+}
+
+.message-initial-displayed-name {
+    margin-top: 5px;
+}
+
+.message-initial-nick-name {
+    margin-top: 5px;
+    font-weight: 300;
+}
+
+.message-initial-message {
+    margin-top: 10px;
+    font-weight: 300;
+}
+
+.message-initial-common-nests {
+    display: flex;
+    flex-direction: row;
+
+    margin-top: 10px;
+    font-weight: 300;
+
+    align-items: center;
+
+    gap: 5px;
+}
+
+.message-initial-common-nests-list {
+    display: flex;
+    gap: 5px;
+}
+
+.message-initial-common-nests-list-icon {
+    width: 3vh;
+    height: 3vh;
+    border-radius: 3vh;
+}
