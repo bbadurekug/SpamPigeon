@@ -1,18 +1,17 @@
-import { Component, inject, input, model, output } from '@angular/core';
+import { Component, input, model, output } from '@angular/core';
 import { IonIcon } from '@ionic/angular/standalone';
-import { PrivateChatService } from '../../../../core/services/private-chat-service';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-message-send-bar',
-  imports: [ IonIcon, ReactiveFormsModule ],
+  imports: [ IonIcon, FormsModule ],
   templateUrl: './message-send-bar.html',
   styleUrl: './message-send-bar.scss'
 })
 export class MessageSendBar {
 
-  protected isReplying = model.required<boolean>();
-  protected replyingToNickname = input<string>();
+  public replyingToNickname = input.required<string | undefined>();
+  public isReplying = model.required<boolean>(); //TODO try to avoid using both replyingToNickname and isReplying maybe there is a way to consolidate
 
   protected sendMessageOutput = output<string>();
 
@@ -20,7 +19,9 @@ export class MessageSendBar {
   protected messageEditInput = new FormControl();
 
   sendMessage() : void {
-    this.sendMessageOutput.emit(this.messageContent())
+    this.sendMessageOutput.emit(this.messageContent());
+    this.messageContent.set('');
+    if (this.isReplying()) this.isReplying.set(false);
   }
 
   cancelReplying() : void {

@@ -13,7 +13,7 @@
         <div class="message-send-main">
             <div class="message-send-send">
                 <ion-icon class="message-send-icon" name="add-circle"></ion-icon>
-                <input [formControl]="messageEditInput" name="messageContent" class="message-send-send-write" placeholder="Wyślij wiadomość...">
+                <input [(ngModel)]="messageContent" name="messageContent" class="message-send-send-write" placeholder="Wyślij wiadomość...">
             </div>
             <div class="message-send-action">
                 <ion-icon class="message-send-icon" name="happy"></ion-icon>

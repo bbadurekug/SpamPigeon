@@ -25,7 +25,7 @@
 
                 <!--TODO dodac, ze po kliknieciu skacze sie do wiadomosci na ktora sie odpowiada-->
 
-                <div class="message-single" [class.replying]="replyingMessageId() === message.id" [class.repeating]="shouldRepeat(message.id)">
+                <div class="message-single" [class.replying]="isReplying() && replyingMessageId() === message.id" [class.repeating]="shouldRepeat(message.id)">
                     @if (message.replyToMessageId !== null && replyingToMessageExists(message.replyToMessageId!)) {
                         <div class="message-single-reply">
                             <div class="message-single-reply-side">
@@ -101,9 +101,6 @@
                                     <ion-icon class="message-single-action-bar-icon" name="pencil" (click)="setEditingMessage(message.id, message.content)"></ion-icon>
                                 </div>
                             }
-
-                            <!--TODO dodac 'czy jestes pewien' modal-->
-
                             @if (message.authorId === localUserId) {
                                 <div class="message-single-action-bar-delete">
                                     <ion-icon class="message-single-action-bar-icon-delete" name="trash" (click)="deleteMessage(message.id)"></ion-icon>
@@ -116,30 +113,11 @@
 
         </div>
 
-        <form class="message-send" (ngSubmit)="replyingMessageId() === null ? sendMessage() : sendReplyMessage()" (keydown.esc)="replyingMessageId() === null ? null : cancelReplying()">
-            @if (replyingMessageId() !== null) {
-                <div class="message-send-reply">
-                    <div class="message-send-reply-info">
-                        Odpowiadasz <b>{{ getReplyedToMessageNickname(replyingMessageId()!) }}</b>
-                    </div>
-                    <div class="message-send-reply-cancel">
-                        <ion-icon class="message-send-reply-cancel-icon" name="close-circle" (click)="cancelReplying()"></ion-icon>
-                    </div>
-                </div>
-            }
-            <div class="message-send-main">
-                <div class="message-send-send">
-                    <ion-icon class="message-send-icon" name="add-circle"></ion-icon>
-                    <input #messageInput [(ngModel)]="messageContent" name="messageContent" class="message-send-send-write" placeholder="Wyślij wiadomość...">
-                </div>
-                <div class="message-send-action">
-                    <ion-icon class="message-send-icon" name="happy"></ion-icon>
-                    <button type="submit" class="message-send-icon-wrapper" title="Send message button">
-                        <ion-icon class="message-send-icon" name="send"></ion-icon>
-                    </button>
-                </div>
-            </div>
-        </form>
+        <app-message-send-bar
+            [(isReplying)]="isReplying"
+            [replyingToNickname]="chatterResource.value()?.displayedName"
+            (sendMessageOutput)="sendMessage($event)">
+        </app-message-send-bar>
     </div>
 
     <app-chatter-info class="chatter-info"

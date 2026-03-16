@@ -10,10 +10,12 @@ import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
 import { InitialMessagePrivateChat } from "../../shared/initial-message-private-chat/initial-message-private-chat";
 import { ChatterInfo } from "../../shared/chatter-info/chatter-info";
 import { ChatTopBar, ChatTopBarAction } from "../../shared/chat-top-bar/chat-top-bar";
+import { MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
+import { compassOutline } from 'ionicons/icons';
 
 @Component({
   selector: 'app-private-chat',
-  imports: [IonIcon, DatePipe, FormsModule, Base64ImagePipe, InitialMessagePrivateChat, ChatterInfo, ChatTopBar],
+  imports: [IonIcon, DatePipe, FormsModule, Base64ImagePipe, InitialMessagePrivateChat, ChatterInfo, ChatTopBar, MessageSendBar],
   templateUrl: './private-chat.html',
   styleUrl: './private-chat.scss'
 })
@@ -25,10 +27,10 @@ export class PrivateChat {
 
   private messageEditInput = viewChild<ElementRef>('messageEditInput');
 
-  messageContent = model('');
   messageEditContent = model('');
   editingMessageId = signal<number | null>(null);
   replyingMessageId = signal<number | null>(null);
+  protected isReplying = model<boolean>(false);
   chatterInfoStatus = signal<boolean>(true);
 
   private privateChatService = inject(PrivateChatService);
@@ -186,9 +188,7 @@ export class PrivateChat {
     return false;
   }
 
-  sendMessage() : void {
-    const content = this.messageContent();
-
+  sendMessage(content : string) : void {
     if (!content) return;
 
     const mode = this.chatMode();
@@ -200,12 +200,11 @@ export class PrivateChat {
         ?.subscribe(chatId => {
           this.chatMode.set({ kind: 'existing', chatId });
           this.privateChatService.switchToPrivateChat(chatId, mode.userId);
-          this.messageContent.set('');
         });
     } else {
       this.privateChatService
-      .sendPrivateChatMessage(this.localUserId!, content, null)
-      .subscribe(() => this.messageContent.set(''));
+      .sendPrivateChatMessage(this.localUserId!, content, this.isReplying() ? this.replyingMessageId() : null) //TODO change when replying logic moved to single message
+      .subscribe(() => {this.replyingMessageId.set(null)});
     }
   }
 
@@ -238,17 +237,8 @@ export class PrivateChat {
 
   replyToMessage(messageId : number) : void {
     this.replyingMessageId.set(messageId);
+    this.isReplying.set(true);
     this.messageInput.nativeElement.focus();
-  }
-
-  sendReplyMessage() : void {
-    if(this.messageContent() != '') {
-      this.privateChatService.sendPrivateChatMessage(this.localUserId!, this.messageContent(), this.replyingMessageId())
-        .subscribe(() => {
-            this.messageContent.set('');
-            this.replyingMessageId.set(null);
-        });
-    }
   }
 
   replyingToMessageExists(id : number) : boolean {
