@@ -1,0 +1,52 @@
+@use 'variables' as *;
+
+* {
+    box-sizing: border-box;
+}
+
+.message-top-bar-container {
+    flex-shrink: 0;
+
+    display: flex;
+    flex-direction: row;
+
+    border-bottom: solid $color-primary 1px;
+
+    padding: 5px;
+}
+
+.message-top-bar-info {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    gap: 5px;
+
+    align-items: center;
+}
+
+.message-top-bar-picture {
+    width: 4vh;
+    height: 4vh;
+    border-radius: 4vh;
+}
+
+.message-top-bar-action {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    justify-content: flex-end;
+    gap: 5px;
+
+    align-items: center;
+}
+
+.message-top-bar-icon {
+    color: $color-primary;
+    width: 3vh;
+    height: 3vh;
+}
+
+.message-top-bar-icon:hover {
+    color: $color-accent;
+    cursor: pointer;
+}

@@ -1,18 +1,11 @@
 <div class="private-chat-container">
     <div class="message-screen-container">
         <div class="message-top-bar">
-            <div class="message-top-bar-info">
-                <img class="message-top-bar-picture" [src]="chatterResource.value()?.imageData | base64Image" alt="User Icon"/>
-                <p class="message-top-bar-username">{{ chatterResource.value()?.displayedName }}</p>
-            </div>
-            <div class="message-top-bar-action">
-
-                <!--TODO zmiana na ekran dzwonienia (osobny komponent)-->
-
-                <ion-icon class="message-top-bar-icon" name="call"></ion-icon>
-                <ion-icon class="message-top-bar-icon" name="videocam"></ion-icon>
-                <ion-icon class="message-top-bar-icon" name="person" (click)="changeChatterInfoStatus()"></ion-icon>
-            </div>
+            <app-chat-top-bar
+                [image]="chatterResource.value()?.imageData"
+                [name]="chatterResource.value()?.displayedName"
+                [actions]="topBarActions">
+            </app-chat-top-bar>
         </div>
         <div class="message-chat-history" #messageChatHistory>
             

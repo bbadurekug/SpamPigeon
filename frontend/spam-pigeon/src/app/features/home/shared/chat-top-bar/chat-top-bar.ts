@@ -16,11 +16,9 @@ export interface ChatTopBarAction {
 })
 
 export class ChatTopBar {
-  
-  public chatterInfoStatus = model.required<boolean>();
 
-  public actions = input.required<ChatTopBarAction[]>();
-  public image = input.required<string>();
-  public name = input.required<string>();
+  public actions = input.required<ChatTopBarAction[] | undefined>();
+  public image = input.required<string | undefined>();
+  public name = input.required<string | undefined>();
 
 }

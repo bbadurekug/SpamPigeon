@@ -9,10 +9,11 @@ import { Nests } from '../../../../core/services/nests';
 import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
 import { InitialMessagePrivateChat } from "../../shared/initial-message-private-chat/initial-message-private-chat";
 import { ChatterInfo } from "../../shared/chatter-info/chatter-info";
+import { ChatTopBar, ChatTopBarAction } from "../../shared/chat-top-bar/chat-top-bar";
 
 @Component({
   selector: 'app-private-chat',
-  imports: [IonIcon, DatePipe, FormsModule, Base64ImagePipe, InitialMessagePrivateChat, ChatterInfo],
+  imports: [IonIcon, DatePipe, FormsModule, Base64ImagePipe, InitialMessagePrivateChat, ChatterInfo, ChatTopBar],
   templateUrl: './private-chat.html',
   styleUrl: './private-chat.scss'
 })
@@ -34,6 +35,24 @@ export class PrivateChat {
   private userService = inject(UserService);
   private authService = inject(Auth);
   private nestService = inject(Nests);
+
+  protected topBarActions : ChatTopBarAction[] = [
+    {
+      label: 'Rozpocznij rozmowe głosową',
+      icon: 'call',
+      logic: () => {}
+    },
+    {
+      label: 'Rozpocznij rozmowe wideo',
+      icon: 'videocam',
+      logic: () => {}
+    },
+    {
+      label: 'Schowaj/pokaż informację o użytkowniku',
+      icon: 'person',
+      logic: () => this.changeChatterInfoStatus()
+    }
+  ];
 
   constructor() {
 
