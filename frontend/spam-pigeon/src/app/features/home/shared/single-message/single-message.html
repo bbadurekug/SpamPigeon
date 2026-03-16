@@ -34,7 +34,7 @@
                             @else {
                                 {{ author().displayedName }}
                             }
-                        </div> 
+                        </div>
                         <div class="message-single-content-date">
                             {{ message().createdAt | date: 'dd.MM.yyyy HH:mm' }}
                         </div>
@@ -67,12 +67,9 @@
                         <ion-icon class="message-single-action-bar-icon" name="pencil" (click)="setEditingMessage()"></ion-icon>
                     </div>
                 }
-
-                <!--TODO dodac 'czy jestes pewien' modal-->
-
                 @if (isLocalUsers()) {
                     <div class="message-single-action-bar-delete">
-                        <ion-icon class="message-single-action-bar-icon-delete" name="trash" (click)="deleteMessage()"></ion-icon>
+                        <ion-icon class="message-single-action-bar-icon-delete" name="trash" (click)="openDeletionConfirmationDialog()"></ion-icon>
                     </div>
                 }
             </div>

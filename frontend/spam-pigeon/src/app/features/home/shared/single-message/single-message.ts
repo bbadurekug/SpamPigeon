@@ -1,10 +1,12 @@
-import { Component, effect, ElementRef, input, model, output, untracked, viewChild } from '@angular/core';
+import { Component, effect, inject, input, model, output, untracked } from '@angular/core';
 import { PrivateChatMessage } from '../../../../core/services/private-chat-service';
 import { DatePipe } from '@angular/common';
 import { IonIcon } from '@ionic/angular/standalone';
 import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
 import { User } from '../../../../core/services/user';
-import { FormControl, FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { MatDialog } from '@angular/material/dialog';
+import { MessageDeletionConfirmationDialog } from '../../dialogs/message-deletion-confirmation-dialog/message-deletion-confirmation-dialog';
 
 export interface ReplyingToMessageData {
   content : string;
@@ -19,6 +21,8 @@ export interface ReplyingToMessageData {
   styleUrl: './single-message.scss',
 })
 export class SingleMessage {
+
+  private matDialog = inject(MatDialog);
 
   protected message = input.required<PrivateChatMessage>();
   protected author = input.required<User>();
@@ -65,7 +69,11 @@ export class SingleMessage {
     this.setEditingMessageOutput.emit(this.message());
   }
 
-  protected deleteMessage() : void {
+  protected openDeletionConfirmationDialog() : void {
+    this.matDialog.open(MessageDeletionConfirmationDialog, {data : this.deleteMessage()});
+  }
+
+  private deleteMessage() : void {
     this.deleteMessageOutput.emit(this.message());
   }
 
