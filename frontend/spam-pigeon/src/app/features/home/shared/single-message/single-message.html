@@ -1,3 +1,5 @@
+<!--TODO dodac, ze po kliknieciu skacze sie do wiadomosci na ktora sie odpowiada-->
+
 <div class="message-single-container">
     <div class="message-single" [class.replying]="isReplying()" [class.repeating]="isRepeating()">
         @if (isReplying()) {
@@ -21,7 +23,7 @@
                 @if (isRepeating()) {
                     <div class="message-single-side-date">{{ message().createdAt | date: 'HH.mm' }}</div>
                 } @else {
-                    <img class="message-single-side-picture" [src]="author().imageData| base64Image" alt="User Image"/>
+                    <img class="message-single-side-picture" [src]="author()?.imageData | base64Image" alt="User Image"/>
                 }
             </div>
             <div class="message-single-content">
@@ -32,7 +34,7 @@
                                 Usunięty użytkownik
                             }
                             @else {
-                                {{ author().displayedName }}
+                                {{ author()?.displayedName }}
                             }
                         </div>
                         <div class="message-single-content-date">
@@ -40,7 +42,7 @@
                         </div>
                     </div>
                 }
-                @if (isEdited()) {
+                @if (editingMessageId() === message().id) {
                     <form class="message-single-edit" (ngSubmit)="notifyMessageEdited()" (keydown.esc)="closeEdit()">
                         <input [formControl]="messageEditInput" class="message-single-edit-content" aria-label="Edytuj treść wiadomości">
                     </form>
@@ -62,12 +64,12 @@
                 <div class="message-single-action-bar-respond">
                     <ion-icon class="message-single-action-bar-icon" name="return-up-back" (click)="replyToMessage()"></ion-icon>
                 </div>
-                @if (isLocalUsers()) {
+                @if (author()?.id === localUserId) {
                     <div class="message-single-action-bar-edit">
                         <ion-icon class="message-single-action-bar-icon" name="pencil" (click)="setEditingMessage()"></ion-icon>
                     </div>
                 }
-                @if (isLocalUsers()) {
+                @if (author()?.id === localUserId) {
                     <div class="message-single-action-bar-delete">
                         <ion-icon class="message-single-action-bar-icon-delete" name="trash" (click)="openDeletionConfirmationDialog()"></ion-icon>
                     </div>

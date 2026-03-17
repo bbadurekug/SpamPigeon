@@ -1,21 +1,18 @@
 import { afterEveryRender, Component, computed, effect, ElementRef, inject, model, signal, viewChild, ViewChild } from '@angular/core';
-import { IonIcon } from "@ionic/angular/standalone";
 import { PrivateChatMessage, PrivateChatService } from '../../../../core/services/private-chat-service';
-import { UserService } from '../../../../core/services/user';
+import { User, UserService } from '../../../../core/services/user';
 import { DatePipe } from '@angular/common';
 import { Auth } from '../../../../core/services/auth';
 import { FormsModule } from '@angular/forms';
-import { Nests } from '../../../../core/services/nests';
-import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
 import { InitialMessagePrivateChat } from "../../shared/initial-message-private-chat/initial-message-private-chat";
 import { ChatterInfo } from "../../shared/chatter-info/chatter-info";
 import { ChatTopBar, ChatTopBarAction } from "../../shared/chat-top-bar/chat-top-bar";
 import { MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
-import { compassOutline } from 'ionicons/icons';
+import { SingleMessage } from "../../shared/single-message/single-message";
 
 @Component({
   selector: 'app-private-chat',
-  imports: [IonIcon, DatePipe, FormsModule, Base64ImagePipe, InitialMessagePrivateChat, ChatterInfo, ChatTopBar, MessageSendBar],
+  imports: [ DatePipe, FormsModule, InitialMessagePrivateChat, ChatterInfo, ChatTopBar, MessageSendBar, SingleMessage],
   templateUrl: './private-chat.html',
   styleUrl: './private-chat.scss'
 })
@@ -36,7 +33,6 @@ export class PrivateChat {
   private privateChatService = inject(PrivateChatService);
   private userService = inject(UserService);
   private authService = inject(Auth);
-  private nestService = inject(Nests);
 
   protected topBarActions : ChatTopBarAction[] = [
     {
@@ -55,6 +51,10 @@ export class PrivateChat {
       logic: () => this.changeChatterInfoStatus()
     }
   ];
+
+  changeChatterInfoStatus() : void {
+    this.chatterInfoStatus.update(status => !status);
+  }
 
   constructor() {
 
@@ -77,15 +77,25 @@ export class PrivateChat {
   private user2Id = this.privateChatService.user2Id;
   private chatMode = this.privateChatService.chatMode;
 
+  user1Resource = this.userService.userDataResource(this.user1Id);
+  user2Resource = this.userService.userDataResource(this.user2Id);
+
   user1MessagesResource = this.privateChatService.privateChatMessagesResource(this.user1Id);
   user2MessagesResource = this.privateChatService.privateChatMessagesResource(this.user2Id);
 
-  chatter = computed<number | null>(() => {
-    if (this.user1Id() == null || this.user2Id() == null) return null;
+  chatUsers = computed<Map<number, User>>(() => {
+    if(!this.user1Resource && !this.user2Resource) return new Map(); //TODO poprawic bo jest troche funky
 
-    return this.localUserId == this.user1Id() ? this.user2Id() : this.user1Id();
+    const users = [this.user1Resource, this.user2Resource]
+
+    return new Map(users?.map(user => [user.value()?.id, user]));
   });
 
+  chatter = computed<User | undefined>(() => { //TODO poprawic zeby nie moglo byc undefined (albo jednak tak zostawic nwm)
+    return Array.from(this.chatUsers().values())
+      .find(u => u.id !== this.localUserId);
+  });
+  
   //TODO poprawic przy wprowadzaniu signalR
 
   private messagesCache : PrivateChatMessage[] = [];
@@ -116,32 +126,12 @@ export class PrivateChat {
     return allMessages;
   });
 
-  localUserResource = this.userService.userDataResource(() => this.localUserId!);
-  chatterResource = this.userService.userDataResource(this.chatter);
-
-  localUserNestsResource = this.nestService.nestsResource;
-
-  commonNests = computed(() => {
-
-    const nests = this.localUserNestsResource.value();
-
-    if (!nests) return [];
-
-    return nests.filter(nest =>
-      nest.members.some(member => member.userId == this.chatter())
-    );
-  });
-
   private scrollToBottom() : void {
     const div = this.messageChatHistory.nativeElement;
 
     div.scrollTo({
       top: div.scrollHeight
     });
-  }
-
-  changeChatterInfoStatus() : void {
-    this.chatterInfoStatus.update(status => !status);
   }
 
   shouldSeparate(id : number) : boolean {
@@ -244,18 +234,6 @@ export class PrivateChat {
   replyingToMessageExists(id : number) : boolean {
     const replyedToMessage = this.messages().find(m => m.id === id);
     return replyedToMessage != undefined;
-  }
-
-  getReplyedToMessagePicture(id : number) : string {
-    const replyedToMessage = this.messages().find(m => m.id === id);
-    const replyedToUser = replyedToMessage?.authorId;
-    return replyedToUser === this.localUserId ? this.localUserResource.value()?.imageData! : this.chatterResource.value()?.imageData!;
-  }
-
-  getReplyedToMessageNickname(id : number) : string {
-    const replyedToMessage = this.messages().find(m => m.id === id);
-    const replyedToUser = replyedToMessage?.authorId;
-    return replyedToUser === this.localUserId ? this.localUserResource.value()?.displayedName! : this.chatterResource.value()?.displayedName!;
   }
 
   getReplyedToMessageContent(id : number) : string {

@@ -7,6 +7,7 @@ import { User } from '../../../../core/services/user';
 import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MessageDeletionConfirmationDialog } from '../../dialogs/message-deletion-confirmation-dialog/message-deletion-confirmation-dialog';
+import { Auth } from '../../../../core/services/auth';
 
 export interface ReplyingToMessageData {
   content : string;
@@ -23,15 +24,17 @@ export interface ReplyingToMessageData {
 export class SingleMessage {
 
   private matDialog = inject(MatDialog);
+  private authService = inject(Auth);
 
-  protected message = input.required<PrivateChatMessage>();
-  protected author = input.required<User>();
-  protected isLocalUsers = input.required<boolean>();
+  public message = input.required<PrivateChatMessage>(); //TODO co zrobic jezeli undefined moze to usuanc zeby dzialolo bez | unidefined i wi pozostalych tez
+  public author = input.required<User | undefined>();
+  public editingMessageId = model.required<number | null>();
 
-  protected isEdited = model<boolean>(false); //to bedzie input od parenta jezeli jakis inny child stwierdzi ze on teraz jest edytowany
   protected isReplying = input<boolean>(false);
   protected replyingToMessage = input<ReplyingToMessageData>();
   protected isRepeating = input<boolean>(false);
+
+  protected localUserId = this.authService.getUserId();
 
   protected replyToMessageOutput = output<PrivateChatMessage>();
   protected setEditingMessageOutput = output<PrivateChatMessage>();
@@ -58,7 +61,7 @@ export class SingleMessage {
   }
 
   protected closeEdit() : void {
-    this.isEdited.set(false);
+    this.editingMessageId.set(null);
   }
 
   protected replyToMessage() : void {

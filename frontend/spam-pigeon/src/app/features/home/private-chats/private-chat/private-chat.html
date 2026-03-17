@@ -2,15 +2,15 @@
     <div class="message-screen-container">
         <div class="message-top-bar">
             <app-chat-top-bar
-                [image]="chatterResource.value()?.imageData"
-                [name]="chatterResource.value()?.displayedName"
+                [image]="chatter()?.imageData"
+                [name]="chatter()?.displayedName"
                 [actions]="topBarActions">
             </app-chat-top-bar>
         </div>
         <div class="message-chat-history" #messageChatHistory>
             
             <app-initial-message-private-chat class="message-initial"
-                [chatter]="chatterResource.value()!">
+                [chatter]="chatter()">
             </app-initial-message-private-chat>
 
             @for (message of messages(); track message.id) {
@@ -23,106 +23,29 @@
                     </div>
                 }
 
-                <!--TODO dodac, ze po kliknieciu skacze sie do wiadomosci na ktora sie odpowiada-->
+                <!--TODO zmienic zeby parent przesylal localuserid?-->
 
-                <div class="message-single" [class.replying]="isReplying() && replyingMessageId() === message.id" [class.repeating]="shouldRepeat(message.id)">
-                    @if (message.replyToMessageId !== null && replyingToMessageExists(message.replyToMessageId!)) {
-                        <div class="message-single-reply">
-                            <div class="message-single-reply-side">
-                                <ion-icon class="message-single-reply-side-icon" name="chevron-forward"></ion-icon>
-                            </div>
-                            <div class="message-single-reply-content">
-                                <img class="message-single-reply-content-picture" [src]="getReplyedToMessagePicture(message.replyToMessageId!) | base64Image" alt="User Image"/>
-                                <div class="message-single-reply-content-name">
-                                    {{ getReplyedToMessageNickname(message.replyToMessageId!) }}
-                                </div>
-                                <div class="message-single-reply-content-message">
-                                    {{ getReplyedToMessageContent(message.replyToMessageId!) }}
-                                </div>
-                            </div>
-                        </div>
-                    }
-                    <div class="message-single-main">
-                        <div class="message-single-side">
-                            @if (shouldRepeat(message.id)) {
-                                <div class="message-single-side-date">{{ message.createdAt | date: 'HH.mm' }}</div>
-                            } @else {
-                                @if ( message.authorId == localUserId ) {
-                                    <img class="message-single-side-picture" [src]="localUserResource.value()?.imageData | base64Image" alt="User Image"/>
-                                }
-                                @else {
-                                    <img class="message-single-side-picture" [src]="chatterResource.value()?.imageData | base64Image" alt="User Image"/>
-                                }
-                            }
-                        </div>
-                        <div class="message-single-content">
-                            @if (!shouldRepeat(message.id)) {
-                                <div class="message-single-content-info">
-                                    <div class="message-single-content-name">
-                                        @if ( !message.authorId) {
-                                            Usunięty użytkownik
-                                        }
-                                        @else if ( message.authorId === localUserId ) {
-                                            {{ localUserResource.value()?.displayedName }}
-                                        }
-                                        @else {
-                                            {{ chatterResource.value()?.displayedName }}
-                                        }
-                                    </div>
-                                    <div class="message-single-content-date">
-                                        {{ message.createdAt | date: 'dd.MM.yyyy HH:mm' }}
-                                    </div>
-                                </div>
-                            }
-                            @if (editingMessageId() === message.id) {
-                                <form class="message-single-edit" (ngSubmit)="updateMessage()" (keydown.esc)="closeEdit()">
-                                    <input #messageEditInput [(ngModel)]="messageEditContent" name="messageEditContent" class="message-single-edit-content" aria-label="Edytuj treść wiadomości">
-                                </form>
-                            } @else {
-                                <div class="message-single-content-message">
-                                    {{ message.content }}
-                                </div>
-                                @if (message.editedAt != null) {
-                                    <div class="message-single-content-edited-date">
-                                        (ostatnio edytowana: {{ message.editedAt | date: 'dd.MM.yyyy HH.mm' }})
-                                    </div>
-                                }
-                            }
-                        </div>
-                    </div>
-                    <div class="message-single-action">
-                        <div class="message-single-action-bar">
-                            
-                            <div class="message-single-action-bar-respond">
-                                <ion-icon class="message-single-action-bar-icon" name="return-up-back" (click)="replyToMessage(message.id)"></ion-icon>
-                            </div>
-                            @if (message.authorId === localUserId) {
-                                <div class="message-single-action-bar-edit">
-                                    <ion-icon class="message-single-action-bar-icon" name="pencil" (click)="setEditingMessage(message.id, message.content)"></ion-icon>
-                                </div>
-                            }
-                            @if (message.authorId === localUserId) {
-                                <div class="message-single-action-bar-delete">
-                                    <ion-icon class="message-single-action-bar-icon-delete" name="trash" (click)="deleteMessage(message.id)"></ion-icon>
-                                </div>
-                            }
-                        </div>
-                    </div>
-                </div>
+                <app-single-message class="message-single"
+                    [message]="message"
+                    [author]="chatUsers().get(message.authorId)"
+                    [(editingMessageId)]="editingMessageId">
+                </app-single-message>
+                
             }
 
         </div>
 
-        <app-message-send-bar
+        <!--TODO ten replyingToNickname zoptmalizowac (moze jakis getter)-->
+
+        <app-message-send-bar class="message-send-bar"
             [(isReplying)]="isReplying"
-            [replyingToNickname]="chatterResource.value()?.displayedName"
+            [replyingToNickname]="chatUsers().get(messages().find(m => m.id === replyingMessageId())?.authorId!)?.displayedName"
             (sendMessageOutput)="sendMessage($event)">
         </app-message-send-bar>
     </div>
 
     <app-chatter-info class="chatter-info"
         [chatterInfoStatus]="chatterInfoStatus()"
-        [chatter]="chatterResource.value()!">
+        [chatter]="chatter()">
     </app-chatter-info>
-
 </div>
