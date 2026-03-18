@@ -3,7 +3,6 @@ import { PrivateChatMessage, PrivateChatService } from '../../../../core/service
 import { User, UserService } from '../../../../core/services/user';
 import { DatePipe } from '@angular/common';
 import { Auth } from '../../../../core/services/auth';
-import { FormsModule } from '@angular/forms';
 import { InitialMessagePrivateChat } from "../../shared/initial-message-private-chat/initial-message-private-chat";
 import { ChatterInfo } from "../../shared/chatter-info/chatter-info";
 import { ChatTopBar, ChatTopBarAction } from "../../shared/chat-top-bar/chat-top-bar";
@@ -12,7 +11,7 @@ import { SingleMessage } from "../../shared/single-message/single-message";
 
 @Component({
   selector: 'app-private-chat',
-  imports: [ DatePipe, FormsModule, InitialMessagePrivateChat, ChatterInfo, ChatTopBar, MessageSendBar, SingleMessage],
+  imports: [ DatePipe, InitialMessagePrivateChat, ChatterInfo, ChatTopBar, MessageSendBar, SingleMessage],
   templateUrl: './private-chat.html',
   styleUrl: './private-chat.scss'
 })
@@ -20,15 +19,6 @@ import { SingleMessage } from "../../shared/single-message/single-message";
 export class PrivateChat {
 
   @ViewChild('messageChatHistory') private messageChatHistory! : ElementRef;
-  @ViewChild('messageInput') private messageInput! : ElementRef;
-
-  private messageEditInput = viewChild<ElementRef>('messageEditInput');
-
-  messageEditContent = model('');
-  editingMessageId = signal<number | null>(null);
-  replyingMessageId = signal<number | null>(null);
-  protected isReplying = model<boolean>(false);
-  chatterInfoStatus = signal<boolean>(true);
 
   private privateChatService = inject(PrivateChatService);
   private userService = inject(UserService);
@@ -56,44 +46,58 @@ export class PrivateChat {
     this.chatterInfoStatus.update(status => !status);
   }
 
-  constructor() {
+  protected editingMessageId = model<number | null>(null);
+  protected replyingToMessageId = model<number | null>(null);
+  protected isReplying = model<boolean>(false);
+  protected chatterInfoStatus = model<boolean>(true);
 
+  constructor() {
     afterEveryRender(() => {
       this.scrollToBottom();
-    })
-
-    effect(() => {
-      const input = this.messageEditInput();
-
-      if (input) {
-        input.nativeElement.focus();
-      }
-    })
+    });
   }
 
-  localUserId = this.authService.getUserId();
+  private scrollToBottom() : void {
+    const div = this.messageChatHistory.nativeElement;
+
+    div.scrollTo({
+      top: div.scrollHeight
+    });
+  }
+
+  protected localUserId = this.authService.getUserId();
 
   private user1Id = this.privateChatService.user1Id;
   private user2Id = this.privateChatService.user2Id;
   private chatMode = this.privateChatService.chatMode;
 
-  user1Resource = this.userService.userDataResource(this.user1Id);
-  user2Resource = this.userService.userDataResource(this.user2Id);
+  protected user1Resource = this.userService.userDataResource(this.user1Id);
+  protected user2Resource = this.userService.userDataResource(this.user2Id);
 
-  user1MessagesResource = this.privateChatService.privateChatMessagesResource(this.user1Id);
-  user2MessagesResource = this.privateChatService.privateChatMessagesResource(this.user2Id);
+  protected user1MessagesResource = this.privateChatService.privateChatMessagesResource(this.user1Id);
+  protected user2MessagesResource = this.privateChatService.privateChatMessagesResource(this.user2Id);
 
   chatUsers = computed<Map<number, User>>(() => {
-    if(!this.user1Resource && !this.user2Resource) return new Map(); //TODO poprawic bo jest troche funky
+    if(!this.user1Resource && !this.user2Resource) return new Map();
 
-    const users = [this.user1Resource, this.user2Resource]
+    const users = [this.user1Resource.value(), this.user2Resource.value()]
 
-    return new Map(users?.map(user => [user.value()?.id, user]));
+    return new Map(users?.map(user => [user?.id, user]));
   });
 
-  chatter = computed<User | undefined>(() => { //TODO poprawic zeby nie moglo byc undefined (albo jednak tak zostawic nwm)
-    return Array.from(this.chatUsers().values())
-      .find(u => u.id !== this.localUserId);
+  chatter = computed<User | undefined>(() => {
+    const chatterId = Array.from(this.chatUsers().keys()).find(k => k !== this.localUserId);
+    if (!chatterId) return undefined;
+    
+    return this.chatUsers().get(chatterId);
+  });
+
+  replyingToUser = computed<User | undefined>(() => {
+    const messageId = this.replyingToMessageId();
+    if (!messageId) return undefined;
+    
+    const authorId = this.messages().find(m => m.id === messageId)?.authorId;
+    return authorId ? this.chatUsers().get(authorId) : undefined;
   });
   
   //TODO poprawic przy wprowadzaniu signalR
@@ -125,14 +129,6 @@ export class PrivateChat {
 
     return allMessages;
   });
-
-  private scrollToBottom() : void {
-    const div = this.messageChatHistory.nativeElement;
-
-    div.scrollTo({
-      top: div.scrollHeight
-    });
-  }
 
   shouldSeparate(id : number) : boolean {
 
@@ -193,31 +189,19 @@ export class PrivateChat {
         });
     } else {
       this.privateChatService
-      .sendPrivateChatMessage(this.localUserId!, content, this.isReplying() ? this.replyingMessageId() : null) //TODO change when replying logic moved to single message
-      .subscribe(() => {this.replyingMessageId.set(null)});
+      .sendPrivateChatMessage(this.localUserId!, content, this.isReplying() ? this.replyingToMessageId() : null) //TODO change when replying logic moved to single message
+      .subscribe(() => {this.replyingToMessageId.set(null)});
     }
   }
 
-  setEditingMessage(messageId : number, content : string) : void {
-    this.editingMessageId.set(messageId);
-    this.messageEditContent.set(content);
-  }
-
-  closeEdit() : void {
-    this.editingMessageId.set(null);
-  }
-
-  updateMessage() : void {
+  updateMessage(content : string) : void {
     const editedMessage = this.messages().find(m => m.id === this.editingMessageId());
 
-    if(this.messageEditContent() != '' && editedMessage && this.messageEditContent().trim() != editedMessage?.content){
-      this.privateChatService.updatePrivateChatMessage(this.editingMessageId()!, this.messageEditContent(), editedMessage.replyToMessageId ?? null)
+    if(content != '' && editedMessage && content.trim() != editedMessage?.content){
+      this.privateChatService.updatePrivateChatMessage(this.editingMessageId()!, content, editedMessage.replyToMessageId ?? null)
         .subscribe(() => {
-          this.messageEditContent.set('');
           this.editingMessageId.set(null);
         });
-    } else {
-      this.closeEdit();
     }
   }
 
@@ -225,23 +209,25 @@ export class PrivateChat {
     this.privateChatService.deletePrivateChatMessage(id).subscribe();
   }
 
-  replyToMessage(messageId : number) : void {
-    this.replyingMessageId.set(messageId);
-    this.isReplying.set(true);
-    this.messageInput.nativeElement.focus();
-  }
-
-  replyingToMessageExists(id : number) : boolean {
-    const replyedToMessage = this.messages().find(m => m.id === id);
+  replyingToMessageExists(message : PrivateChatMessage) : boolean {
+    const replyedToMessage = this.messages().find(m => m.id === message.id);
     return replyedToMessage != undefined;
   }
 
-  getReplyedToMessageContent(id : number) : string {
-    const replyedToMessage = this.messages().find(m => m.id === id);
-    return replyedToMessage?.content!;
+  protected getReplyingToMessage(message : PrivateChatMessage) : PrivateChatMessage | undefined {
+    if (message.replyToMessageId === null && !this.replyingToMessageExists(message)) return undefined;
+
+    return this.messages().find(m => m.id === message.replyToMessageId);
   }
 
-  cancelReplying() : void {
-    this.replyingMessageId.set(null);
+  protected getReplyingToMessageAuthor(message : PrivateChatMessage) : User | undefined {
+    if (message.replyToMessageId === null || !this.replyingToMessageExists(message)) return undefined;
+
+    const replyingToMessage = this.messages().find(m => m.id === message.replyToMessageId);
+
+    if (replyingToMessage === undefined) return undefined;
+
+    return this.chatUsers().get(replyingToMessage.authorId);
   }
+
 }

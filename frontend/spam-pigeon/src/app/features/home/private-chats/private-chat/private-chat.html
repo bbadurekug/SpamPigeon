@@ -2,8 +2,7 @@
     <div class="message-screen-container">
         <div class="message-top-bar">
             <app-chat-top-bar
-                [image]="chatter()?.imageData"
-                [name]="chatter()?.displayedName"
+                [chatter]="chatter()"
                 [actions]="topBarActions">
             </app-chat-top-bar>
         </div>
@@ -23,23 +22,26 @@
                     </div>
                 }
 
-                <!--TODO zmienic zeby parent przesylal localuserid?-->
-
                 <app-single-message class="message-single"
                     [message]="message"
                     [author]="chatUsers().get(message.authorId)"
-                    [(editingMessageId)]="editingMessageId">
+                    [replyingToMessage]="getReplyingToMessage(message)"
+                    [replyingToMessageAuthor]="getReplyingToMessageAuthor(message)"
+                    [localUserId]="localUserId ? localUserId : undefined"
+                    [isRepeating]="shouldRepeat(message.id)"
+                    [(editingMessageId)]="editingMessageId"
+                    [(replyingToMessageId)]="replyingToMessageId"
+                    (messageEditedOutput)="updateMessage($event)"
+                    (deleteMessageOutput)="deleteMessage($event)">
                 </app-single-message>
                 
             }
 
         </div>
 
-        <!--TODO ten replyingToNickname zoptmalizowac (moze jakis getter)-->
-
         <app-message-send-bar class="message-send-bar"
-            [(isReplying)]="isReplying"
-            [replyingToNickname]="chatUsers().get(messages().find(m => m.id === replyingMessageId())?.authorId!)?.displayedName"
+            [(replyingToMessageId)]="replyingToMessageId"
+            [replyingToUser]="replyingToUser()"
             (sendMessageOutput)="sendMessage($event)">
         </app-message-send-bar>
     </div>

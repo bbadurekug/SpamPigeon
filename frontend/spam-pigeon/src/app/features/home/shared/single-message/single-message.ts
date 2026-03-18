@@ -1,60 +1,51 @@
-import { Component, effect, inject, input, model, output, untracked } from '@angular/core';
+import { Component, computed, effect, inject, input, model, output } from '@angular/core';
 import { PrivateChatMessage } from '../../../../core/services/private-chat-service';
 import { DatePipe } from '@angular/common';
 import { IonIcon } from '@ionic/angular/standalone';
 import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
 import { User } from '../../../../core/services/user';
-import { FormControl, ReactiveFormsModule } from '@angular/forms';
+import { FormControl, FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MessageDeletionConfirmationDialog } from '../../dialogs/message-deletion-confirmation-dialog/message-deletion-confirmation-dialog';
-import { Auth } from '../../../../core/services/auth';
-
-export interface ReplyingToMessageData {
-  content : string;
-  nickname : string;
-  picture : string;
-}
 
 @Component({
   selector: 'app-single-message',
-  imports: [DatePipe, IonIcon, Base64ImagePipe, ReactiveFormsModule],
+  imports: [DatePipe, IonIcon, Base64ImagePipe, FormsModule],
   templateUrl: './single-message.html',
   styleUrl: './single-message.scss',
 })
 export class SingleMessage {
 
   private matDialog = inject(MatDialog);
-  private authService = inject(Auth);
+
+  protected messageEditInput = new FormControl();
 
   public message = input.required<PrivateChatMessage>(); //TODO co zrobic jezeli undefined moze to usuanc zeby dzialolo bez | unidefined i wi pozostalych tez
   public author = input.required<User | undefined>();
+  public replyingToMessage = input.required<PrivateChatMessage | undefined>();
+  public replyingToMessageAuthor = input.required<User | undefined>();
+  public localUserId = input.required<number | undefined>();
+  public isRepeating = input.required<boolean>();
   public editingMessageId = model.required<number | null>();
+  public replyingToMessageId = model.required<number | null>();
 
-  protected isReplying = input<boolean>(false);
-  protected replyingToMessage = input<ReplyingToMessageData>();
-  protected isRepeating = input<boolean>(false);
-
-  protected localUserId = this.authService.getUserId();
-
-  protected replyToMessageOutput = output<PrivateChatMessage>();
-  protected setEditingMessageOutput = output<PrivateChatMessage>();
-  protected deleteMessageOutput = output<PrivateChatMessage>();
-
+  protected deleteMessageOutput = output<number>();
   protected messageEditedOutput = output<string>();
 
   protected editedMessageContent = model<string>("");
-  protected messageEditInput = new FormControl();
 
   constructor() {
     effect(() => {
-      untracked(() => {
-        const messageContent = this.message().content;
+      const messageContent = this.message().content;
 
-        this.editedMessageContent.set(messageContent);
-        this.messageEditInput.setValue(messageContent, { emitEvent: false });
-      });
-    }, { allowSignalWrites: true });
+      this.editedMessageContent.set(messageContent);
+      this.messageEditInput.setValue(messageContent, { emitEvent: false });
+    })
   }
+
+  protected isReplying = computed<boolean>(() => {
+    return this.replyingToMessageId() === this.message().id ? true : false;
+  });
 
   protected notifyMessageEdited() : void {
     this.messageEditedOutput.emit(this.editedMessageContent());
@@ -65,19 +56,19 @@ export class SingleMessage {
   }
 
   protected replyToMessage() : void {
-    this.replyToMessageOutput.emit(this.message());
+    this.replyingToMessageId.set(this.message().id);
   }
 
   protected setEditingMessage() : void {
-    this.setEditingMessageOutput.emit(this.message());
+    this.editingMessageId.set(this.message().id);
   }
 
   protected openDeletionConfirmationDialog() : void {
-    this.matDialog.open(MessageDeletionConfirmationDialog, {data : this.deleteMessage()});
+    this.matDialog.open(MessageDeletionConfirmationDialog, {data : this.deleteMessage.bind(this)});
   }
 
   private deleteMessage() : void {
-    this.deleteMessageOutput.emit(this.message());
+    this.deleteMessageOutput.emit(this.message().id);
   }
 
 }

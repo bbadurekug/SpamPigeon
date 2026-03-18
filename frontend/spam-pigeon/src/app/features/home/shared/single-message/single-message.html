@@ -2,15 +2,15 @@
 
 <div class="message-single-container">
     <div class="message-single" [class.replying]="isReplying()" [class.repeating]="isRepeating()">
-        @if (isReplying()) {
+        @if (replyingToMessage()) {
             <div class="message-single-reply">
                 <div class="message-single-reply-side">
                     <ion-icon class="message-single-reply-side-icon" name="chevron-forward"></ion-icon>
                 </div>
                 <div class="message-single-reply-content">
-                    <img class="message-single-reply-content-picture" [src]="replyingToMessage()?.picture| base64Image" alt="User Image"/>
+                    <img class="message-single-reply-content-picture" [src]="replyingToMessageAuthor()?.imageData | base64Image" alt="User Image"/>
                     <div class="message-single-reply-content-name">
-                        {{ replyingToMessage()?.nickname }}
+                        {{ replyingToMessageAuthor()?.displayedName }}
                     </div>
                     <div class="message-single-reply-content-message">
                         {{ replyingToMessage()?.content }}
@@ -44,7 +44,7 @@
                 }
                 @if (editingMessageId() === message().id) {
                     <form class="message-single-edit" (ngSubmit)="notifyMessageEdited()" (keydown.esc)="closeEdit()">
-                        <input [formControl]="messageEditInput" class="message-single-edit-content" aria-label="Edytuj treść wiadomości">
+                        <input [(ngModel)]="editedMessageContent" name="editedMessageContent" class="message-single-edit-content" aria-label="Edytuj treść wiadomości">
                     </form>
                 } @else {
                     <div class="message-single-content-message">
@@ -64,12 +64,12 @@
                 <div class="message-single-action-bar-respond">
                     <ion-icon class="message-single-action-bar-icon" name="return-up-back" (click)="replyToMessage()"></ion-icon>
                 </div>
-                @if (author()?.id === localUserId) {
+                @if (author()?.id === localUserId()) {
                     <div class="message-single-action-bar-edit">
                         <ion-icon class="message-single-action-bar-icon" name="pencil" (click)="setEditingMessage()"></ion-icon>
                     </div>
                 }
-                @if (author()?.id === localUserId) {
+                @if (author()?.id === localUserId()) {
                     <div class="message-single-action-bar-delete">
                         <ion-icon class="message-single-action-bar-icon-delete" name="trash" (click)="openDeletionConfirmationDialog()"></ion-icon>
                     </div>

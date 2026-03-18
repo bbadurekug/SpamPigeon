@@ -1,6 +1,7 @@
-import { Component, input, model, output } from '@angular/core';
+import { Component, effect, ElementRef, input, model, output, viewChild } from '@angular/core';
 import { IonIcon } from '@ionic/angular/standalone';
 import { FormControl, FormsModule } from '@angular/forms';
+import { User } from '../../../../core/services/user';
 
 @Component({
   selector: 'app-message-send-bar',
@@ -10,22 +11,32 @@ import { FormControl, FormsModule } from '@angular/forms';
 })
 export class MessageSendBar {
 
-  public replyingToNickname = input.required<string | undefined>();
-  public isReplying = model.required<boolean>(); //TODO try to avoid using both replyingToNickname and isReplying maybe there is a way to consolidate
+  public replyingToUser = input.required<User | undefined>();
+  public replyingToMessageId = model.required<number | null>();
 
   protected sendMessageOutput = output<string>();
 
   protected messageContent = model<string>('');
-  protected messageEditInput = new FormControl();
+  private messageEditInput = viewChild<ElementRef>('messageEditInput');
+
+  constructor() {
+    effect(() => {
+      const input = this.messageEditInput();
+
+      if (input) {
+        input.nativeElement.focus();
+      }
+    })
+  }
 
   sendMessage() : void {
     this.sendMessageOutput.emit(this.messageContent());
     this.messageContent.set('');
-    if (this.isReplying()) this.isReplying.set(false);
+    this.replyingToMessageId.set(null);
   }
 
   cancelReplying() : void {
-    this.isReplying.set(false);
+    this.replyingToMessageId.set(null);
   }
 
 }

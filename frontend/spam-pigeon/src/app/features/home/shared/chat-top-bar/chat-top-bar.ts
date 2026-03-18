@@ -1,6 +1,7 @@
 import { Component, input, model } from '@angular/core';
 import { IonIcon } from "@ionic/angular/standalone";
 import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
+import { User } from '../../../../core/services/user';
 
 export interface ChatTopBarAction {
   icon: string;
@@ -18,7 +19,6 @@ export interface ChatTopBarAction {
 export class ChatTopBar {
 
   public actions = input.required<ChatTopBarAction[] | undefined>();
-  public image = input.required<string | undefined>();
-  public name = input.required<string | undefined>();
+  public chatter = input.required<User | undefined>();
 
 }

@@ -14,7 +14,12 @@ export class MessageDeletionConfirmationDialog {
   
   protected deleteMessage = inject(MAT_DIALOG_DATA); //Single message przekazuje metode deleteMessage
 
-  closeDialog() : void {
+  protected confirmDeletion() : void {
+    this.deleteMessage();
+    this.closeDialog();
+  }
+
+  protected closeDialog() : void {
     this.dialog.closeAll();
   }
 
