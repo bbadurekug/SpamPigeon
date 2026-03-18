@@ -18,7 +18,7 @@ import { SingleMessage } from "../../shared/single-message/single-message";
 
 export class PrivateChat {
 
-  @ViewChild('messageChatHistory') private messageChatHistory! : ElementRef;
+  private messageChatHistory = viewChild<ElementRef>('messageChatHistory');
 
   private privateChatService = inject(PrivateChatService);
   private userService = inject(UserService);
@@ -46,11 +46,6 @@ export class PrivateChat {
     this.chatterInfoStatus.update(status => !status);
   }
 
-  protected editingMessageId = model<number | null>(null);
-  protected replyingToMessageId = model<number | null>(null);
-  protected isReplying = model<boolean>(false);
-  protected chatterInfoStatus = model<boolean>(true);
-
   constructor() {
     afterEveryRender(() => {
       this.scrollToBottom();
@@ -58,12 +53,17 @@ export class PrivateChat {
   }
 
   private scrollToBottom() : void {
-    const div = this.messageChatHistory.nativeElement;
+    const div = this.messageChatHistory()?.nativeElement;
 
     div.scrollTo({
       top: div.scrollHeight
     });
   }
+
+  protected editingMessageId = model<number | null>(null);
+  protected replyingToMessageId = model<number | null>(null);
+  protected isReplying = model<boolean>(false);
+  protected chatterInfoStatus = model<boolean>(true);
 
   protected localUserId = this.authService.getUserId();
 
@@ -131,19 +131,16 @@ export class PrivateChat {
   });
 
   shouldSeparate(id : number) : boolean {
-
     const messages = this.messages();
-
     if (!messages) return false;
 
     const messageIndex = messages.findIndex(m => m.id === id);
-
     if (messageIndex === -1) return false;
+
     if (messageIndex === 0) return true;
 
     const currentDate = new Date(messages[messageIndex].createdAt);
     const previousDate = new Date(messages[messageIndex-1].createdAt);
-
     if (currentDate.toLocaleDateString() !== previousDate.toLocaleDateString()) return true;
 
     return false;
@@ -151,13 +148,11 @@ export class PrivateChat {
 
   shouldRepeat(id : number) : boolean {
     const messages = this.messages();
-
     if (!messages) return false;
 
     if (this.shouldSeparate(id)) return false;
 
     const messageIndex = messages.findIndex(m => m.id === id);
-
     if (messageIndex === -1 || messageIndex === 0) return false;
 
     if (messages[messageIndex].replyToMessageId !== 0 && messages[messageIndex].replyToMessageId !== null) return false;
@@ -168,7 +163,6 @@ export class PrivateChat {
     const fiveMinutesInMs = 5 * 60 * 1000;
     const currentDate = new Date(messages[messageIndex].createdAt).getTime();
     const previousDate = new Date(messages[messageIndex-1].createdAt).getTime();
-
     if (currentAuthor === previousAuthor && currentDate - previousDate < fiveMinutesInMs) return true;
 
     return false;
@@ -189,8 +183,8 @@ export class PrivateChat {
         });
     } else {
       this.privateChatService
-      .sendPrivateChatMessage(this.localUserId!, content, this.isReplying() ? this.replyingToMessageId() : null) //TODO change when replying logic moved to single message
-      .subscribe(() => {this.replyingToMessageId.set(null)});
+      .sendPrivateChatMessage(this.localUserId!, content, this.replyingToMessageId())
+      .subscribe();
     }
   }
 
@@ -199,9 +193,7 @@ export class PrivateChat {
 
     if(content != '' && editedMessage && content.trim() != editedMessage?.content){
       this.privateChatService.updatePrivateChatMessage(this.editingMessageId()!, content, editedMessage.replyToMessageId ?? null)
-        .subscribe(() => {
-          this.editingMessageId.set(null);
-        });
+        .subscribe();
     }
   }
 
