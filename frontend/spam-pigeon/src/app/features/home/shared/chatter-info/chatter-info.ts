@@ -11,8 +11,5 @@ import { User } from '../../../../core/services/user';
 export class ChatterInfo {
 
   public chatterInfoStatus = model.required<boolean>();
-
-  //TODO what if chatter is null
-
   public chatter = input.required<User | undefined>();
 }

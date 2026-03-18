@@ -20,7 +20,7 @@ export class SingleMessage {
 
   protected messageEditInput = new FormControl();
 
-  public message = input.required<PrivateChatMessage>(); //TODO co zrobic jezeli undefined moze to usuanc zeby dzialolo bez | unidefined i wi pozostalych tez
+  public message = input.required<PrivateChatMessage>();
   public author = input.required<User | undefined>();
   public replyingToMessage = input.required<PrivateChatMessage | undefined>();
   public replyingToMessageAuthor = input.required<User | undefined>();
@@ -49,6 +49,7 @@ export class SingleMessage {
 
   protected notifyMessageEdited() : void {
     this.messageEditedOutput.emit(this.editedMessageContent());
+    this.editingMessageId.set(null);
   }
 
   protected closeEdit() : void {

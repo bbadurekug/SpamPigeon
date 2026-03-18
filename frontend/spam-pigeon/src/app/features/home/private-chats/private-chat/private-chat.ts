@@ -1,4 +1,4 @@
-import { afterEveryRender, Component, computed, effect, ElementRef, inject, model, signal, viewChild, ViewChild } from '@angular/core';
+import { afterEveryRender, Component, computed, ElementRef, inject, model, viewChild } from '@angular/core';
 import { PrivateChatMessage, PrivateChatService } from '../../../../core/services/private-chat-service';
 import { User, UserService } from '../../../../core/services/user';
 import { DatePipe } from '@angular/common';
@@ -8,6 +8,7 @@ import { ChatterInfo } from "../../shared/chatter-info/chatter-info";
 import { ChatTopBar, ChatTopBarAction } from "../../shared/chat-top-bar/chat-top-bar";
 import { MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
 import { SingleMessage } from "../../shared/single-message/single-message";
+import { PrivateChatMessageEvents } from '../../../../core/services/events/private-chat-message-events';
 
 @Component({
   selector: 'app-private-chat',
@@ -21,6 +22,7 @@ export class PrivateChat {
   private messageChatHistory = viewChild<ElementRef>('messageChatHistory');
 
   private privateChatService = inject(PrivateChatService);
+  private privateChatMessageEventsService = inject(PrivateChatMessageEvents);
   private userService = inject(UserService);
   private authService = inject(Auth);
 
@@ -74,9 +76,6 @@ export class PrivateChat {
   protected user1Resource = this.userService.userDataResource(this.user1Id);
   protected user2Resource = this.userService.userDataResource(this.user2Id);
 
-  protected user1MessagesResource = this.privateChatService.privateChatMessagesResource(this.user1Id);
-  protected user2MessagesResource = this.privateChatService.privateChatMessagesResource(this.user2Id);
-
   chatUsers = computed<Map<number, User>>(() => {
     if(!this.user1Resource && !this.user2Resource) return new Map();
 
@@ -100,34 +99,15 @@ export class PrivateChat {
     return authorId ? this.chatUsers().get(authorId) : undefined;
   });
   
-  //TODO poprawic przy wprowadzaniu signalR
-
-  private messagesCache : PrivateChatMessage[] = [];
-
   messages = computed<PrivateChatMessage[]>(() => {
-    const mode = this.chatMode();
+    const allMessages = this.privateChatMessageEventsService.messages();
 
-    if (!mode || mode.kind == 'new') {
-      return []
-    }
-
-    const user1Messages = this.user1MessagesResource.value();
-    const user2Messages = this.user2MessagesResource.value();
-
-    if (user1Messages === undefined || user2Messages === undefined) {
-      return this.messagesCache;
-    }
-
-    const allMessages = [...user1Messages, ...user2Messages]
+    return [...allMessages]
       .sort((a, b) => {
         const dateA = new Date(a.createdAt).getTime();
         const dateB = new Date(b.createdAt).getTime();
         return dateA - dateB;
       });
-
-    this.messagesCache = allMessages;
-
-    return allMessages;
   });
 
   shouldSeparate(id : number) : boolean {

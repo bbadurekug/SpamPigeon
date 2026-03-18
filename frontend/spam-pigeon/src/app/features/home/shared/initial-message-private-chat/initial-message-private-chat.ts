@@ -23,8 +23,6 @@ export class InitialMessagePrivateChat {
   private privateChatMessageEventsService = inject(PrivateChatMessageEvents);
   private topBarContentService = inject(TopBarContent);
 
-  //TODO what if chatter is null
-
   public chatter = input.required<User | undefined>();
 
   protected localUserNestsResource = this.nestService.nestsResource;

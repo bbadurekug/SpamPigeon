@@ -1,5 +1,5 @@
 import { HttpClient } from '@angular/common/http';
-import { inject, Injectable, Signal, signal } from '@angular/core';
+import { effect, inject, Injectable, Signal, signal, untracked } from '@angular/core';
 import { EMPTY, map, Observable, of, switchMap, tap } from 'rxjs';
 import { enviroment } from '../../../enviroments/enviroment';
 import { rxResource } from '@angular/core/rxjs-interop';
@@ -91,6 +91,22 @@ export class PrivateChatService {
 
   chatMode = signal<ChatMode | null>(null);
 
+  constructor() {
+    effect(() => {
+      const user1Messages = this.user1MessagesResource.value() ?? [];
+      const user2Messages = this.user2MessagesResource.value() ?? [];
+
+      const allMessages = [ ...user1Messages, ...user2Messages ]
+        .sort((a, b) => {
+          const dateA = new Date(a.createdAt).getTime();
+          const dateB = new Date(b.createdAt).getTime();
+          return dateA - dateB;
+        });
+
+      untracked(() => this.events.setMessages(allMessages));
+    });
+  }
+
   privateChatsResource = rxResource({
     params: () => ({
       userId: this.auth.getUserId(),
@@ -132,8 +148,7 @@ export class PrivateChatService {
   privateChatMessagesResource = (userId: Signal<number | null>) => rxResource({
     params: () => ({
       userId: userId(),
-      privateChatId: this.chatId(),
-      trigger: this.events.refreshTrigger()
+      privateChatId: this.chatId()
     }),
 
     stream: ({ params }) => {
@@ -141,9 +156,14 @@ export class PrivateChatService {
       return this.http.get<PrivateChatMessage[]>(`${this.apiUrl}/private-chats/messages`, {
         params: { userId: params.userId, privateChatId: params.privateChatId },
         withCredentials: true
-      });
+      }).pipe(
+        tap(messages => this.events.setMessages(messages))
+      );
     }
   });
+
+  protected user1MessagesResource = this.privateChatMessagesResource(this.user1Id);
+  protected user2MessagesResource = this.privateChatMessagesResource(this.user2Id);
 
   sendPrivateChatMessage(authorId : number, content : string, replyToMessageId : number | null) : Observable<NewPrivateChatMessageResponse> {
     if (this.chatId() == null) return EMPTY;
