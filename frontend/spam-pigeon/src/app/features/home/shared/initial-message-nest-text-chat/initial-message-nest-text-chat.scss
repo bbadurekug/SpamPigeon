@@ -1,0 +1,29 @@
+.message-initial {
+    display: flex;
+    flex-direction: column;
+
+    white-space: normal;
+    line-height: normal;
+
+    border-bottom: solid $color-primary 1px;
+
+    gap: 5px;
+
+    padding: 5px;
+    margin-bottom: 5px;
+}
+
+.message-initial-picture {
+    width: 5vh;
+    height: 5vh;
+}
+
+.message-initial-welcome {
+    font-weight: 400;
+    font-size: xx-large;
+}
+
+.message-initial-beginning {
+    font-weight: 300;
+    font-size: medium;
+}
