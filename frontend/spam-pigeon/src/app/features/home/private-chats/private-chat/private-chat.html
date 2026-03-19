@@ -22,7 +22,7 @@
                     </div>
                 }
 
-                <app-single-message class="message-single"
+                <app-single-message #message class="message-single"
                     [message]="message"
                     [author]="chatUsers().get(message.authorId)"
                     [replyingToMessage]="getReplyingToMessage(message)"

@@ -95,15 +95,7 @@ export class PrivateChatNotificationService {
   }
   
   private handleMessageCreation(data: PrivateChatMessageCreated) {
-    const userId = this.auth.getUserId();
-
-    if (!userId) return;
-
-    const privateChats = this.privateChatService.privateChatsResource.value();
-
-    if (!privateChats) return;
-
-    if (!privateChats.find(pc => pc.id === data.privateChatId)) return;
+    if(data.privateChatId !== this.privateChatService.chatId()) return;
 
     const newMessage: PrivateChatMessage = { ...data };
     this.events.addMessage(newMessage);

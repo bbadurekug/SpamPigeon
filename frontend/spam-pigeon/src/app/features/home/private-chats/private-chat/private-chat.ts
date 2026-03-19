@@ -1,4 +1,4 @@
-import { afterEveryRender, Component, computed, ElementRef, inject, model, viewChild } from '@angular/core';
+import { afterEveryRender, afterNextRender, Component, computed, effect, ElementRef, inject, model, viewChild, viewChildren } from '@angular/core';
 import { PrivateChatMessage, PrivateChatService } from '../../../../core/services/private-chat-service';
 import { User, UserService } from '../../../../core/services/user';
 import { DatePipe } from '@angular/common';
@@ -20,6 +20,7 @@ import { PrivateChatMessageEvents } from '../../../../core/services/events/priva
 export class PrivateChat {
 
   private messageChatHistory = viewChild<ElementRef>('messageChatHistory');
+  private messageList = viewChildren('message');
 
   private privateChatService = inject(PrivateChatService);
   private privateChatMessageEventsService = inject(PrivateChatMessageEvents);
@@ -49,7 +50,9 @@ export class PrivateChat {
   }
 
   constructor() {
-    afterEveryRender(() => {
+    effect(() => {
+      const messageList = this.messageList();
+
       this.scrollToBottom();
     });
   }
