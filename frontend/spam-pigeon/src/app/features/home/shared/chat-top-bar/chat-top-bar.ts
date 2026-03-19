@@ -19,6 +19,7 @@ export interface ChatTopBarAction {
 export class ChatTopBar {
 
   public actions = input.required<ChatTopBarAction[] | undefined>();
-  public chatter = input.required<User | undefined>();
+  public picture = input.required<string | undefined>();
+  public name = input.required<string | undefined>();
 
 }

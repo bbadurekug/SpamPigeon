@@ -2,7 +2,8 @@
     <div class="message-screen-container">
         <div class="message-top-bar">
             <app-chat-top-bar
-                [chatter]="chatter()"
+                [picture]="chatter()?.imageData"
+                [name]="chatter()?.displayedName"
                 [actions]="topBarActions">
             </app-chat-top-bar>
         </div>

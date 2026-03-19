@@ -1,7 +1,7 @@
 <div class="message-top-bar-container">
     <div class="message-top-bar-info">
-        <img class="message-top-bar-picture" [src]="chatter()?.imageData | base64Image" alt="User Icon"/>
-        <p class="message-top-bar-username">{{ chatter()?.displayedName }}</p>
+        <img class="message-top-bar-picture" [src]="picture() | base64Image" alt="User Icon"/>
+        <p class="message-top-bar-username">{{ name() }}</p>
     </div>
     <div class="message-top-bar-action">
         @for(action of actions(); track action.label){
