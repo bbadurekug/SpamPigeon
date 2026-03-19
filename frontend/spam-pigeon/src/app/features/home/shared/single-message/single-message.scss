@@ -105,10 +105,11 @@
 }
 
 .message-single-action-bar {
-    display: none;
+    display: flex;
+    visibility: hidden;
     height: min-content;
     position: absolute;
-    top: -2vh;
+    top: -2.75vh;
     background-color: $color-surface;
     border: solid $color-primary 1px;
     border-radius: 3px;
@@ -121,7 +122,7 @@
 }
 
 .message-single:hover .message-single-action-bar {
-    display: flex;
+    visibility: visible;
 }
 
 .message-single-action-bar-icon {

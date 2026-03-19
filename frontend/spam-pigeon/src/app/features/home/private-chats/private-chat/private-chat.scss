@@ -26,15 +26,9 @@
     display: flex;
     flex-direction: column;
 
-
     background-color: $color-background-secondary;
 
     padding: 5px;
-}
-
-.message-top-bar {
-    width: 100%;
-    height: 5%;
 }
 
 .message-chat-history {
@@ -49,11 +43,6 @@
 
 .message-chat-history:hover {
     scrollbar-color: $color-primary transparent;
-}
-
-.message-initial {
-    width: auto;
-    height: auto;
 }
 
 .message-separator {
@@ -75,47 +64,28 @@
     padding: 3px;
 }
 
-.message-single {
-    display: flex;
-    flex-direction: column;
+.message-top-bar {
+    width: 100%;
+    height: 10%;
+}
 
-    width: calc(100% - 10px);
+.message-initial {
+    width: auto;
     height: auto;
+}
 
-    font-size: medium;
-
-    margin-top: 5px;
-    padding: 5px;
-    padding-left: 0px;
-
-    border-radius: 5px;
-
-    &.replying {
-        background-color: $color-accent;
-    }
-
-    &.repeating {
-        margin: 0px;
-    }
+.message-single {
+    width: 100%;
+    height: auto;
 }
 
 .message-send-bar {
-    display: flex;
-    flex-direction: column;
-
     width: 100%;
     height: auto;
     flex-shrink: 0;
 
     z-index: 2;
 
-    align-items: center;
-    justify-content: center;
-
-    background-color: $color-surface;
-
-    margin-top: 5px;
-    padding: 5px;
     border-radius: 10px;
 }
 

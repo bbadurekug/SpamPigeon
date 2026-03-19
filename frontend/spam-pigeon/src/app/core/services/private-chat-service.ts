@@ -162,8 +162,8 @@ export class PrivateChatService {
     }
   });
 
-  protected user1MessagesResource = this.privateChatMessagesResource(this.user1Id);
-  protected user2MessagesResource = this.privateChatMessagesResource(this.user2Id);
+  public user1MessagesResource = this.privateChatMessagesResource(this.user1Id);
+  public user2MessagesResource = this.privateChatMessagesResource(this.user2Id);
 
   sendPrivateChatMessage(authorId : number, content : string, replyToMessageId : number | null) : Observable<NewPrivateChatMessageResponse> {
     if (this.chatId() == null) return EMPTY;

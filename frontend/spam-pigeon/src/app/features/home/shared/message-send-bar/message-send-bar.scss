@@ -24,8 +24,13 @@
     border-radius: 10px;
 }
 
+.message-send {
+    width: 100%;
+}
+
 .message-send-reply {
     width: 100%;
+    height: fit-content;
     background-color: $color-surface;
 
     border: solid $color-primary 1px;
@@ -34,6 +39,7 @@
     flex-direction: row;
 
     align-items: center;
+    justify-content: center;
 
     border-radius: 5px;
     padding: 5px;

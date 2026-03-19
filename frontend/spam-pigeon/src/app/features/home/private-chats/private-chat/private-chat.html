@@ -12,6 +12,7 @@
                 [chatter]="chatter()">
             </app-initial-message-private-chat>
 
+            
             @for (message of messages(); track message.id) {
 
                 @if (shouldSeparate(message.id)){

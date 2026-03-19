@@ -1,4 +1,4 @@
-import { afterEveryRender, afterNextRender, Component, computed, effect, ElementRef, inject, model, viewChild, viewChildren } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, model, viewChild, viewChildren } from '@angular/core';
 import { PrivateChatMessage, PrivateChatService } from '../../../../core/services/private-chat-service';
 import { User, UserService } from '../../../../core/services/user';
 import { DatePipe } from '@angular/common';
@@ -9,10 +9,11 @@ import { ChatTopBar, ChatTopBarAction } from "../../shared/chat-top-bar/chat-top
 import { MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
 import { SingleMessage } from "../../shared/single-message/single-message";
 import { PrivateChatMessageEvents } from '../../../../core/services/events/private-chat-message-events';
+import { MatProgressSpinner } from "@angular/material/progress-spinner";
 
 @Component({
   selector: 'app-private-chat',
-  imports: [ DatePipe, InitialMessagePrivateChat, ChatterInfo, ChatTopBar, MessageSendBar, SingleMessage],
+  imports: [DatePipe, InitialMessagePrivateChat, ChatterInfo, ChatTopBar, MessageSendBar, SingleMessage ],
   templateUrl: './private-chat.html',
   styleUrl: './private-chat.scss'
 })
@@ -57,8 +58,10 @@ export class PrivateChat {
     });
   }
 
-  private scrollToBottom() : void {
+  protected scrollToBottom() : void {
     const div = this.messageChatHistory()?.nativeElement;
+
+    if (!div) return;
 
     div.scrollTo({
       top: div.scrollHeight

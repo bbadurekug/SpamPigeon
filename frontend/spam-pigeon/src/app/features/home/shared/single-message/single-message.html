@@ -21,7 +21,7 @@
         <div class="message-single-main">
             <div class="message-single-side">
                 @if (isRepeating()) {
-                    <div class="message-single-side-date">{{ message().createdAt | date: 'HH.mm' }}</div>
+                    <div class="message-single-side-date">{{ message().createdAt | date: 'HH:mm' }}</div>
                 } @else {
                     <img class="message-single-side-picture" [src]="author()?.imageData | base64Image" alt="User Image"/>
                 }
@@ -52,7 +52,7 @@
                     </div>
                     @if (message().editedAt != null) {
                         <div class="message-single-content-edited-date">
-                            (ostatnio edytowana: {{ message().editedAt | date: 'dd.MM.yyyy HH.mm' }})
+                            (ostatnio edytowana: {{ message().editedAt | date: 'dd.MM.yyyy HH:mm' }})
                         </div>
                     }
                 }
