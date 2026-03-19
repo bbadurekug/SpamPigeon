@@ -1,0 +1,47 @@
+@use 'variables' as *;
+
+* {
+    box-sizing: border-box;
+}
+
+.nest-members-info-container {
+    height: 100%;
+    min-width: 25%;
+    flex-shrink: 0;
+
+    display: flex;
+    flex-direction: column;
+
+    padding: 5px;
+
+    &.hidden {
+        display: none;
+    }
+}
+
+.nest-members-info-member {
+    width: 100%;
+
+    display: flex;
+    flex-direction: row;
+
+    align-items: center;
+
+    gap: 5px;
+    margin: 5px;
+    padding: 5px;
+
+    border-radius: 5px;
+}
+
+.nest-members-info-member:hover {
+    background-color: $color-surface;
+
+    cursor: pointer;
+}
+
+.nest-members-info-member-picture {
+    height: 5vh;
+    width: 5vh;
+    border-radius: 5vh;
+}

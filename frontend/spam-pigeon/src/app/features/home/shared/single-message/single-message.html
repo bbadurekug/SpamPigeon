@@ -64,12 +64,12 @@
                 <div class="message-single-action-bar-respond">
                     <ion-icon class="message-single-action-bar-icon" name="return-up-back" (click)="replyToMessage()"></ion-icon>
                 </div>
-                @if (author()?.id === localUserId()) {
+                @if (localUser()) {
                     <div class="message-single-action-bar-edit">
                         <ion-icon class="message-single-action-bar-icon" name="pencil" (click)="setEditingMessage()"></ion-icon>
                     </div>
                 }
-                @if (author()?.id === localUserId()) {
+                @if (localUser()) {
                     <div class="message-single-action-bar-delete">
                         <ion-icon class="message-single-action-bar-icon-delete" name="trash" (click)="openDeletionConfirmationDialog()"></ion-icon>
                     </div>

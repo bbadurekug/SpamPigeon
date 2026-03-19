@@ -1,17 +1,20 @@
-import { afterEveryRender, Component, computed, effect, ElementRef, inject, model, signal, ViewChild, viewChild } from '@angular/core';
+import { afterEveryRender, Component, computed, effect, ElementRef, inject, model, ViewChild, viewChild } from '@angular/core';
 import { NestTextChatMessage, NestTextChatService } from '../../../../core/services/nest-text-chat-service';
 import { DatePipe } from '@angular/common';
-import { IonIcon } from '@ionic/angular/standalone';
 import { FormsModule } from '@angular/forms';
-import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
 import { Auth } from '../../../../core/services/auth';
 import { Nests, NestUserViewModel } from '../../../../core/services/nests';
 import { PrivateChatService } from '../../../../core/services/private-chat-service';
 import { NestsEventsService } from '../../../../core/services/events/nests-events-service';
+import { InitialMessageNestTextChat } from "../../shared/initial-message-nest-text-chat/initial-message-nest-text-chat";
+import { NestMembersInfo } from "../../shared/nest-members-info/nest-members-info";
+import { MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
+import { ChatTopBar, ChatTopBarAction } from "../../shared/chat-top-bar/chat-top-bar";
+import { SingleMessage } from "../../shared/single-message/single-message";
 
 @Component({
   selector: 'app-nest-text-chat',
-  imports: [IonIcon, DatePipe, FormsModule, Base64ImagePipe],
+  imports: [ DatePipe, FormsModule, InitialMessageNestTextChat, NestMembersInfo, MessageSendBar, ChatTopBar, SingleMessage],
   templateUrl: './nest-text-chat.html',
   styleUrl: './nest-text-chat.scss'
 })
@@ -22,7 +25,7 @@ export class NestTextChat {
 
   private messageEditInput = viewChild<ElementRef>('messageEditInput');
 
-  protected membersListStatus = signal<boolean>(true);
+  protected membersListStatus = model<boolean>(true);
 
   private nestTextChatService = inject(NestTextChatService);
   private nestEventsService = inject(NestsEventsService);
@@ -30,12 +33,24 @@ export class NestTextChat {
   private nestsService = inject(Nests);
   private privateChatService = inject(PrivateChatService);
 
+  protected topBarActions : ChatTopBarAction[] = [
+    {
+      label: 'Schowaj/pokaż listę członków kanału',
+      icon: 'people',
+      logic: () => this.changeMembersListStatus()
+    }
+  ];
+
+  changeMembersListStatus() : void {
+    this.membersListStatus.update(status => !status);
+  }
+
   localUserId = this.authService.getUserId();
 
   messageContent = model('');
   messageEditContent = model('');
-  replyingMessageId = signal<number | null>(null);
-  editingMessageId = signal<number | null>(null);
+  protected replyingToMessageId = model<number | null>(null);
+  protected editingMessageId = model<number | null>(null);
   nestResource = this.nestsService.nestResource;
 
   constructor() {
@@ -76,18 +91,49 @@ export class NestTextChat {
     return nestMessages;
   });
 
+  //TODO fix incosistent naming
+
+  nestMembers = computed<NestUserViewModel[]>(() => {
+    return this.nestResource.value()?.members ?? [];
+  });
+
   nestUsersMap = computed<Map<number, NestUserViewModel>>(() => {
     const nestUsersList = this.nestResource.value()?.members;
 
     return new Map(nestUsersList?.map(nestUser => [nestUser.userId, nestUser]));
   });
 
+  replyingToUser = computed<NestUserViewModel | undefined>(() => {
+    const messageId = this.replyingToMessageId();
+    if (!messageId) return undefined;
+    
+    const authorId = this.messages().find(m => m.id === messageId)?.authorId;
+    return authorId ? this.nestUsersMap().get(authorId) : undefined;
+  });
+
   textChannelName = computed<string>(() => {
     return this.nestResource.value()?.textChannels.find(t => t.id == this.nestEventsService.selectedChannel())?.name!;
   });
 
-  changeMembersListStatus() : void {
-    this.membersListStatus.update(status => !status);
+  protected getReplyingToMessage(message : NestTextChatMessage) : NestTextChatMessage | undefined {
+    if (message.replyToMessageId === null && !this.replyingToMessageExists(message)) return undefined;
+
+    return this.messages().find(m => m.id === message.replyToMessageId);
+  }
+
+  protected getReplyingToMessageAuthor(message : NestTextChatMessage) : NestUserViewModel | undefined {
+    if (message.replyToMessageId === null || !this.replyingToMessageExists(message)) return undefined;
+
+    const replyingToMessage = this.messages().find(m => m.id === message.replyToMessageId);
+
+    if (replyingToMessage === undefined) return undefined;
+
+    return this.nestUsersMap().get(replyingToMessage.authorId);
+  }
+
+  replyingToMessageExists(message : NestTextChatMessage) : boolean {
+    const replyedToMessage = this.messages().find(m => m.id === message.id);
+    return replyedToMessage != undefined;
   }
 
   shouldSeparate(id : number) : boolean {
@@ -134,76 +180,21 @@ export class NestTextChat {
     return false;
   }
 
-  replyingToMessageExists(id : number) : boolean {
-    const replyedToMessage = this.messages().find(m => m.id === id);
-    return replyedToMessage != undefined;
-  }
-
-  getReplyedToMessagePicture(id : number) : string {
-    const replyedToMessage = this.messages().find(m => m.id === id);
-    const replyedToUser = replyedToMessage?.authorId;
-    return this.nestUsersMap().get(replyedToUser!)?.imageData!;
-  }
-
-  getReplyedToMessageNickname(id : number) : string {
-    const replyedToMessage = this.messages().find(m => m.id === id);
-    const replyedToUser = replyedToMessage?.authorId;
-    return this.nestUsersMap().get(replyedToUser!)?.displayedName!;
-  }
-
-  getReplyedToMessageContent(id : number) : string {
-    const replyedToMessage = this.messages().find(m => m.id === id);
-    return replyedToMessage?.content!;
-  }
-
-  replyToMessage(messageId: number) : void {
-    this.replyingMessageId.set(messageId);
-    this.messageInput.nativeElement.focus();
-  }
-
-  cancelReplying() : void {
-    this.replyingMessageId.set(null);
-  }
-
-  setEditingMessage(messageId: number, content: string) : void {
-    this.editingMessageId.set(messageId);
-    this.messageEditContent.set(content);
-  }
-
-  closeEdit() : void {
-    this.editingMessageId.set(null);
-  }
-
-  sendMessage() : void {
+  sendMessage(messageContent: string) : void {
     if(this.messageContent() != '') {
-      this.nestTextChatService.sendNestTextChatMessage(this.localUserId!, this.messageContent(), null)
-        .subscribe(() => {
-            this.messageContent.set('');
-        });
+      this.nestTextChatService.sendNestTextChatMessage(this.localUserId!, messageContent, this.replyingToMessageId())
+        .subscribe();
     }
   }
 
-  sendReplyMessage() : void {
-    if(this.messageContent() != '') {
-      this.nestTextChatService.sendNestTextChatMessage(this.localUserId!, this.messageContent(), this.replyingMessageId())
-        .subscribe(() => {
-            this.messageContent.set('');
-            this.replyingMessageId.set(null);
-        });
-    }
-  }
-
-  updateMessage() : void {
+  updateMessage(messageContent: string) : void {
     const editedMessage = this.messages().find(m => m.id === this.editingMessageId());
 
-    if(this.messageEditContent() != '' && editedMessage && this.messageEditContent().trim() != editedMessage?.content){
-      this.nestTextChatService.updateNestTextChatMessage(this.editingMessageId()!, this.messageEditContent(), editedMessage.replyToMessageId ?? null)
+    if(messageContent.trim() != '' && editedMessage && messageContent.trim() != editedMessage?.content){
+      this.nestTextChatService.updateNestTextChatMessage(this.editingMessageId()!, messageContent, editedMessage.replyToMessageId ?? null)
         .subscribe(() => {
-          this.messageEditContent.set('');
           this.editingMessageId.set(null);
         });
-    } else {
-      this.closeEdit();
     }
   }
 

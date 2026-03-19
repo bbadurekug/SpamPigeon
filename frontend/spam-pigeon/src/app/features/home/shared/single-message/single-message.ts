@@ -7,6 +7,7 @@ import { User } from '../../../../core/services/user';
 import { FormControl, FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MessageDeletionConfirmationDialog } from '../../dialogs/message-deletion-confirmation-dialog/message-deletion-confirmation-dialog';
+import { NestUserViewModel } from '../../../../core/services/nests';
 
 @Component({
   selector: 'app-single-message',
@@ -21,10 +22,10 @@ export class SingleMessage {
   protected messageEditInput = new FormControl();
 
   public message = input.required<PrivateChatMessage>();
-  public author = input.required<User | undefined>();
+  public author = input.required<User | NestUserViewModel | undefined>();
   public replyingToMessage = input.required<PrivateChatMessage | undefined>();
-  public replyingToMessageAuthor = input.required<User | undefined>();
-  public localUserId = input.required<number | undefined>();
+  public replyingToMessageAuthor = input.required<User | NestUserViewModel | undefined>();
+  public localUser = input.required<boolean>();
   public isRepeating = input.required<boolean>();
   public editingMessageId = model.required<number | null>();
   public replyingToMessageId = model.required<number | null>();

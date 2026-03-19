@@ -1,7 +1,6 @@
 import { Component, input, model } from '@angular/core';
 import { IonIcon } from "@ionic/angular/standalone";
 import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
-import { User } from '../../../../core/services/user';
 
 export interface ChatTopBarAction {
   icon: string;

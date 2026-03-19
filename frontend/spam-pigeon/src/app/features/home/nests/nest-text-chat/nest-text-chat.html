@@ -1,24 +1,15 @@
 <div class="nest-text-chat-container">
     <div class="message-screen-container">
-        <div class="message-top-bar">
-            <div class="message-top-bar-info">
-                <img class="message-top-bar-picture" src="/assets/icons/wing.svg" alt="Nest Icon"/>
-                <p class="message-top-bar-channel-name">{{ textChannelName() }}</p>
-            </div>
-            <div class="message-top-bar-action">
-                <ion-icon class="message-top-bar-icon" name="people" (click)="changeMembersListStatus()"></ion-icon>
-            </div>
-        </div>
+        <app-chat-top-bar class="message-top-bar"
+            [actions]="topBarActions"
+            [picture]="'/assets/icons/wing.svg'"
+            [name]="textChannelName()">
+        </app-chat-top-bar>
+
         <div class="message-chat-history" #messageChatHistory>
-            <div class="message-initial">
-                <img class="message-initial-picture" src="/assets/icons/wing.svg" alt="Nest Icon"/>
-                <div class="message-initial-welcome">
-                    Witaj w <b>{{ textChannelName() }}!</b>
-                </div>
-                <div class="message-initial-beginning">
-                    To jest początek konwersacji na kanale <b>{{ textChannelName() }}.</b>
-                </div>
-            </div>
+            <app-initial-message-nest-text-chat class="message-initial"
+                [textChannelName]="textChannelName()">
+            </app-initial-message-nest-text-chat>
 
             @for (message of messages(); track message.id) {
 
@@ -31,127 +22,33 @@
                 }
 
                 <!--TODO dodac, ze po kliknieciu skacze sie do wiadomosci na ktora sie odpowiada-->
+                <!--TODO refactor tego localUser-->
 
-                <div class="message-single" [class.replying]="replyingMessageId() === message.id" [class.repeating]="shouldRepeat(message.id)">
-                    @if (message.replyToMessageId !== null && replyingToMessageExists(message.replyToMessageId!)) {
-                        <div class="message-single-reply">
-                            <div class="message-single-reply-side">
-                                <ion-icon class="message-single-reply-side-icon" name="chevron-forward"></ion-icon>
-                            </div>
-                            <div class="message-single-reply-content">
-                                <img class="message-single-reply-content-picture" [src]="getReplyedToMessagePicture(message.replyToMessageId!) | base64Image" alt="User Image"/>
-                                <div class="message-single-reply-content-name">
-                                    {{ getReplyedToMessageNickname(message.replyToMessageId!) }}
-                                </div>
-                                <div class="message-single-reply-content-message">
-                                    {{ getReplyedToMessageContent(message.replyToMessageId!) }}
-                                </div>
-                            </div>
-                        </div>
-                    }
-                    <div class="message-single-main">
-                        <div class="message-single-side">
-                            @if (shouldRepeat(message.id)) {
-                                <div class="message-single-side-date">{{ message.createdAt | date: 'HH.mm' }}</div>
-                            } @else {
-                                <img class="message-single-side-picture" [src]="nestUsersMap().get(message.authorId)?.imageData | base64Image" alt="User Image"/>
-                            }
-                        </div>
-                        <div class="message-single-content">
-                            @if (!shouldRepeat(message.id)) {
-                                <div class="message-single-content-info">
-                                    <div class="message-single-content-name">
-                                        @if ( nestUsersMap().get(message.authorId) == undefined ) {
-                                            Usunięty użytkownik
-                                        }
-                                        @else {
-                                            {{ nestUsersMap().get(message.authorId)?.displayedName }}
-                                        }
-                                    </div>
-                                    <div class="message-single-content-date">
-                                        {{ message.createdAt | date: 'dd.MM.yyyy HH:mm' }}
-                                    </div>
-                                </div>
-                            }
-                            @if (editingMessageId() === message.id) {
-
-                                <form class="message-single-edit" (ngSubmit)="updateMessage()" (keydown.esc)="closeEdit()">
-                                    <input #messageEditInput [(ngModel)]="messageEditContent" name="messageEditContent" class="message-single-edit-content" aria-label="Edytuj treść wiadomości">
-                                </form>
-                            } @else {
-                                <div class="message-single-content-message">
-                                    {{ message.content }}
-                                </div>
-                                @if (message.editedAt != null) {
-                                    <div class="message-single-content-edited-date">
-                                        (ostatnio edytowana: {{ message.editedAt | date: 'dd.MM.yyyy HH.mm' }})
-                                    </div>
-                                }
-                            }
-                        </div>
-                    </div>
-                    <div class="message-single-action">
-                        <div class="message-single-action-bar">
-
-                            <div class="message-single-action-bar-respond">
-                                <ion-icon class="message-single-action-bar-icon" name="return-up-back" (click)="replyToMessage(message.id)"></ion-icon>
-                            </div>
-                            @if (message.authorId === localUserId) {
-                                <div class="message-single-action-bar-edit">
-                                    <ion-icon class="message-single-action-bar-icon" name="pencil" (click)="setEditingMessage(message.id, message.content)"></ion-icon>
-                                </div>
-                            }
-
-                            <!--TODO dodac 'czy jestes pewien' modal-->
-
-                            @if (message.authorId === localUserId) {
-                                <div class="message-single-action-bar-delete">
-                                    <ion-icon class="message-single-action-bar-icon-delete" name="trash" (click)="deleteMessage(message.id)"></ion-icon>
-                                </div>
-                            }
-                        </div>
-                    </div>
-                </div>
+                <app-single-message class="message-single"
+                    [message]="message"
+                    [author]="nestUsersMap().get(message.authorId)"
+                    [replyingToMessage]="getReplyingToMessage(message)"
+                    [replyingToMessageAuthor]="getReplyingToMessageAuthor(message)"
+                    [localUser]="nestUsersMap().get(message.authorId)?.userId === localUserId ? true : false"
+                    [isRepeating]="shouldRepeat(message.id)"
+                    [(editingMessageId)]="editingMessageId"
+                    [(replyingToMessageId)]="replyingToMessageId"
+                    (messageEditedOutput)="updateMessage($event)"
+                    (deleteMessageOutput)="deleteMessage($event)">
+                </app-single-message>
             }
 
         </div>
 
-        <form class="message-send" (ngSubmit)="replyingMessageId() === null ? sendMessage() : sendReplyMessage()" (keydown.esc)="replyingMessageId() === null ? null : cancelReplying()">
-            @if (replyingMessageId() !== null) {
-                <div class="message-send-reply">
-                    <div class="message-send-reply-info">
-                        Odpowiadasz <b>{{ getReplyedToMessageNickname(replyingMessageId()!) }}</b>
-                    </div>
-                    <div class="message-send-reply-cancel">
-                        <ion-icon class="message-send-reply-cancel-icon" name="close-circle" (click)="cancelReplying()"></ion-icon>
-                    </div>
-                </div>
-            }
-            <div class="message-send-main">
-                <div class="message-send-send">
-                    <ion-icon class="message-send-icon" name="add-circle"></ion-icon>
-                    <input #messageInput [(ngModel)]="messageContent" name="messageContent" class="message-send-send-write" placeholder="Wyślij wiadomość...">
-                </div>
-                <div class="message-send-action">
-                    <ion-icon class="message-send-icon" name="happy"></ion-icon>
-                    <button type="submit" class="message-send-icon-wrapper" title="Wyślij wiadomość">
-                        <ion-icon class="message-send-icon" name="send"></ion-icon>
-                    </button>
-                </div>
-            </div>
-        </form>
-    </div>
-    <div class="nest-members-info-container" [class.hidden]="!membersListStatus()">
+        <app-message-send-bar class="message-send-bar"
+            [replyingToUser]="replyingToUser()"
+            [(replyingToMessageId)]="replyingToMessageId"
+            (sendMessageOutput)="sendMessage($event)">
+        </app-message-send-bar>
 
-        <!--TODO kliknięcie rozwija akcje (np. napisz prywatna wiadomosc)-->
-
-        @for (member of this.nestResource.value()?.members;; track member.userId) {
-            <div class="nest-members-info-member" (click)="onNavigateToPrivateChat(member.userId)">
-                <img class="nest-members-info-member-picture" [src]="member.imageData| base64Image" alt="User Image"/>
-                <div class="nest-members-info-member-name">
-                    {{ member.displayedName }}
-                </div>
-            </div>
-        }
     </div>
+    <app-nest-members-info class="nest-members-info"
+        [membersListStatus]="membersListStatus()"
+        [members]="nestMembers()">
+    </app-nest-members-info>
 </div>

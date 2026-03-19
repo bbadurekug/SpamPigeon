@@ -23,13 +23,16 @@
                         </div>
                     </div>
                 }
+                
+                <!--TODO dodac, ze po kliknieciu skacze sie do wiadomosci na ktora sie odpowiada-->
+                <!--TODO refactor tego localUser-->
 
                 <app-single-message #message class="message-single"
                     [message]="message"
                     [author]="chatUsers().get(message.authorId)"
                     [replyingToMessage]="getReplyingToMessage(message)"
                     [replyingToMessageAuthor]="getReplyingToMessageAuthor(message)"
-                    [localUserId]="localUserId ? localUserId : undefined"
+                    [localUser]="chatUsers().get(message.authorId)?.id === localUserId ? true : false"
                     [isRepeating]="shouldRepeat(message.id)"
                     [(editingMessageId)]="editingMessageId"
                     [(replyingToMessageId)]="replyingToMessageId"

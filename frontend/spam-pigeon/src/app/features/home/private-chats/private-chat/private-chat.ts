@@ -9,7 +9,6 @@ import { ChatTopBar, ChatTopBarAction } from "../../shared/chat-top-bar/chat-top
 import { MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
 import { SingleMessage } from "../../shared/single-message/single-message";
 import { PrivateChatMessageEvents } from '../../../../core/services/events/private-chat-message-events';
-import { MatProgressSpinner } from "@angular/material/progress-spinner";
 
 @Component({
   selector: 'app-private-chat',
@@ -177,7 +176,7 @@ export class PrivateChat {
   updateMessage(content : string) : void {
     const editedMessage = this.messages().find(m => m.id === this.editingMessageId());
 
-    if(content != '' && editedMessage && content.trim() != editedMessage?.content){
+    if(content.trim() != '' && editedMessage && content.trim() != editedMessage?.content){
       this.privateChatService.updatePrivateChatMessage(this.editingMessageId()!, content, editedMessage.replyToMessageId ?? null)
         .subscribe();
     }

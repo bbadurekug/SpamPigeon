@@ -2,6 +2,7 @@ import { Component, effect, ElementRef, input, model, output, viewChild } from '
 import { IonIcon } from '@ionic/angular/standalone';
 import { FormControl, FormsModule } from '@angular/forms';
 import { User } from '../../../../core/services/user';
+import { NestUserViewModel } from '../../../../core/services/nests';
 
 @Component({
   selector: 'app-message-send-bar',
@@ -11,7 +12,7 @@ import { User } from '../../../../core/services/user';
 })
 export class MessageSendBar {
 
-  public replyingToUser = input.required<User | undefined>();
+  public replyingToUser = input.required<User | NestUserViewModel | undefined>();
   public replyingToMessageId = model.required<number | null>();
 
   protected sendMessageOutput = output<string>();

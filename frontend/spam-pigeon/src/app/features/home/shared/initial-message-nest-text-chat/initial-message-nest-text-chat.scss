@@ -1,3 +1,9 @@
+@use 'variables' as *;
+
+* {
+    box-sizing: border-box;
+}
+
 .message-initial {
     display: flex;
     flex-direction: column;
