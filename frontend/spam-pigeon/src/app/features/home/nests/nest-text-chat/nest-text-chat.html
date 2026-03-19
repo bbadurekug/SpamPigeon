@@ -143,9 +143,7 @@
     </div>
     <div class="nest-members-info-container" [class.hidden]="!membersListStatus()">
 
-        <!--TODO inny kolor/ oznaczenie na podstawie roli-->
         <!--TODO kliknięcie rozwija akcje (np. napisz prywatna wiadomosc)-->
-        <!--TODO dodac podzial na online i offline-->
 
         @for (member of this.nestResource.value()?.members;; track member.userId) {
             <div class="nest-members-info-member" (click)="onNavigateToPrivateChat(member.userId)">

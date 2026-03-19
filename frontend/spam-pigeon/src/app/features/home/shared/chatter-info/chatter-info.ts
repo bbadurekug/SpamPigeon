@@ -1,4 +1,4 @@
-import { Component, input, model } from '@angular/core';
+import { Component, input } from '@angular/core';
 import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
 import { User } from '../../../../core/services/user';
 
@@ -10,6 +10,7 @@ import { User } from '../../../../core/services/user';
 })
 export class ChatterInfo {
 
-  public chatterInfoStatus = model.required<boolean>();
+  public chatterInfoStatus = input.required<boolean>();
   public chatter = input.required<User | undefined>();
+
 }
