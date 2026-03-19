@@ -28,6 +28,10 @@
     width: 4vh;
     height: 4vh;
     border-radius: 4vh;
+
+    &.isAsset {
+        border-radius: 0;
+    }
 }
 
 .message-top-bar-action {

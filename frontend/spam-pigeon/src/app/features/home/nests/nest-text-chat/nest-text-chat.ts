@@ -1,37 +1,33 @@
-import { afterEveryRender, Component, computed, effect, ElementRef, inject, model, ViewChild, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, model, viewChild, viewChildren } from '@angular/core';
 import { NestTextChatMessage, NestTextChatService } from '../../../../core/services/nest-text-chat-service';
 import { DatePipe } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Auth } from '../../../../core/services/auth';
 import { Nests, NestUserViewModel } from '../../../../core/services/nests';
-import { PrivateChatService } from '../../../../core/services/private-chat-service';
 import { NestsEventsService } from '../../../../core/services/events/nests-events-service';
 import { InitialMessageNestTextChat } from "../../shared/initial-message-nest-text-chat/initial-message-nest-text-chat";
 import { NestMembersInfo } from "../../shared/nest-members-info/nest-members-info";
 import { MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
 import { ChatTopBar, ChatTopBarAction } from "../../shared/chat-top-bar/chat-top-bar";
 import { SingleMessage } from "../../shared/single-message/single-message";
+import { NestTextChatMessageEvents } from '../../../../core/services/events/nest-text-chat-message-events';
 
 @Component({
   selector: 'app-nest-text-chat',
-  imports: [ DatePipe, FormsModule, InitialMessageNestTextChat, NestMembersInfo, MessageSendBar, ChatTopBar, SingleMessage],
+  imports: [ DatePipe, FormsModule, InitialMessageNestTextChat, NestMembersInfo, MessageSendBar, ChatTopBar, SingleMessage ],
   templateUrl: './nest-text-chat.html',
   styleUrl: './nest-text-chat.scss'
 })
 export class NestTextChat {
 
-  @ViewChild('messageChatHistory') private messageChatHistory! : ElementRef;
-  @ViewChild('messageInput') private messageInput! : ElementRef;
-
-  private messageEditInput = viewChild<ElementRef>('messageEditInput');
-
-  protected membersListStatus = model<boolean>(true);
+  private messageChatHistory = viewChild<ElementRef>('messageChatHistory');
+  private messageList = viewChildren('message');
 
   private nestTextChatService = inject(NestTextChatService);
   private nestEventsService = inject(NestsEventsService);
+  private nestTextChatMessageEventsService = inject(NestTextChatMessageEvents);
   private authService = inject(Auth);
   private nestsService = inject(Nests);
-  private privateChatService = inject(PrivateChatService);
 
   protected topBarActions : ChatTopBarAction[] = [
     {
@@ -45,59 +41,46 @@ export class NestTextChat {
     this.membersListStatus.update(status => !status);
   }
 
-  localUserId = this.authService.getUserId();
-
-  messageContent = model('');
-  messageEditContent = model('');
+  protected localUserId = this.authService.getUserId();
   protected replyingToMessageId = model<number | null>(null);
   protected editingMessageId = model<number | null>(null);
-  nestResource = this.nestsService.nestResource;
+  protected membersListStatus = model<boolean>(true);
+  protected nestResource = this.nestsService.nestResource;
 
   constructor() {
-    afterEveryRender(() => {
-      this.scrollToBottom();
-    })
-
     effect(() => {
-      const input = this.messageEditInput();
+      const messageList = this.messageList();
 
-      if (input) {
-        input.nativeElement.focus();
-      }
-    })
+      this.scrollToBottom();
+    });
   }
 
   private scrollToBottom() : void {
-    const div = this.messageChatHistory.nativeElement;
+    const div = this.messageChatHistory()?.nativeElement;
+
+    if (!div) return;
 
     div.scrollTo({
       top: div.scrollHeight
     });
   }
 
-  //TODO poprawic przy wprowadzaniu signalR
-
-  private messagesCache : NestTextChatMessage[] = [];
-
   messages = computed<NestTextChatMessage[]>(() => {
-    const nestMessages = this.nestTextChatService.nestTextChatMessagesResource.value();
+    const allMessages = this.nestTextChatMessageEventsService.messages();
 
-    if (nestMessages === undefined || nestMessages === null) {
-      return this.messagesCache;
-    }
-
-    this.messagesCache = nestMessages;
-
-    return nestMessages;
+    return [...allMessages]
+      .sort((a, b) => {
+        const dateA = new Date(a.createdAt).getTime();
+        const dateB = new Date(b.createdAt).getTime();
+        return dateA - dateB;
+      });
   });
-
-  //TODO fix incosistent naming
 
   nestMembers = computed<NestUserViewModel[]>(() => {
     return this.nestResource.value()?.members ?? [];
   });
 
-  nestUsersMap = computed<Map<number, NestUserViewModel>>(() => {
+  nestMembersMap = computed<Map<number, NestUserViewModel>>(() => {
     const nestUsersList = this.nestResource.value()?.members;
 
     return new Map(nestUsersList?.map(nestUser => [nestUser.userId, nestUser]));
@@ -108,7 +91,7 @@ export class NestTextChat {
     if (!messageId) return undefined;
     
     const authorId = this.messages().find(m => m.id === messageId)?.authorId;
-    return authorId ? this.nestUsersMap().get(authorId) : undefined;
+    return authorId ? this.nestMembersMap().get(authorId) : undefined;
   });
 
   textChannelName = computed<string>(() => {
@@ -128,7 +111,7 @@ export class NestTextChat {
 
     if (replyingToMessage === undefined) return undefined;
 
-    return this.nestUsersMap().get(replyingToMessage.authorId);
+    return this.nestMembersMap().get(replyingToMessage.authorId);
   }
 
   replyingToMessageExists(message : NestTextChatMessage) : boolean {
@@ -181,7 +164,7 @@ export class NestTextChat {
   }
 
   sendMessage(messageContent: string) : void {
-    if(this.messageContent() != '') {
+    if(messageContent.trim() != '') {
       this.nestTextChatService.sendNestTextChatMessage(this.localUserId!, messageContent, this.replyingToMessageId())
         .subscribe();
     }
@@ -200,10 +183,6 @@ export class NestTextChat {
 
   deleteMessage(messageId: number) : void {
     this.nestTextChatService.deleteNestTextChatMessage(messageId).subscribe();
-  }
-
-  onNavigateToPrivateChat(userId: number) {
-    this.privateChatService.openOrCreateChatWith(userId);
   }
 
 }

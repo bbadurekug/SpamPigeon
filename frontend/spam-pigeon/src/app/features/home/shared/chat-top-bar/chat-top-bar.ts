@@ -21,4 +21,10 @@ export class ChatTopBar {
   public picture = input.required<string | undefined>();
   public name = input.required<string | undefined>();
 
+  protected isAsset() : boolean {
+    if (this.picture()?.startsWith('/assets')) return true;
+    
+    return false;
+  }
+
 }

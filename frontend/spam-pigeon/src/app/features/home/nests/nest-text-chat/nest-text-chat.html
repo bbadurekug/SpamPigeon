@@ -24,12 +24,12 @@
                 <!--TODO dodac, ze po kliknieciu skacze sie do wiadomosci na ktora sie odpowiada-->
                 <!--TODO refactor tego localUser-->
 
-                <app-single-message class="message-single"
+                <app-single-message #message class="message-single"
                     [message]="message"
-                    [author]="nestUsersMap().get(message.authorId)"
+                    [author]="nestMembersMap().get(message.authorId)"
                     [replyingToMessage]="getReplyingToMessage(message)"
                     [replyingToMessageAuthor]="getReplyingToMessageAuthor(message)"
-                    [localUser]="nestUsersMap().get(message.authorId)?.userId === localUserId ? true : false"
+                    [localUser]="nestMembersMap().get(message.authorId)?.userId === localUserId ? true : false"
                     [isRepeating]="shouldRepeat(message.id)"
                     [(editingMessageId)]="editingMessageId"
                     [(replyingToMessageId)]="replyingToMessageId"
