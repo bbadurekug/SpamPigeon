@@ -1,5 +1,16 @@
-<p>Czy jesteś pewien, że chcesz usunąć swoją wiadomość? Usuniętych wiadomości nie można przywrócić.</p>
-
-<ion-icon name="trash" (click)="confirmDeletion()"></ion-icon>
-
-<ion-icon name="close-outline" (click)="closeDialog()"></ion-icon>
+<div class="container">
+    <div class="message">
+        <p>Czy jesteś pewien, że chcesz usunąć swoją wiadomość?</p>
+        <p class="message-warning">Usuniętych wiadomości nie można przywrócić.</p>
+    </div>
+    <div class="actions">
+        <div class="actions-action action-delete" (click)="confirmDeletion()">
+            <p>Usuwamy</p>
+            <ion-icon class="actions-action-icon" name="trash"></ion-icon>
+        </div>
+        <div class="actions-action action-cancel" (click)="closeDialog()">
+            <p>Jednak nie</p>
+            <ion-icon class="actions-action-icon" name="close-outline"></ion-icon>
+        </div>
+    </div>
+</div>

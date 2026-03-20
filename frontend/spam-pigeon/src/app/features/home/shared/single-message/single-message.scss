@@ -79,6 +79,10 @@
     gap: 5px;
 }
 
+.message-single-reply-content:hover {
+    cursor: pointer;
+}
+
 .message-single-reply-content-picture {
     width: 2vh;
     height: 2vh;
@@ -187,7 +191,7 @@
     line-height: normal;
 
     width: 95%;
-    min-height: auto;
+    height: auto;
 }
 
 .message-single-content-edited-date {

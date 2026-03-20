@@ -12,7 +12,7 @@ export class MessageDeletionConfirmationDialog {
 
   private dialog = inject(MatDialog);
   
-  protected deleteMessage = inject(MAT_DIALOG_DATA); //Single message przekazuje metode deleteMessage
+  protected deleteMessage = inject(MAT_DIALOG_DATA);
 
   protected confirmDeletion() : void {
     this.deleteMessage();

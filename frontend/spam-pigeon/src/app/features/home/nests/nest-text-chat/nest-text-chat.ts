@@ -57,7 +57,6 @@ export class NestTextChat {
 
   private scrollToBottom() : void {
     const div = this.messageChatHistory()?.nativeElement;
-
     if (!div) return;
 
     div.scrollTo({
@@ -108,7 +107,6 @@ export class NestTextChat {
     if (message.replyToMessageId === null || !this.replyingToMessageExists(message)) return undefined;
 
     const replyingToMessage = this.messages().find(m => m.id === message.replyToMessageId);
-
     if (replyingToMessage === undefined) return undefined;
 
     return this.nestMembersMap().get(replyingToMessage.authorId);
@@ -120,19 +118,16 @@ export class NestTextChat {
   }
 
   shouldSeparate(id : number) : boolean {
-
     const messages = this.messages();
-
     if (!messages) return false;
 
     const messageIndex = messages.findIndex(m => m.id === id);
-
     if (messageIndex === -1) return false;
+
     if (messageIndex === 0) return true;
 
     const currentDate = new Date(messages[messageIndex].createdAt);
     const previousDate = new Date(messages[messageIndex-1].createdAt);
-
     if (currentDate.toLocaleDateString() !== previousDate.toLocaleDateString()) return true;
 
     return false;
@@ -140,24 +135,20 @@ export class NestTextChat {
 
   shouldRepeat(id : number) : boolean {
     const messages = this.messages();
-
     if (!messages) return false;
 
     if (this.shouldSeparate(id)) return false;
 
     const messageIndex = messages.findIndex(m => m.id === id);
-
     if (messageIndex === -1 || messageIndex === 0) return false;
 
     if (messages[messageIndex].replyToMessageId !== 0 && messages[messageIndex].replyToMessageId !== null) return false;
 
     const currentAuthor = messages[messageIndex].authorId;
     const previousAuthor = messages[messageIndex-1].authorId;
-
     const fiveMinutesInMs = 5 * 60 * 1000;
     const currentDate = new Date(messages[messageIndex].createdAt).getTime();
     const previousDate = new Date(messages[messageIndex-1].createdAt).getTime();
-
     if (currentAuthor === previousAuthor && currentDate - previousDate < fiveMinutesInMs) return true;
 
     return false;
