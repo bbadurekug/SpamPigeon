@@ -32,6 +32,7 @@ export class SingleMessage {
 
   protected deleteMessageOutput = output<number>();
   protected messageEditedOutput = output<string>();
+  protected scrollToMessageOutput = output<number>();
 
   protected editedMessageContent = model<string>("");
 
@@ -71,6 +72,10 @@ export class SingleMessage {
 
   private deleteMessage() : void {
     this.deleteMessageOutput.emit(this.message().id);
+  }
+
+  protected scrollToMessage(replyToMessageId: number) : void {
+    this.scrollToMessageOutput.emit(replyToMessageId);
   }
 
 }

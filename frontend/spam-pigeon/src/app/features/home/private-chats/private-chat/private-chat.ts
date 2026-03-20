@@ -20,7 +20,7 @@ import { PrivateChatMessageEvents } from '../../../../core/services/events/priva
 export class PrivateChat {
 
   private messageChatHistory = viewChild<ElementRef>('messageChatHistory');
-  private messageList = viewChildren('message');
+  private messageList = viewChildren('message', { read: ElementRef });
 
   private privateChatService = inject(PrivateChatService);
   private privateChatMessageEventsService = inject(PrivateChatMessageEvents);
@@ -64,6 +64,18 @@ export class PrivateChat {
 
     div.scrollTo({
       top: div.scrollHeight
+    });
+  }
+
+  protected scrollToMessage(id: number) : void {
+    const targetDiv = this.messageList()
+      .find(div => div.nativeElement.getAttribute('id') == id);
+
+    if (!targetDiv) return;
+
+    targetDiv.nativeElement.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
     });
   }
 

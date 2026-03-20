@@ -26,7 +26,7 @@
                 
                 <!--TODO refactor tego localUser-->
 
-                <app-single-message #message class="message-single"
+                <app-single-message #message [id]="message.id" class="message-single"
                     [message]="message"
                     [author]="chatUsers().get(message.authorId)"
                     [replyingToMessage]="getReplyingToMessage(message)"
@@ -36,7 +36,8 @@
                     [(editingMessageId)]="editingMessageId"
                     [(replyingToMessageId)]="replyingToMessageId"
                     (messageEditedOutput)="updateMessage($event)"
-                    (deleteMessageOutput)="deleteMessage($event)">
+                    (deleteMessageOutput)="deleteMessage($event)"
+                    (scrollToMessageOutput)="scrollToMessage($event)">
                 </app-single-message>
                 
             }
