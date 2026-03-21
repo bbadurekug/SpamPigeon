@@ -2,7 +2,6 @@
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using SpamPigeon.Application.Requests.Friendships;
-using SpamPigeon.WebAPI.AuthorizationAttributes;
 
 namespace SpamPigeon.WebAPI.Controllers
 {
@@ -17,7 +16,6 @@ namespace SpamPigeon.WebAPI.Controllers
             _mediator = mediator;
         }
 
-        // [AdminAuthorize]
         [HttpGet]
         public async Task<IActionResult> GetFriendships([FromQuery] GetFriendshipsQuery query)
         {
@@ -25,7 +23,13 @@ namespace SpamPigeon.WebAPI.Controllers
             return Ok(result);
         }
 
-        // [AdminAuthorize]
+        [HttpDelete]
+        public async Task<IActionResult> DeleteFriendship([FromBody] DeleteFriendshipCommand command)
+        {
+            await _mediator.Send(command);
+            return Ok();
+        }
+
         [HttpGet("invitations")]
         public async Task<IActionResult> GetFriendshipInvitations([FromQuery] GetFriendshipInvitationsQuery query)
         {

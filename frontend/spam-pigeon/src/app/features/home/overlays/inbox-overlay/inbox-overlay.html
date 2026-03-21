@@ -1,0 +1,62 @@
+<div class="inbox-container">
+  <mat-tab-group mat-stretch-tabs="false" mat-align-tabs="center">
+    <mat-tab label="Otrzymane zaproszenia">
+      <div class="invitations-container">
+
+        @if (invitationsResource.isLoading()) {
+          <div class="spinner-container">
+          <mat-spinner></mat-spinner>
+          </div>
+        }
+        @else if (invitationsResource.error()) {
+          <div class="error-indicator">Error loading invitations.</div>
+        }
+        @else if (invitationsResource.value()?.length === 0) {
+          <div class="invitation-none">Brak nowych zaproszeń</div>
+        }
+        @else {
+          @for (invitation of invitationsResource.value(); track invitation.senderId) {
+            <div class="invitations-item">
+              <img class="invitation-image rounded" [src]="invitation.user.imageData | base64Image">
+              <div class="invitation-username">{{invitation.user.displayedName}}</div>
+              <button class="icon-button" (click)="acceptInvitation(invitation.senderId)">
+                <ion-icon class="accept-icon" name="checkmark-circle"></ion-icon>
+              </button>
+              <button class="icon-button" (click)="rejectInvitationFrom(invitation.senderId)">
+                <ion-icon class="reject-icon" name="close-circle"></ion-icon>
+              </button>
+            </div>
+          }
+        }
+      </div>
+    </mat-tab>
+    <mat-tab label="Wysłane zaproszenia">
+      <div class="invitations-container">
+
+        @if (invitationsOutgoingResource.isLoading()) {
+          <div class="spinner-container">
+          <mat-spinner></mat-spinner>
+          </div>
+        }
+        @else if (invitationsOutgoingResource.error()) {
+          <div class="error-indicator">Error loading invitations.</div>
+        }
+        @else if (invitationsOutgoingResource.value()?.length === 0) {
+          <div class="invitation-none">Brak nowych zaproszeń</div>
+        }
+        @else {
+          @for (invitation of invitationsOutgoingResource.value(); track invitation.receiverId) {
+            <div class="invitations-item">
+              <img class="invitation-image rounded" [src]="invitation.user.imageData | base64Image">
+              <div class="invitation-username">{{invitation.user.displayedName}}</div>
+              <button class="icon-button" (click)="cancelInvitationTo(invitation.receiverId)">
+                <ion-icon class="reject-icon" name="close-circle"></ion-icon>
+              </button>
+            </div>
+          }
+        }
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
+</div>

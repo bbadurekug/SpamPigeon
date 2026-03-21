@@ -1,7 +1,10 @@
 ﻿using AutoMapper;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.DTOs.Friendships;
+using SpamPigeon.Application.Extensions;
 using SpamPigeon.Database;
 using System;
 using System.Collections.Generic;
@@ -15,6 +18,16 @@ namespace SpamPigeon.Application.Requests.Friendships
     {
         public long? SenderId { get; set; }
         public long? ReceiverId { get; set; }
+    }
+
+    public class GetFriendshipInvitationsQueryValidator : AbstractValidator<GetFriendshipInvitationsQuery>
+    {
+        public GetFriendshipInvitationsQueryValidator(IAppDbContext dbContext, IAuthenticatedUserContext userContext)
+        {
+            RuleFor(x => x)
+                .MustAsync(async (query, _) => await userContext.IsLoggedUserOrAdmin(query.SenderId, query.ReceiverId))
+                .WithAccessDeniedMessage();
+        }
     }
 
     public class GetFriendshipInvitationsQueryHandler : IRequestHandler<GetFriendshipInvitationsQuery, IEnumerable<FriendshipInvitationDTO>>

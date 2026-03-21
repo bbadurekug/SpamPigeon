@@ -2,7 +2,9 @@
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.DTOs.PrivateChats;
+using SpamPigeon.Application.Extensions;
 using SpamPigeon.Database;
 using System;
 using System.Collections.Generic;
@@ -19,11 +21,26 @@ namespace SpamPigeon.Application.Requests.PrivateChats
 
     public class GetPrivateChatMessageQueryValidator : AbstractValidator<GetPrivateChatMessageQuery>
     {
-        public GetPrivateChatMessageQueryValidator(IAppDbContext dbContext)
+        public GetPrivateChatMessageQueryValidator(IAppDbContext dbContext, IAuthenticatedUserContext userContext)
         {
-            RuleFor(x => x.Id)
-                .MustAsync(async (id, _) => await dbContext.PrivateChatMessages.AnyAsync(x => x.Id == id))
-                .WithMessage("Private chat message does not exist");
+            RuleFor(x => x)
+                .CustomAsync(async (query, ctx, _) =>
+                {
+                    var usersIds = await dbContext.PrivateChats
+                        .Where(x => x.Messages.Any(y => y.Id == query.Id))
+                        .Select(x => new { x.User1Id, x.User2Id })
+                        .FirstOrDefaultAsync();
+
+                    if (usersIds is null)
+                    {
+                        ctx.AddAccessDeniedFailure();
+                        return;
+                    }
+
+                    var authorizationPassed = await userContext.IsLoggedUserOrAdmin(usersIds.User1Id, usersIds.User2Id);
+                    if (!authorizationPassed)
+                        ctx.AddAccessDeniedFailure();
+                });
         }
     }
 

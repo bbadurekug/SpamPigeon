@@ -1,7 +1,10 @@
 ﻿using AutoMapper;
+using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.DTOs.Users;
+using SpamPigeon.Application.Extensions;
 using SpamPigeon.Database;
 using SpamPigeon.Database.Models;
 using System;
@@ -12,11 +15,21 @@ using System.Threading.Tasks;
 
 namespace SpamPigeon.Application.Requests.Users
 {
-    public class GetUsersQuery : IRequest<List<UserPreviewDTO>>
+    public class GetUsersQuery : IRequest<List<UserDTO>>
     {
     }
 
-    public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, List<UserPreviewDTO>>
+    public class GetUsersQueryValidator : AbstractValidator<GetUsersQuery>
+    {
+        public GetUsersQueryValidator(IAuthenticatedUserContext userContext)
+        {
+            RuleFor(x => x)
+                .MustAsync(async (_, __) => await userContext.IsAdminLogged())
+                .WithAccessDeniedMessage();
+        }
+    }
+
+    public class GetUsersQueryHandler : IRequestHandler<GetUsersQuery, List<UserDTO>>
     {
         private readonly IAppDbContext _dbContext;
         private readonly IMapper _mapper;
@@ -27,10 +40,10 @@ namespace SpamPigeon.Application.Requests.Users
             _mapper = mapper;
         }
 
-        public async Task<List<UserPreviewDTO>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
+        public async Task<List<UserDTO>> Handle(GetUsersQuery request, CancellationToken cancellationToken)
         {
             var users = await _dbContext.Users.AsNoTracking().ToListAsync();
-            return _mapper.Map<List<UserPreviewDTO>>(users);
+            return _mapper.Map<List<UserDTO>>(users);
         }
     }
 }

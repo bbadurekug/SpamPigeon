@@ -1,9 +1,10 @@
 <div class="settings-modal-container">
     <div class="settings-modal-header">
-        <h2>Settings</h2>
-        <ion-icon class="settings-modal-header-icon" name="close-outline" (click)="close()"></ion-icon>
+        <h2>Ustawienia profilu</h2>
+        <ion-icon class="settings-modal-header-icon" name="close-outline" (click)="closeDialog()"></ion-icon>
     </div>
     <div class="settings-modal-content">
+<<<<<<< HEAD
         @for (setting of settingsData()?.Settings | keyvalue; track setting.key){
             <label for="testFeature2">
                 {{ setting.key }}:
@@ -12,8 +13,55 @@
         } @empty {
             <p>No settings to show!</p>
         }
+=======
+        <form class="form-container" [formGroup]="form" (ngSubmit)="onModifyUser()">
+          <label>Wyświetlana nazwa</label>
+          <input type="text" placeholder="Wyświetlana nazwa" formControlName="displayedName" required="">
+          <label>Adres e-mail</label>
+          <input type="text" placeholder="Adres e-mail" formControlName="email" required="">
+          <label>Płeć</label>
+          <select id="gender" formControlName="gender" required="">
+            <option [ngValue]="1">Kobieta</option>
+            <option [ngValue]="2">Mężczyzna</option>
+          </select>
+          <label>Data urodzenia</label>
+          <input type="date" formControlName="dateOfBirth" required="">
+          <label>O mnie</label>
+          <textarea placeholder="O mnie" formControlName="bio"></textarea>
+          <div class="avatar-settings">
+            <input id="fileInput" type="file" accept="image/*" (change)="onFileSelected($event)" hidden/>
+            <label for="fileInput" class="button clickable custom-file-button">
+                Zmień awatar
+            </label>
+
+          </div>
+          <button class="button clickable" type="submit">Zapisz zmiany</button>
+          <button class="button clickable logoutButton" type="button" (click)="onLogout()">Wyloguj</button>
+        </form>
+        <div class="user-info-container">
+          <div class="user-info-top">
+            @if (userImage || previewImageData) {
+              <img class="user-avatar-preview" [src]="userImage ? previewImageUrl : (previewImageData | base64Image)"/>
+            } @else {
+              <img class="user-avatar-preview" [src]="null | base64Image">
+            }
+          </div>
+          <div class="user-info">
+            <div class="user-info-displayed-name">
+              {{ form.get('displayedName')?.value }}
+            </div>
+            <div class="user-info-nick">
+              {{ currentUserResource.value()?.nick }}
+            </div>
+            <div class="user-info-bio-box">
+              <div class="user-info-bio-box-header">
+                O mnie:
+              </div>
+              <div class="user-info-bio-box-body">{{ form.get('bio')?.value }}</div>
+        </div>
+      </div>
+>>>>>>> d4508d9a054e13abc4e29dc75ed9e0b5df253ed7
     </div>
-    <div class="settings-modal-footer">
-        <ion-icon class="settings-modal-footer-icon" name="save" (click)="saveSettings()"></ion-icon>
     </div>
+
 </div>

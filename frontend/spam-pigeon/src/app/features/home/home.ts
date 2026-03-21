@@ -1,31 +1,36 @@
 import { ChangeDetectorRef, Component, inject } from '@angular/core';
 import { TopBar } from './top-bar/top-bar';
 import { SideBar } from './side-bar/side-bar';
-import { SearchBar } from './search-bar/search-bar';
-import { MessageBar } from "./message-bar/message-bar";
 import { UserBar } from './user-bar/user-bar';
 import { SettingsModal } from './settings-modal/settings-modal';
 import { MatDialog } from '@angular/material/dialog';
 import { TopBarContent } from '../../core/services/top-bar-content';
+import { HomeScreenOutlet } from "./home-screen-outlet/home-screen-outlet";
+import { FriendshipNotificationService } from '../../core/services/notifications/friendship-notification-service';
+import { PrivateChatNotificationService } from '../../core/services/notifications/private-chat-notification-service';
+import { NestTextChatNotificationService } from '../../core/services/notifications/nest-text-chat-notification-service';
 
 @Component({
   selector: 'app-home',
-  imports: [TopBar, SideBar, SearchBar, MessageBar, UserBar],
+  imports: [TopBar, SideBar, UserBar, HomeScreenOutlet],
   templateUrl: './home.html',
   styleUrl: './home.scss'
 })
 export class Home {
+  
+  private privateChatNotifications = inject(PrivateChatNotificationService);
+  private nestTextMessagesNotifications = inject(NestTextChatNotificationService);
+  private friendshipNotifications = inject(FriendshipNotificationService);
 
-  public dialog = inject(MatDialog);
-  private topBarContent = inject(TopBarContent);
-  private cdr = inject(ChangeDetectorRef);
-
-  private originalTopBarMessage : string = '';
+  constructor(
+    public dialog: MatDialog,
+    private topBarContent : TopBarContent,
+    private cdr : ChangeDetectorRef,
+  ) {}
 
   openSettingsModal(): void {
 
-    this.originalTopBarMessage = this.topBarContent.topBarMessage();
-    this.topBarContent.topBarMessage.set('Change your preferences!');
+    this.topBarContent.updateTopBarMessage('Zmień swoje ustawienia!');
 
     const dialogRef = this.dialog.open(SettingsModal, {
       width: '100%',
@@ -35,9 +40,8 @@ export class Home {
     });
 
     dialogRef.afterClosed().subscribe(() => {
-      this.topBarContent.topBarMessage.set(this.originalTopBarMessage);
+      this.topBarContent.setDefaultTopBarMessage();
       this.cdr.detectChanges();
     });
-
   }
 }

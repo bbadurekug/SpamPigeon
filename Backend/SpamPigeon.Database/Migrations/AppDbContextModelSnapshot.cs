@@ -58,6 +58,112 @@ namespace SpamPigeon.Database.Migrations
                     b.ToTable("FriendshipInvitations");
                 });
 
+            modelBuilder.Entity("SpamPigeon.Database.Models.Nest", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ImageData")
+                        .HasColumnType("text");
+
+                    b.Property<string>("JoinCode")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.Property<long>("OwnerId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
+
+                    b.ToTable("Nests");
+                });
+
+            modelBuilder.Entity("SpamPigeon.Database.Models.NestTextChannel", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.Property<long>("NestId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NestId");
+
+                    b.ToTable("NestTextChannels");
+                });
+
+            modelBuilder.Entity("SpamPigeon.Database.Models.NestTextChannelMessage", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<long>("AuthorId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("ChannelId")
+                        .HasColumnType("bigint");
+
+                    b.Property<string>("Content")
+                        .HasColumnType("text");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTime?>("EditedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<long?>("ReplyToMessageId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AuthorId");
+
+                    b.HasIndex("ChannelId");
+
+                    b.HasIndex("ReplyToMessageId");
+
+                    b.ToTable("NestTextChannelMessages");
+                });
+
+            modelBuilder.Entity("SpamPigeon.Database.Models.NestUser", b =>
+                {
+                    b.Property<long>("NestId")
+                        .HasColumnType("bigint");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("bigint");
+
+                    b.Property<DateTime>("JoinedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.HasKey("NestId", "UserId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("NestUsers");
+                });
+
             modelBuilder.Entity("SpamPigeon.Database.Models.PrivateChat", b =>
                 {
                     b.Property<long>("Id")
@@ -119,22 +225,6 @@ namespace SpamPigeon.Database.Migrations
                     b.HasIndex("ReplyToMessageId");
 
                     b.ToTable("PrivateChatMessages");
-                });
-
-            modelBuilder.Entity("SpamPigeon.Database.Models.Test", b =>
-                {
-                    b.Property<long>("Id")
-                        .ValueGeneratedOnAdd()
-                        .HasColumnType("bigint");
-
-                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
-
-                    b.Property<string>("SomeValue")
-                        .HasColumnType("text");
-
-                    b.HasKey("Id");
-
-                    b.ToTable("Tests");
                 });
 
             modelBuilder.Entity("SpamPigeon.Database.Models.User", b =>
@@ -207,6 +297,59 @@ namespace SpamPigeon.Database.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("SpamPigeon.Database.Models.Nest", b =>
+                {
+                    b.HasOne("SpamPigeon.Database.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SpamPigeon.Database.Models.NestTextChannel", b =>
+                {
+                    b.HasOne("SpamPigeon.Database.Models.Nest", null)
+                        .WithMany("TextChannels")
+                        .HasForeignKey("NestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("SpamPigeon.Database.Models.NestTextChannelMessage", b =>
+                {
+                    b.HasOne("SpamPigeon.Database.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("AuthorId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SpamPigeon.Database.Models.NestTextChannel", null)
+                        .WithMany("Messages")
+                        .HasForeignKey("ChannelId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SpamPigeon.Database.Models.NestTextChannelMessage", null)
+                        .WithMany()
+                        .HasForeignKey("ReplyToMessageId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("SpamPigeon.Database.Models.NestUser", b =>
+                {
+                    b.HasOne("SpamPigeon.Database.Models.Nest", null)
+                        .WithMany("Members")
+                        .HasForeignKey("NestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("SpamPigeon.Database.Models.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SpamPigeon.Database.Models.PrivateChat", b =>
                 {
                     b.HasOne("SpamPigeon.Database.Models.User", null)
@@ -240,6 +383,18 @@ namespace SpamPigeon.Database.Migrations
                         .WithMany()
                         .HasForeignKey("ReplyToMessageId")
                         .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("SpamPigeon.Database.Models.Nest", b =>
+                {
+                    b.Navigation("Members");
+
+                    b.Navigation("TextChannels");
+                });
+
+            modelBuilder.Entity("SpamPigeon.Database.Models.NestTextChannel", b =>
+                {
+                    b.Navigation("Messages");
                 });
 
             modelBuilder.Entity("SpamPigeon.Database.Models.PrivateChat", b =>

@@ -1,51 +1,50 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Nests } from '../../../../core/services/nests';
-import { Auth } from '../../../../core/services/auth';
-import { FormsModule } from '@angular/forms';
-import { MatDialogRef } from '@angular/material/dialog';
-import { ImageConverter } from '../../../../core/services/utils/image-converter';
+import { MatDialog, MatDialogRef } from '@angular/material/dialog';
+import { CreateNestDialog } from '../create-nest-dialog/create-nest-dialog';
+import { IonIcon } from '@ionic/angular/standalone';
 
 @Component({
   selector: 'app-add-nest-dialog',
-  imports: [FormsModule],
+  imports: [ReactiveFormsModule, IonIcon],
   templateUrl: './add-nest-dialog.html',
   styleUrl: './add-nest-dialog.scss'
 })
 export class AddNestDialog {
-
-  nestName: string = '';
-  nestImage: File | null = null;
-  previewImageData: string | null = null;
-
   private nestsService = inject(Nests);
-  private authService = inject(Auth);
+  private matDialog = inject(MatDialog);
   private dialogRef = inject(MatDialogRef<AddNestDialog>);
-  private imageConverter = inject(ImageConverter);
+  private fb = inject(FormBuilder);
 
+  errorMessage = signal<string | null>(null);
 
-  async onAddNest(): Promise<void> {
-    const userId = this.authService.getUserId();
+  joinToNestForm = this.fb.nonNullable.group({
+    nestJoinCode: ['', Validators.required]
+  });
 
-    let nestImageData: string | null = null;
-
-    if (this.nestImage) {
-      nestImageData = await this.imageConverter.fileToBase64(this.nestImage);
-    }
-
-
-    this.nestsService.addNest(userId, this.nestName, nestImageData).subscribe({
+  async onJoinToNest(): Promise<void> {
+    const { nestJoinCode } = this.joinToNestForm.getRawValue()
+    this.nestsService.joinToNest(nestJoinCode).subscribe({
       next: () => this.dialogRef.close('added'),
-      error: err => console.error("Error: ", err)
-    });
+      error: err => {
+        switch(err.status) {
+          case 400:
+            this.errorMessage.set("Niepoprawny kod dołączenia!");
+            break;
+          default:
+            this.errorMessage.set("Coś poszło nie tak!");
+        }
+      }
+    })
   }
 
-  onFileSelected(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    if (input.files && input.files.length > 0) {
-      this.nestImage = input.files[0];
-      this.previewImageData = URL.createObjectURL(this.nestImage);
-    } else {
-      this.nestImage = null;
-    }
+  openCreateNestDialog() {
+    this.matDialog.open(CreateNestDialog);
+    this.dialogRef.close();
+  }
+
+  closeDialog() {
+    this.dialogRef.close();
   }
 }

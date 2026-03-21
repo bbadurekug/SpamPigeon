@@ -27,11 +27,12 @@
     gap: 10px;
 }
 
-.top-bar-notifications {
+.top-bar-inbox, .top-bar-add-friend {
     display: flex;
     align-items: center;
     justify-content: center;
     width: 5vh;
+    margin: 2vh;
 }
 
 .top-bar-icon {

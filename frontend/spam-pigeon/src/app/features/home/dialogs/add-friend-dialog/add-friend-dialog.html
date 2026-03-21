@@ -1,0 +1,13 @@
+<div class="page">
+  <div class="dialog-header">
+        <h2>Dodaj <span class="accent">znajomego</span></h2>
+        <ion-icon class="header-icon" name="close-outline" (click)="closeDialog()"></ion-icon>
+  </div>
+  <form class="form-container" [formGroup]="addFriendForm"  (ngSubmit)="onAddFriend()">
+    <input type="text" placeholder="Nick znajomego" formControlName="receiverNick" name="addedFriendNick" required="">
+    <button class="button clickable" type="submit">Dodaj znajomego</button>
+    @if (errorMessage()) {
+      <p class="error-message">{{ errorMessage() }}</p>
+    }
+  </form>
+</div>

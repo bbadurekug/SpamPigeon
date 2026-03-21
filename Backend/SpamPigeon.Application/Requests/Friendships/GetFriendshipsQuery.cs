@@ -2,7 +2,9 @@
 using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
+using SpamPigeon.Application.Authentication;
 using SpamPigeon.Application.DTOs.Friendships;
+using SpamPigeon.Application.Extensions;
 using SpamPigeon.Database;
 using SpamPigeon.Database.Models;
 using System;
@@ -10,6 +12,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
+using static Microsoft.EntityFrameworkCore.DbLoggerCategory.Database;
 
 namespace SpamPigeon.Application.Requests.Friendships
 {
@@ -21,11 +24,16 @@ namespace SpamPigeon.Application.Requests.Friendships
 
     public class GetFriendshipsQueryValidator : AbstractValidator<GetFriendshipsQuery>
     {
-        public GetFriendshipsQueryValidator()
+        public GetFriendshipsQueryValidator(IAuthenticatedUserContext userContext)
         {
             RuleFor(x => x)
                 .Must(x => !(x.UserId is null && x.FriendId != null))
-                .WithMessage($"Proeprty '{nameof(GetFriendshipsQuery.FriendId)}' must be provided with '{nameof(GetFriendshipsQuery.UserId)}'");
+                .WithMessage($"Property '{nameof(GetFriendshipsQuery.FriendId)}' must be provided with '{nameof(GetFriendshipsQuery.UserId)}'")
+                .DependentRules(() =>
+                    RuleFor(x => x)
+                        .MustAsync(async (query, _) => await userContext.IsLoggedUserOrAdmin(query.UserId, query.FriendId))
+                        .WithAccessDeniedMessage()
+                );
         }
     }
 

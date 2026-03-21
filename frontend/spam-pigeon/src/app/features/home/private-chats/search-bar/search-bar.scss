@@ -1,0 +1,53 @@
+@use 'variables' as *;
+@use '../../home.scss' as *;
+
+.search-bar-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 auto;
+    margin-bottom: 1vh;
+    min-width: 0;
+    margin-top: 1em;
+}
+
+.search-bar-background {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: $color-background-secondary;
+    border-radius: 10px;
+    height: 5vh;
+    padding: 0 1em;
+    width: 100%;
+    box-sizing: border-box;
+    color: $color-primary;
+}
+
+.search-bar-background:hover {
+    background-color: $color-surface;
+    cursor: pointer;
+}
+
+.search-bar-icon {
+    width: 1em;
+    height: 1em;
+    margin-left: 0.5em;
+    align-items: center;
+}
+
+.search-bar-message-container {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+}
+
+.search-bar-message {
+    background: transparent;
+    border: none;
+    outline: none;
+    font-size: 0.8em;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+}

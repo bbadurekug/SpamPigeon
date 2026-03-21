@@ -1,4 +1,5 @@
 import { Routes } from '@angular/router';
+import { AuthGuard } from './core/services/auth-guard';
 
 export const routes: Routes = [
     {
@@ -31,6 +32,7 @@ export const routes: Routes = [
         return import('./features/home/home').then(
           (m) => m.Home
         );
-      }
+      },
+      canActivate: [AuthGuard]
     }
 ];

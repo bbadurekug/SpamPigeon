@@ -1,16 +1,38 @@
-import { Component, signal } from '@angular/core';
+import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialogModule } from '@angular/material/dialog';
 import { RouterOutlet } from '@angular/router';
 import { addIcons } from 'ionicons';
-import { closeOutline, arrowBackOutline, arrowForwardOutline, mailOutline, save } from 'ionicons/icons'
+import { enviroment } from '../enviroments/enviroment';
+import { closeOutline, arrowBackOutline, arrowForwardOutline, mailOutline, save, addCircle, add, checkmarkCircle, closeCircle, ellipsisVertical, settings, personAdd, call, videocam, send, happy, pencil, trash, returnUpBack, chevronForward, mic, headset, people, person } from 'ionicons/icons';
+import { SignalrService } from './core/services/signalr-service';
+import { Auth } from './core/services/auth';
 
 addIcons({
   'close-outline': closeOutline,
   'arrow-back-outline': arrowBackOutline,
   'arrow-forward-outline': arrowForwardOutline,
   'mail-outline': mailOutline,
-  'save': save
+  'save': save,
+  'add-circle': addCircle,
+  'call': call,
+  'videocam': videocam,
+  'send': send,
+  'happy': happy,
+  'pencil': pencil,
+  'trash': trash,
+  'return-up-back': returnUpBack,
+  'chevron-forward': chevronForward,
+  'close-circle': closeCircle,
+  'mic': mic,
+  'add': add,
+  'headset': headset,
+  'settings': settings,
+  'checkmark-circle': checkmarkCircle,
+  'ellipsis-vertical' : ellipsisVertical,
+  'person-add': personAdd,
+  'people': people,
+  'person': person
 });
 
 @Component({
@@ -23,6 +45,21 @@ addIcons({
   `,
   styles: [],
 })
-export class App {
+export class App implements OnInit{
+
   protected readonly title = signal('spam-pigeon');
+  private auth = inject(Auth);
+  private signalR = inject(SignalrService)
+
+
+  ngOnInit(): void {
+    if (this.auth.getUserId()) {
+      this.startConnection();
+    }
+  }
+
+  startConnection() {
+    this.signalR.startConnection()
+      .catch(err => console.error('SignalR connection error', err))
+  }
 }

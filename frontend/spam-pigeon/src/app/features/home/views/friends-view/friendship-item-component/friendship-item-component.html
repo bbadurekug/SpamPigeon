@@ -1,0 +1,25 @@
+<div class="friendship-item">
+      <img class="friendship-image rounded" [src]="friendship.user.imageData | base64Image">
+      <div class="friendship-username" (click)="onNavigateToPrivateChatClick()">{{friendship.user.displayedName}}</div>
+      <button class="icon-button"  cdkOverlayOrigin #trigger="cdkOverlayOrigin" (click)="toggleOptsOverlay()">
+        <ion-icon class="more-opts-button" name="ellipsis-vertical"></ion-icon>
+      </button>
+
+      <ng-template
+          cdkConnectedOverlay
+          [cdkConnectedOverlayOrigin]="trigger"
+          [cdkConnectedOverlayOpen]="optsOverlayOpen"
+          (overlayOutsideClick)="closeOptsOverlay()"
+          [cdkConnectedOverlayPositions]="[
+            {
+              originX: 'end',
+              originY: 'bottom',
+              overlayX: 'end',
+              overlayY: 'top'
+            }
+          ]">
+          <div class="button-container">
+            <button class="delete-friend-button" (click)="onDeleteFriendClick()">Usuń znajomego</button>
+          </div>
+        </ng-template>
+    </div>

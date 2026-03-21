@@ -1,28 +1,104 @@
 {
   "users": [
     {
-      "Id": 1,
-      "Nick": "testUser",
-      "DisplayedName": "testUser",
-      "Email": "example@mail.com",
-      "PasswordHash": "test",
-      "Bio": "example bio",
-      "Gender": 2,
-      "DateOfBirth": "2025-10-20T20:52:17.605Z",
-      "ImageData": "https://picsum.photos/200",
-      "IsAdmin": "false"
+      "id": 1,
+      "nick": "testUser",
+      "displayedName": "testUser",
+      "email": "example@mail.com",
+      "passwordHash": "test",
+      "bio": "example bio",
+      "gender": 2,
+      "dateOfBirth": "2025-10-20T20:52:17.605Z",
+      "imageData": "https://picsum.photos/200",
+      "isAdmin": "false"
     },
     {
-      "Id": 2,
-      "Nick": "hacker",
-      "DisplayedName": "hacker",
-      "Email": "example@mail.com",
-      "PasswordHash": "test",
-      "Bio": "example bio",
-      "Gender": 2,
-      "DateOfBirth": "2025-10-20T20:52:17.605Z",
-      "ImageData": "https://picsum.photos/200",
-      "IsAdmin": "false"
+      "id": 2,
+      "nick": "hacker",
+      "displayedName": "hacker",
+      "email": "example@mail.com",
+      "passwordHash": "test",
+      "bio": "example bio",
+      "gender": 2,
+      "dateOfBirth": "2025-10-20T20:52:17.605Z",
+      "imageData": "https://picsum.photos/200",
+      "isAdmin": "false"
+    },
+    {
+      "id": 3,
+      "nick": "pigeon",
+      "displayedName": "pigeon",
+      "email": "example@mail.com",
+      "passwordHash": "test",
+      "bio": "example bio",
+      "gender": 2,
+      "dateOfBirth": "2025-10-20T20:52:17.605Z",
+      "imageData": "https://picsum.photos/200",
+      "isAdmin": "false"
+    },
+    {
+      "id": 4,
+      "nick": "pigeon2",
+      "displayedName": "pigeon2",
+      "email": "example@mail.com",
+      "passwordHash": "test",
+      "bio": "example bio",
+      "gender": 1,
+      "dateOfBirth": "2025-10-20T20:52:17.605Z",
+      "imageData": "https://picsum.photos/200",
+      "isAdmin": "false"
+    },
+    {
+      "id": 5,
+      "nick": "pigeon3",
+      "displayedName": "pigeon2",
+      "email": "example@mail.com",
+      "passwordHash": "test",
+      "bio": "example bio",
+      "gender": 1,
+      "dateOfBirth": "2025-10-20T20:52:17.605Z",
+      "imageData": "https://picsum.photos/200",
+      "isAdmin": "false"
+    },
+    {
+      "id": 6,
+      "nick": "pigeon4",
+      "displayedName": "pigeon4",
+      "email": "example@mail.com",
+      "passwordHash": "test",
+      "bio": "example bio",
+      "gender": 1,
+      "dateOfBirth": "2025-10-20T20:52:17.605Z",
+      "imageData": "https://picsum.photos/200",
+      "isAdmin": "false"
+    }
+  ],
+  "invitations": [],
+  "friendships": [
+    {
+      "id": 3,
+      "userId": 3,
+      "friendId": 2
+    },
+    {
+      "id": 4,
+      "userId": 2,
+      "friendId": 1
+    },
+    {
+      "id": 6,
+      "userId": 1,
+      "friendId": 4
+    },
+    {
+      "id": 7,
+      "userId": 1,
+      "friendId": 5
+    },
+    {
+      "id": 8,
+      "userId": 1,
+      "friendId": 6
     }
   ],
   "settings": [
@@ -30,11 +106,11 @@
       "Id": 1,
       "OwnerId": 1,
       "Settings": {
-        "TestFeature1": false,
-        "TestFeature2": 12,
-        "TestFeature3": "Test"
+        "TestFeature1": true,
+        "TestFeature2": true
       }
     }
   ],
-  "nests": []
+  "nests": [
+  ]
 }

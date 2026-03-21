@@ -1,17 +1,17 @@
 <div class="page">
-  <p>Dodaj <span class="accent">gniazdko!</span></p>
-  <form class="form-container" (ngSubmit)="onAddNest()">
+  <ion-icon class="header-icon" name="close-outline" (click)="closeDialog()"></ion-icon>
+  <div class="dialog-header">
+        <h2>Dołącz do <span class="accent">gniazdka</span> używając kodu!</h2>
+  </div>
+  <form class="form-container" [formGroup]="joinToNestForm" (ngSubmit)="onJoinToNest()">
 
-    <input type="text" placeholder="Nazwa gniazda" [(ngModel)]="nestName" name="nestName" required="">
-    <input id="fileInput" type="file" accept="image/*" (change)="onFileSelected($event)" hidden/>
-    <label for="fileInput" class="button clickable custom-file-button">
-      Wybierz obraz
-    </label>
-    @if (nestImage) {
-      <p>Wybrany <span class="accent">obraz:</span></p>
-      <img class="preview" [src]="previewImageData"/>
+    <input type="text" placeholder="Kod zapraszający" formControlName="nestJoinCode" name="nestJoinCode" required="">
+    <button class="button clickable" type="submit">Dołącz!</button>
+    @if (errorMessage()) {
+      <p class="error-message">{{ errorMessage() }}</p>
     }
-
-    <button class="button clickable" type="submit">Stwórz gniazdko</button>
   </form>
+  <p>Lub stwórz swoje własne <span class="accent">gniazdko!</span></p>
+  <button class="button clickable" (click)="openCreateNestDialog()">Stwórz gniazdko!</button>
+
 </div>

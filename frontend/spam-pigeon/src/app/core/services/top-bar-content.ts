@@ -4,7 +4,20 @@ import { Injectable, signal } from '@angular/core';
   providedIn: 'root'
 })
 export class TopBarContent {
-  
-  topBarMessage = signal<string>('Welcome to SpamPigeon!');
+
+  //TODO centralny system sterowania wiadmoscia na top barze
+
+  private _topBarMessage = signal("Witaj w SpamPigeon!");
+
+  readonly topBarMessage = this._topBarMessage.asReadonly();
+
+
+  updateTopBarMessage(newMessage : string) {
+    this._topBarMessage.set(newMessage);
+  }
+
+  setDefaultTopBarMessage() {
+    this._topBarMessage.set("Witaj w SpamPigeon!");
+  }
 
 }

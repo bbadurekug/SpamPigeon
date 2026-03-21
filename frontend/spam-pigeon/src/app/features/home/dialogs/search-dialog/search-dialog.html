@@ -1,0 +1,26 @@
+<div class="page">
+  <div class="dialog-header">
+        <h2>Wyszukaj <span class="accent">konwersację!</span></h2>
+        <ion-icon class="header-icon" name="close-outline" (click)="closeDialog()"></ion-icon>
+  </div>
+  <form [formGroup]="searchForm" class="form-container">
+    <input type="text" placeholder="Szukaj..." formControlName="searchValue" />
+    <div class="search-bar-items-container">
+      @for( item of searchResults() ; track item.type === 'friend' ? item.data.friendId : item.type === 'nest' ? item.data.id : item.data.id) {
+        <div class="search-bar-item" (click)="handleClick(item)">
+            <img class="search-bar-item-icon rounded"
+                [src]="getImage(item) | base64Image"
+                alt="Icon">
+
+            <div class="search-bar-item-name">
+              <p>{{ getName(item) }}</p>
+            </div>
+
+            <div class="search-bar-item-type">
+              {{ item.type === 'friend' ? 'Znajomy' : item.type === 'nest' ? 'Gniazdko' : 'Czat' }}
+            </div>
+          </div>
+        }
+    </div>
+  </form>
+</div>

@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { enviroment } from '../../../enviroments/enviroment';
-import { Observable, tap } from 'rxjs';
-import { HttpClient, HttpRequest, httpResource } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { HttpClient, httpResource } from '@angular/common/http';
 
 export interface ISettingsJSON {
   TestFeature1: boolean,
@@ -25,8 +25,8 @@ export class Settings {
 
   private http = inject(HttpClient)
 
-  getUserSettings(id: number): Observable<ISettings> {
-    return this.http.get<ISettings>(`${this.apiUrl}/users/${id}/settings`);
+  getUserSettings(id: Number | null): Observable<ISettings[]> {
+    return this.http.get<ISettings[]>(`${this.apiUrl}/users/${id}/settings`);
   }
 
   userSettingsResource = (id : number) => httpResource<ISettings>(

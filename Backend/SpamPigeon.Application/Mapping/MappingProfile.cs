@@ -1,8 +1,10 @@
 ﻿using AutoMapper;
 using SpamPigeon.Application.DTOs.Friendships;
+using SpamPigeon.Application.DTOs.Nests;
 using SpamPigeon.Application.DTOs.PrivateChats;
 using SpamPigeon.Application.DTOs.Users;
 using SpamPigeon.Application.Requests.Friendships;
+using SpamPigeon.Application.Requests.Nests;
 using SpamPigeon.Application.Requests.PrivateChats;
 using SpamPigeon.Application.Requests.Users;
 using SpamPigeon.Database.Models;
@@ -18,9 +20,9 @@ namespace SpamPigeon.Application.Mapping
     {
         public MappingProfile()
         {
-            CreateMap<CreateUserCommand, User>();
-            CreateMap<User, UserPreviewDTO>();
             CreateMap<User, UserDTO>();
+            CreateMap<CreateUserCommand, User>();
+            CreateMap<UpdateUserCommand, User>();
 
             CreateMap<FriendshipInvitation, FriendshipInvitationDTO>();
             CreateMap<Friendship, FriendshipDTO>();
@@ -31,6 +33,20 @@ namespace SpamPigeon.Application.Mapping
             CreateMap<InitPrivateChatMessageDTO, PrivateChatMessage>();
             CreateMap<CreatePrivateChatMessageCommand, PrivateChatMessage>();
             CreateMap<UpdatePrivateChatMessageCommand, PrivateChatMessage>();
+
+            CreateMap<Nest, NestPreviewDTO>();
+            CreateMap<Nest, NestDTO>();
+            CreateMap<NestUser, NestUserPreviewDTO>();
+            CreateMap<NestUser, NestUserDTO>();
+            CreateMap<NestTextChannel, NestTextChannelDTO>();
+            CreateMap<NestTextChannel, NestTextChannelPreviewDTO>();
+            CreateMap<NestTextChannelMessage, NestTextChannelMessageDTO>();
+            CreateMap<CreateNestCommand, Nest>();
+            CreateMap<UpdateNestCommand, Nest>();
+            CreateMap<CreateNestTextChannelCommand, NestTextChannel>();
+            CreateMap<UpdateNestTextChannelCommand, NestTextChannel>();
+            CreateMap<CreateNestTextChannelMessageCommand, NestTextChannelMessage>();
+            CreateMap<UpdateNestTextChannelMessageCommand, NestTextChannelMessage>();
         }
     }
 }

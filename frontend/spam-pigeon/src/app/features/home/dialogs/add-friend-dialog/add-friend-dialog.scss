@@ -1,0 +1,36 @@
+@use 'forms' as *;
+@use 'variables' as *;
+
+.page {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  gap: 3vh;
+  height: 25vh;
+  background-color: $color-surface;
+  padding: 0.7rem;
+  border-radius: 10px;
+}
+
+::ng-deep .mat-mdc-dialog-container,
+::ng-deep .mat-mdc-dialog-surface {
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+}
+
+.custom-file-button {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background-color: $color-surface;
+  border: 3px solid $color-accent;
+}
+
+.preview {
+  box-sizing: border-box;
+  width: clamp(50px, 3.45vw, 60px);
+  height: clamp(50px, 3.45vw, 60px);
+  border-radius: 10px;
+}

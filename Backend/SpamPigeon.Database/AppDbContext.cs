@@ -10,12 +10,15 @@ namespace SpamPigeon.Database
 {
     public class AppDbContext : DbContext, IAppDbContext
     {
-        public DbSet<Test> Tests { get; set; }
         public DbSet<User> Users { get; set; }
         public DbSet<Friendship> Friendships { get; set; }
         public DbSet<FriendshipInvitation> FriendshipInvitations { get; set; }
         public DbSet<PrivateChat> PrivateChats { get; set; }
         public DbSet<PrivateChatMessage> PrivateChatMessages { get; set; }
+        public DbSet<Nest> Nests { get; set; }
+        public DbSet<NestUser> NestUsers { get; set; }
+        public DbSet<NestTextChannel> NestTextChannels { get; set; }
+        public DbSet<NestTextChannelMessage> NestTextChannelMessages { get; set; }
 
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) 
         { 
@@ -87,6 +90,50 @@ namespace SpamPigeon.Database
                 .HasOne<PrivateChatMessage>()
                 .WithMany()
                 .HasForeignKey(pcm => pcm.ReplyToMessageId)
+                .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<Nest>()
+                .HasOne<User>()
+                .WithMany()
+                .HasForeignKey(n => n.OwnerId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Nest>()
+                .HasMany(n => n.TextChannels)
+                .WithOne()
+                .HasForeignKey(tc => tc.NestId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<NestUser>().HasKey(nu => new { nu.NestId, nu.UserId });
+
+            modelBuilder.Entity<NestUser>()
+                .HasOne<User>()
+                .WithMany()
+                .HasForeignKey(nu => nu.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<NestUser>()
+                .HasOne<Nest>()
+                .WithMany(n => n.Members)
+                .HasForeignKey(nu => nu.NestId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<NestTextChannel>()
+                .HasMany(c => c.Messages)
+                .WithOne()
+                .HasForeignKey(m => m.ChannelId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<NestTextChannelMessage>()
+                .HasOne<User>()                      
+                .WithMany()
+                .HasForeignKey(m => m.AuthorId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<NestTextChannelMessage>()
+                .HasOne<NestTextChannelMessage>()      
+                .WithMany()
+                .HasForeignKey(m => m.ReplyToMessageId)
                 .OnDelete(DeleteBehavior.SetNull);
         }
     }

@@ -32,7 +32,7 @@ namespace SpamPigeon.Application.Requests.Users
             RuleFor(x => x.Nick)
                 .NotEmpty()
                 .MustAsync(async (nick, _) => await dbContext.Users.AllAsync(u => u.Nick != nick))
-                .WithMessage("Pole '{PropertyName}' musi być unikalnym i niepustym tekstem")
+                .WithMessage("Property '{PropertyName}' must be unique and non-empty text")
                 .WithErrorCode("USER_JUST_EXISTS");
 
             RuleFor(x => x.Email).EmailAddress();
@@ -62,8 +62,10 @@ namespace SpamPigeon.Application.Requests.Users
         {
             var user = _mapper.Map<User>(request);
             user.PasswordHash = _passwordHasher.HashPassword(user, request.Password);
+
             await _dbContext.Users.AddAsync(user);
             await _dbContext.SaveChangesAsync();
+
             return user.Id;
         }
     }
