@@ -8,6 +8,7 @@ export interface ChatUser {
   id: number;
   nick: string;
   displayedName: string;
+  bio?: string;
   imageData: string;
 }
 

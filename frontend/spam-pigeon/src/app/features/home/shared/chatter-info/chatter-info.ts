@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
 import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
-import { User } from '../../../../core/services/user';
+import { ChatUser } from '../message-chat-history/message-chat-history';
 
 @Component({
   selector: 'app-chatter-info',
@@ -11,6 +11,6 @@ import { User } from '../../../../core/services/user';
 export class ChatterInfo {
 
   public chatterInfoStatus = input.required<boolean>();
-  public chatter = input.required<User | undefined>();
+  public chatter = input.required<ChatUser | undefined>();
 
 }
