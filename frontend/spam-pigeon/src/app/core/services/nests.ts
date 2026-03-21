@@ -9,7 +9,7 @@ import { ModifyNestPayload } from '../../features/home/dialogs/settings-nest-dia
 
 export interface NestUser {
   nestId: number;
-  userId: number;
+  id: number;
   joinedAt: string;
 }
 

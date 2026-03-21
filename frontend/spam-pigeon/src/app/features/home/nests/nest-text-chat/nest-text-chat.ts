@@ -84,9 +84,7 @@ export class NestTextChat {
 
     return [...allMessages]
       .sort((a, b) => {
-        const dateA = new Date(a.createdAt).getTime();
-        const dateB = new Date(b.createdAt).getTime();
-        return dateA - dateB;
+        return a.createdAt.localeCompare(b.createdAt);
       });
   });
 
@@ -97,7 +95,7 @@ export class NestTextChat {
   nestMembersMap = computed<Map<number, NestUserViewModel>>(() => {
     const nestUsersList = this.nestResource.value()?.members;
 
-    return new Map(nestUsersList?.map(nestUser => [nestUser.userId, nestUser]));
+    return new Map(nestUsersList?.map(nestUser => [nestUser.id, nestUser]));
   });
 
   replyingToUser = computed<NestUserViewModel | undefined>(() => {

@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, ElementRef, inject, viewChild } from '@angular/core';
 import { MAT_DIALOG_DATA, MatDialog } from '@angular/material/dialog';
 import { IonIcon } from "@ionic/angular/standalone";
 
@@ -10,9 +10,15 @@ import { IonIcon } from "@ionic/angular/standalone";
 })
 export class MessageDeletionConfirmationDialog {
 
+  private actions = viewChild<ElementRef>('actions');
+
   private dialog = inject(MatDialog);
   
   protected deleteMessage = inject(MAT_DIALOG_DATA);
+
+  constructor() {
+    this.actions()?.nativeElement.focus();
+  }
 
   protected confirmDeletion() : void {
     this.deleteMessage();

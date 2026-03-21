@@ -7,43 +7,19 @@
                 [actions]="topBarActions">
             </app-chat-top-bar>
         </div>
-        <div class="message-chat-history" #messageChatHistory>
-            
-            <app-initial-message-private-chat class="message-initial"
+        <app-message-chat-history class="message-chat-history"
+            [messages]="messages()"
+            [chatUsersMap]="chatUsersMap()"
+            [localUserId]="localUserId"
+            [(editingMessageId)]="editingMessageId"
+            [(replyingToMessageId)]="replyingToMessageId"
+            (messageEditedOutput)="updateMessage($event)"
+            (deleteMessageOutput)="deleteMessage($event)"
+            >
+            <app-initial-message-private-chat initial-message class="message-initial"
                 [chatter]="chatter()">
             </app-initial-message-private-chat>
-
-            
-            @for (message of messages(); track message.id) {
-
-                @if (shouldSeparate(message.id)){
-                    <div class="message-separator">
-                        <div class="message-separator-text">
-                            {{ message.createdAt | date: 'dd.MM.yyyy' }}
-                        </div>
-                    </div>
-                }
-                
-                <!--TODO refactor tego localUser-->
-
-                <app-single-message #message [id]="message.id" class="message-single"
-                    [message]="message"
-                    [author]="chatUsers().get(message.authorId)"
-                    [replyingToMessage]="getReplyingToMessage(message)"
-                    [replyingToMessageAuthor]="getReplyingToMessageAuthor(message)"
-                    [localUser]="chatUsers().get(message.authorId)?.id === localUserId ? true : false"
-                    [isRepeating]="shouldRepeat(message.id)"
-                    [(highlightedMessageId)]="highlightedMessageId"
-                    [(editingMessageId)]="editingMessageId"
-                    [(replyingToMessageId)]="replyingToMessageId"
-                    (messageEditedOutput)="updateMessage($event)"
-                    (deleteMessageOutput)="deleteMessage($event)"
-                    (scrollToMessageOutput)="scrollToMessage($event)">
-                </app-single-message>
-                
-            }
-
-        </div>
+        </app-message-chat-history>
 
         <app-message-send-bar class="message-send-bar"
             [(replyingToMessageId)]="replyingToMessageId"

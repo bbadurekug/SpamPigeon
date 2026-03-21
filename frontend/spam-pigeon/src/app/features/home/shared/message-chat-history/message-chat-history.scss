@@ -1,0 +1,41 @@
+@use 'variables' as *;
+
+* {
+    box-sizing: border-box;
+}
+
+.message-chat-history {
+    width: 100%;
+    height: 100%;
+
+    overflow-y: scroll;
+
+    background-color: $color-background-secondary;
+
+    padding: 5px;
+
+    scrollbar-color: transparent transparent;
+}
+
+.message-chat-history:hover {
+    scrollbar-color: $color-primary transparent;
+}
+
+.message-separator {
+    width: 100%;
+    height: fit-content;
+    padding: 5px;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.message-separator-text {
+    font-weight: 200;
+    font-size: x-small;
+
+    color: $color-secondary;
+
+    padding: 3px;
+}

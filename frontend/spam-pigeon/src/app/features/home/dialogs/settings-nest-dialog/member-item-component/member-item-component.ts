@@ -26,7 +26,7 @@ export class MemberItemComponent {
   }
 
   onDeleteMemberClick() {
-    this.deleteMember.emit(this.member.userId);
+    this.deleteMember.emit(this.member.id);
     this.optsOverlayOpen = false;
   }
 }

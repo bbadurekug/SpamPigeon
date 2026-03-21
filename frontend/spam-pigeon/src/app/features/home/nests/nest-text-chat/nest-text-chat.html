@@ -21,14 +21,12 @@
                     </div>
                 }
 
-                <!--TODO refactor tego localUser-->
-
                 <app-single-message #message class="message-single"
                     [message]="message"
                     [author]="nestMembersMap().get(message.authorId)"
                     [replyingToMessage]="getReplyingToMessage(message)"
                     [replyingToMessageAuthor]="getReplyingToMessageAuthor(message)"
-                    [localUser]="nestMembersMap().get(message.authorId)?.userId === localUserId ? true : false"
+                    [localUser]="nestMembersMap().get(message.authorId)?.id === localUserId"
                     [isRepeating]="shouldRepeat(message.id)"
                     [(highlightedMessageId)]="highlightedMessageId"
                     [(editingMessageId)]="editingMessageId"

@@ -3,7 +3,7 @@
         <p>Czy jesteś pewien, że chcesz usunąć swoją wiadomość?</p>
         <p class="message-warning">Usuniętych wiadomości nie można przywrócić.</p>
     </div>
-    <div class="actions">
+    <div class="actions" #actions tabindex="0" (keydown.enter)="confirmDeletion()">
         <div class="actions-action action-delete" (click)="confirmDeletion()">
             <p>Usuwamy</p>
             <ion-icon class="actions-action-icon" name="trash"></ion-icon>

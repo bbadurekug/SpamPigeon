@@ -34,7 +34,7 @@ export class InitialMessagePrivateChat {
     if (!nests) return [];
 
     return nests.filter(nest =>
-      nest.members.some(member => member.userId == this.chatter()?.id)
+      nest.members.some(member => member.id == this.chatter()?.id)
     );
   });
 

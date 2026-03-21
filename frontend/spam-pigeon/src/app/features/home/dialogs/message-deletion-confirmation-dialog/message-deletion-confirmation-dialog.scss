@@ -42,6 +42,10 @@
     justify-content: center;
     
     gap: 10px;
+
+    &:focus {
+        outline: none;
+    }
 }
 
 .actions-action {
