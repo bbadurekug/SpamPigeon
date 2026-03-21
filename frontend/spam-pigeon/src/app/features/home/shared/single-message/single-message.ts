@@ -1,13 +1,10 @@
-import { Component, computed, effect, inject, input, model, output } from '@angular/core';
-import { PrivateChatMessage } from '../../../../core/services/private-chat-service';
+import { Component, computed, effect, ElementRef, inject, input, model, output, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { IonIcon } from '@ionic/angular/standalone';
 import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
-import { User } from '../../../../core/services/user';
 import { FormControl, FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MessageDeletionConfirmationDialog } from '../../dialogs/message-deletion-confirmation-dialog/message-deletion-confirmation-dialog';
-import { NestUserViewModel } from '../../../../core/services/nests';
 import { ChatMessage, ChatUser } from '../message-chat-history/message-chat-history';
 
 @Component({
@@ -18,6 +15,7 @@ import { ChatMessage, ChatUser } from '../message-chat-history/message-chat-hist
 })
 export class SingleMessage {
 
+  private messageEdit = viewChild<ElementRef>('messageEdit');
   private matDialog = inject(MatDialog);
 
   protected messageEditInput = new FormControl();
@@ -82,6 +80,9 @@ export class SingleMessage {
 
   protected setEditingMessage() : void {
     this.editingMessageId.set(this.message().id);
+    setTimeout(() => {
+      this.messageEdit()?.nativeElement.focus();
+    }, 0);
   }
 
   protected openDeletionConfirmationDialog() : void {

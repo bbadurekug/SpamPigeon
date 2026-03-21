@@ -6,7 +6,7 @@ import { NestsEventsService } from '../../../../core/services/events/nests-event
 import { TopBarContent } from '../../../../core/services/top-bar-content';
 import { HomeScreen } from '../../../../core/services/home-screen';
 import { PrivateChatMessageEvents } from '../../../../core/services/events/private-chat-message-events';
-import { User } from '../../../../core/services/user';
+import { ChatUser } from '../message-chat-history/message-chat-history';
 
 @Component({
   selector: 'app-initial-message-private-chat',
@@ -23,7 +23,7 @@ export class InitialMessagePrivateChat {
   private privateChatMessageEventsService = inject(PrivateChatMessageEvents);
   private topBarContentService = inject(TopBarContent);
 
-  public chatter = input.required<User | undefined>();
+  public chatter = input.required<ChatUser | undefined>();
 
   protected localUserNestsResource = this.nestService.nestsResource;
 
@@ -34,7 +34,7 @@ export class InitialMessagePrivateChat {
     if (!nests) return [];
 
     return nests.filter(nest =>
-      nest.members.some(member => member.id == this.chatter()?.id)
+      nest.members.some(member => member.userId == this.chatter()?.id)
     );
   });
 

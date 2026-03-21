@@ -1,13 +1,13 @@
 import { Component, computed, inject, model } from '@angular/core';
 import { PrivateChatMessage, PrivateChatService } from '../../../../core/services/private-chat-service';
-import { User, UserService } from '../../../../core/services/user';
+import { UserService } from '../../../../core/services/user';
 import { Auth } from '../../../../core/services/auth';
 import { InitialMessagePrivateChat } from "../../shared/initial-message-private-chat/initial-message-private-chat";
 import { ChatterInfo } from "../../shared/chatter-info/chatter-info";
 import { ChatTopBar, ChatTopBarAction } from "../../shared/chat-top-bar/chat-top-bar";
 import { MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
 import { PrivateChatMessageEvents } from '../../../../core/services/events/private-chat-message-events';
-import { MessageChatHistory } from "../../shared/message-chat-history/message-chat-history";
+import { ChatUser, MessageChatHistory } from "../../shared/message-chat-history/message-chat-history";
 
 @Component({
   selector: 'app-private-chat',
@@ -41,7 +41,7 @@ export class PrivateChat {
     }
   ];
 
-  changeChatterInfoStatus() : void {
+  protected changeChatterInfoStatus() : void {
     this.chatterInfoStatus.update(status => !status);
   }
 
@@ -67,7 +67,7 @@ export class PrivateChat {
       });
   });
 
-  protected chatUsersMap = computed<Map<number, User>>(() => {
+  protected chatUsersMap = computed<Map<number, ChatUser>>(() => {
     if(!this.user1Resource && !this.user2Resource) return new Map();
 
     const users = [this.user1Resource.value(), this.user2Resource.value()]
@@ -75,14 +75,14 @@ export class PrivateChat {
     return new Map(users?.map(user => [user?.id, user]));
   });
 
-  protected chatter = computed<User | undefined>(() => {
+  protected chatter = computed<ChatUser | undefined>(() => {
     const chatterId = Array.from(this.chatUsersMap().keys()).find(k => k !== this.localUserId);
     if (!chatterId) return undefined;
     
     return this.chatUsersMap().get(chatterId);
   });
 
-  protected replyingToUser = computed<User | undefined>(() => {
+  protected replyingToUser = computed<ChatUser | undefined>(() => {
     const messageId = this.replyingToMessageId();
     if (!messageId) return undefined;
     
@@ -90,7 +90,7 @@ export class PrivateChat {
     return authorId ? this.chatUsersMap().get(authorId) : undefined;
   });
 
-  sendMessage(content : string) : void {
+  protected sendMessage(content : string) : void {
     if (!content) return;
 
     const mode = this.chatMode();
@@ -110,7 +110,7 @@ export class PrivateChat {
     }
   }
 
-  updateMessage(content : string) : void {
+  protected updateMessage(content : string) : void {
     const editedMessage = this.messages().find(m => m.id === this.editingMessageId());
 
     if(content.trim() != '' && editedMessage && content.trim() != editedMessage?.content){
@@ -119,7 +119,7 @@ export class PrivateChat {
     }
   }
 
-  deleteMessage(id : number) : void {
+  protected deleteMessage(id : number) : void {
     this.privateChatService.deletePrivateChatMessage(id).subscribe();
   }
 }

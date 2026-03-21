@@ -1,8 +1,9 @@
 import { Component, inject, input } from '@angular/core';
-import { NestUserViewModel } from '../../../../core/services/nests';
 import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
 import { PrivateChatService } from '../../../../core/services/private-chat-service';
 import { Auth } from '../../../../core/services/auth';
+import { ChatUser } from '../message-chat-history/message-chat-history';
+import { NestUserViewModel } from '../../../../core/services/nests';
 
 @Component({
   selector: 'app-nest-members-info',

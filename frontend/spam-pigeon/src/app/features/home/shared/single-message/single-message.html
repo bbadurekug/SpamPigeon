@@ -44,7 +44,7 @@
                 }
                 @if (editingMessageId() === message().id) {
                     <form class="message-single-edit" (ngSubmit)="notifyMessageEdited()" (keydown.esc)="closeEdit()">
-                        <input [(ngModel)]="editedMessageContent" name="editedMessageContent" class="message-single-edit-content" aria-label="Edytuj treść wiadomości">
+                        <input #messageEdit [(ngModel)]="editedMessageContent" name="editedMessageContent" class="message-single-edit-content" aria-label="Edytuj treść wiadomości">
                     </form>
                 } @else {
                     <div class="message-single-content-message">

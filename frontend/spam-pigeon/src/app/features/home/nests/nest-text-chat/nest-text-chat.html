@@ -6,37 +6,19 @@
             [name]="textChannelName()">
         </app-chat-top-bar>
 
-        <div class="message-chat-history" #messageChatHistory>
-            <app-initial-message-nest-text-chat class="message-initial"
+        <app-message-chat-history class="message-chat-history"
+            [messages]="messages()"
+            [chatUsersMap]="nestMembersMap()"
+            [localUserId]="localUserId"
+            [(editingMessageId)]="editingMessageId"
+            [(replyingToMessageId)]="replyingToMessageId"
+            (messageEditedOutput)="updateMessage($event)"
+            (deleteMessageOutput)="deleteMessage($event)"
+            >
+            <app-initial-message-nest-text-chat initial-message class="message-initial"
                 [textChannelName]="textChannelName()">
             </app-initial-message-nest-text-chat>
-
-            @for (message of messages(); track message.id) {
-
-                @if (shouldSeparate(message.id)){
-                    <div class="message-separator">
-                        <div class="message-separator-text">
-                            {{ message.createdAt | date: 'dd.MM.yyyy' }}
-                        </div>
-                    </div>
-                }
-
-                <app-single-message #message class="message-single"
-                    [message]="message"
-                    [author]="nestMembersMap().get(message.authorId)"
-                    [replyingToMessage]="getReplyingToMessage(message)"
-                    [replyingToMessageAuthor]="getReplyingToMessageAuthor(message)"
-                    [localUser]="nestMembersMap().get(message.authorId)?.id === localUserId"
-                    [isRepeating]="shouldRepeat(message.id)"
-                    [(highlightedMessageId)]="highlightedMessageId"
-                    [(editingMessageId)]="editingMessageId"
-                    [(replyingToMessageId)]="replyingToMessageId"
-                    (messageEditedOutput)="updateMessage($event)"
-                    (deleteMessageOutput)="deleteMessage($event)">
-                </app-single-message>
-            }
-
-        </div>
+        </app-message-chat-history>
 
         <app-message-send-bar class="message-send-bar"
             [replyingToUser]="replyingToUser()"
