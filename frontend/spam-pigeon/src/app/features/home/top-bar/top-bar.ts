@@ -1,37 +1,26 @@
-import { Component, inject, OnDestroy, OnInit } from '@angular/core';
-<<<<<<< HEAD
-=======
+import { Component, inject } from '@angular/core';
 import { OverlayModule } from '@angular/cdk/overlay';
 import { MatDialog } from '@angular/material/dialog'
->>>>>>> d4508d9a054e13abc4e29dc75ed9e0b5df253ed7
 import { TopBarContent } from '../../../core/services/top-bar-content';
-import { Subscription } from 'rxjs';
 import { AddFriendDialog } from '../dialogs/add-friend-dialog/add-friend-dialog';
 import { InboxOverlay } from '../overlays/inbox-overlay/inbox-overlay';
 import { IonIcon } from "@ionic/angular/standalone";
+import { Base64ImagePipe } from '../../../shared/pipes/base64-image-pipe';
 
 @Component({
   selector: 'app-top-bar',
-  imports: [IonIcon, InboxOverlay, OverlayModule],
+  imports: [IonIcon, InboxOverlay, OverlayModule, Base64ImagePipe],
   templateUrl: './top-bar.html',
   styleUrl: './top-bar.scss'
 })
-<<<<<<< HEAD
-export class TopBar implements OnInit{
-
-  private topBarContent = inject(TopBarContent);
-
-  protected message : string = '';
-
-  ngOnInit() {
-    this.message = this.topBarContent.topBarMessage();
-=======
 export class TopBar {
 
   private topBarContent = inject(TopBarContent);
   private matDialog = inject(MatDialog);
 
   protected topBarMessage = this.topBarContent.topBarMessage;
+  protected topBarImage = this.topBarContent.topBarImage;
+
   inboxOverlayOpen = false;
 
 
@@ -45,7 +34,6 @@ export class TopBar {
 
   closeInboxOverlay() {
     this.inboxOverlayOpen = false;
->>>>>>> d4508d9a054e13abc4e29dc75ed9e0b5df253ed7
   }
 
 }

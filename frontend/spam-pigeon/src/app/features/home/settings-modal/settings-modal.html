@@ -4,16 +4,6 @@
         <ion-icon class="settings-modal-header-icon" name="close-outline" (click)="closeDialog()"></ion-icon>
     </div>
     <div class="settings-modal-content">
-<<<<<<< HEAD
-        @for (setting of settingsData()?.Settings | keyvalue; track setting.key){
-            <label for="testFeature2">
-                {{ setting.key }}:
-                <input [(ngModel)]="setting.value" id="testFeature2" name="testFeature2" type="checkbox"/>
-            </label>
-        } @empty {
-            <p>No settings to show!</p>
-        }
-=======
         <form class="form-container" [formGroup]="form" (ngSubmit)="onModifyUser()">
           <label>Wyświetlana nazwa</label>
           <input type="text" placeholder="Wyświetlana nazwa" formControlName="displayedName" required="">
@@ -60,7 +50,6 @@
               <div class="user-info-bio-box-body">{{ form.get('bio')?.value }}</div>
         </div>
       </div>
->>>>>>> d4508d9a054e13abc4e29dc75ed9e0b5df253ed7
     </div>
     </div>
 
