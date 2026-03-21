@@ -4,6 +4,12 @@
     box-sizing: border-box;
 }
 
+@keyframes highlight-pulse {
+    0% { background-color: transparent}
+    50% { background-color: $color-accent;}
+    100% { background-color: transparent}
+}
+
 .message-single {
     display: flex;
     flex-direction: column;
@@ -19,12 +25,19 @@
 
     border-radius: 5px;
 
+    will-change: background-color, transform;
+    backface-visibility: hidden;
+
     &.replying {
         background-color: $color-accent;
     }
 
     &.repeating {
         margin: 0px;
+    }
+
+    &.highlighted {
+        animation: highlight-pulse 3s ease-out;
     }
 }
 

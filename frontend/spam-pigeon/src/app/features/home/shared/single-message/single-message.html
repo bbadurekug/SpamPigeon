@@ -1,8 +1,8 @@
 <!--TODO dodac podswietlenie po kliknieciu na wiadomosc na ktora sie odpowiada-->
-<!--TODO zrobic tak zeby wiadomosci utzymywaly swoje formatownie-->
+<!--TODO (na przyszlosc) zintergrowac jakas biblioteke Markdown, zeby bylo formatowanie HTML wiadomosci-->
 
 <div class="message-single-container">
-    <div class="message-single" [class.replying]="isReplying()" [class.repeating]="isRepeating()">
+    <div class="message-single" [class.replying]="isReplying()" [class.repeating]="isRepeating()" [class.highlighted]="isHighlighted()">
         @if (replyingToMessage()) {
             <div class="message-single-reply">
                 <div class="message-single-reply-side">
@@ -31,7 +31,7 @@
                 @if (!isRepeating()) {
                     <div class="message-single-content-info">
                         <div class="message-single-content-name">
-                            @if ( !message().authorId) {
+                            @if (!message().authorId) {
                                 Usunięty użytkownik
                             }
                             @else {

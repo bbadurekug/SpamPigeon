@@ -27,6 +27,7 @@ export class SingleMessage {
   public replyingToMessageAuthor = input.required<User | NestUserViewModel | undefined>();
   public localUser = input.required<boolean>();
   public isRepeating = input.required<boolean>();
+  public highlightedMessageId = model.required<number | null>();
   public editingMessageId = model.required<number | null>();
   public replyingToMessageId = model.required<number | null>();
 
@@ -42,11 +43,27 @@ export class SingleMessage {
 
       this.editedMessageContent.set(messageContent);
       this.messageEditInput.setValue(messageContent, { emitEvent: false });
-    })
+    });
+
+    effect(() => {
+      const isHighlighted = this.isHighlighted();
+
+      if (isHighlighted) this.endHighlight();
+    });
+  }
+
+  private endHighlight() : void {
+    setTimeout(() => {
+      if (this.isHighlighted()) this.highlightedMessageId.set(null);
+    }, 3000)
   }
 
   protected isReplying = computed<boolean>(() => {
     return this.replyingToMessageId() === this.message().id ? true : false;
+  });
+
+  protected isHighlighted = computed<boolean>(() => {
+    return this.highlightedMessageId() === this.message().id ? true : false;
   });
 
   protected notifyMessageEdited() : void {

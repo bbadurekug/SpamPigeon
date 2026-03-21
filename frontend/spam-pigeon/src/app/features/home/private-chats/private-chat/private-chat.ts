@@ -69,18 +69,41 @@ export class PrivateChat {
 
   protected scrollToMessage(id: number) : void {
     const targetDiv = this.messageList()
-      .find(div => div.nativeElement.getAttribute('id') == id);
+      .find(div => div.nativeElement.getAttribute('id') == id)?.nativeElement;
 
     if (!targetDiv) return;
 
-    targetDiv.nativeElement.scrollIntoView({
+    const scrolledDiv = this.messageChatHistory()?.nativeElement;
+
+    if (this.isVisible(scrolledDiv, targetDiv)) {
+      this.highlightedMessageId.set(id);
+      return;
+    }
+
+    scrolledDiv.addEventListener('scrollend', () => {
+      this.highlightedMessageId.set(id);
+    }, { once: true });
+
+    targetDiv.scrollIntoView({
       behavior: 'smooth',
       block: 'center'
     });
   }
 
+  private isVisible(container: HTMLElement, item: HTMLElement) : boolean {
+    const containerRect = container.getBoundingClientRect();
+    const itemRect = item.getBoundingClientRect();
+
+    if (itemRect.bottom > containerRect.top &&
+      itemRect.top < containerRect.bottom)
+      return true;
+
+    return false;
+  }
+
   protected editingMessageId = model<number | null>(null);
   protected replyingToMessageId = model<number | null>(null);
+  protected highlightedMessageId = model<number | null>(null);
   protected isReplying = model<boolean>(false);
   protected chatterInfoStatus = model<boolean>(true);
 

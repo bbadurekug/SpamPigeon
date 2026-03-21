@@ -21,7 +21,7 @@ import { NestTextChatMessageEvents } from '../../../../core/services/events/nest
 export class NestTextChat {
 
   private messageChatHistory = viewChild<ElementRef>('messageChatHistory');
-  private messageList = viewChildren('message');
+  private messageList = viewChildren('message', { read: ElementRef });
 
   private nestTextChatService = inject(NestTextChatService);
   private nestEventsService = inject(NestsEventsService);
@@ -44,6 +44,7 @@ export class NestTextChat {
   protected localUserId = this.authService.getUserId();
   protected replyingToMessageId = model<number | null>(null);
   protected editingMessageId = model<number | null>(null);
+  protected highlightedMessageId = model<number | null>(null);
   protected membersListStatus = model<boolean>(true);
   protected nestResource = this.nestsService.nestResource;
 
@@ -62,6 +63,20 @@ export class NestTextChat {
     div.scrollTo({
       top: div.scrollHeight
     });
+  }
+
+  protected scrollToMessage(id: number) : void {
+    const targetDiv = this.messageList()
+      .find(div => div.nativeElement.getAttribute('id') == id);
+
+    if (!targetDiv) return;
+
+    targetDiv.nativeElement.scrollIntoView({
+      behavior: 'smooth',
+      block: 'center'
+    });
+
+    this.highlightedMessageId.set(id);
   }
 
   messages = computed<NestTextChatMessage[]>(() => {

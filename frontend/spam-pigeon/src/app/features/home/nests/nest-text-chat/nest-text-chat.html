@@ -30,6 +30,7 @@
                     [replyingToMessageAuthor]="getReplyingToMessageAuthor(message)"
                     [localUser]="nestMembersMap().get(message.authorId)?.userId === localUserId ? true : false"
                     [isRepeating]="shouldRepeat(message.id)"
+                    [(highlightedMessageId)]="highlightedMessageId"
                     [(editingMessageId)]="editingMessageId"
                     [(replyingToMessageId)]="replyingToMessageId"
                     (messageEditedOutput)="updateMessage($event)"
