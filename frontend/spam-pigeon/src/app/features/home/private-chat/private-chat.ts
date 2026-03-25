@@ -7,6 +7,7 @@ import { Auth } from '../../../core/services/auth';
 import { FormsModule } from '@angular/forms';
 import { Nests } from '../../../core/services/nests';
 import { Base64ImagePipe } from "../../../shared/pipes/base64-image-pipe";
+import { HomeOverview } from '../../../core/services/home-overview';
 
 @Component({
   selector: 'app-private-chat',
@@ -32,6 +33,7 @@ export class PrivateChat {
   private userService = inject(UserService);
   private authService = inject(Auth);
   private nestService = inject(Nests)
+  private homeOverview = inject(HomeOverview);
 
 
   constructor() {
@@ -260,5 +262,9 @@ export class PrivateChat {
 
   hasCommonNests() : boolean {
     return this.commonNests().length == 0 ? false : true;
+  }
+
+  onCallChatter() {
+    this.homeOverview.activeOverviewScreen.set('voice-chat');
   }
 }

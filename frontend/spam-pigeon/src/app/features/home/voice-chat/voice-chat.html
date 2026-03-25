@@ -1,0 +1,31 @@
+<div class="nest-voice-chat-container">
+    <div class="voice-screen-container">
+        <div class="voice-chat-members-container">
+            <div class="voice-chat-member-box">
+                <div class="member-info-container">
+                    <img class="member-info-picture" [src]="null | base64Image" alt="User Image"/>
+                    <div class="member-name">TestName</div>
+                </div>
+            </div>
+            <div class="voice-chat-member-box">
+                <div class="member-info-container">
+                    <video #remoteVideo autoplay playsinline></video>
+                </div>
+            </div>
+        </div>
+        <div class="voice-chat-bottom-bar">
+                <div class="voice-chat-options-container">
+                    <div class="voice-chat-option-container">
+                        <ion-icon class="voice-chat-option-icon" name="mic"></ion-icon>
+                    </div>
+                    <div class="voice-chat-option-container">
+                        <ion-icon class="voice-chat-option-icon" name="headset"></ion-icon>
+                    </div>
+                    <div class="voice-chat-option-container voice-chat-end-call">
+                        <ion-icon class="voice-chat-option-icon" name="call"></ion-icon>
+                    </div>
+                    <button (click)="call()">Zadzwon</button>
+                </div>
+            </div>
+    </div>
+</div>
