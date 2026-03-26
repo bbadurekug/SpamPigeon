@@ -85,9 +85,16 @@ namespace SpamPigeon.Application.Requests.PrivateChats
                     RuleFor(x => x.Content).NotEmpty();
 
                     RuleForEach(x => x.Files)
-                        .MustAsync(async (command, file, _) => file.Id is null || await dbContext.PrivateChatMessageFiles.AnyAsync(dbFile => dbFile.Id == file.Id && dbFile.MessageId == command.Id))
-                        .Must(file => !string.IsNullOrWhiteSpace(file.FileData))
-                        .WithMessage("Invalid file message");
+                        .Must(file => file != null)
+                        .WithMessage("File cannot be null")
+                        .DependentRules(() =>
+                        {
+                            RuleForEach(x => x.Files)
+                                .Must(file => file.Id != null || !string.IsNullOrWhiteSpace(file.FileData))
+                                    .WithMessage("Invalid message file")
+                                .MustAsync(async (command, file, _) => file.Id is null || await dbContext.PrivateChatMessageFiles.AnyAsync(dbFile => dbFile.Id == file.Id && dbFile.MessageId == command.Id))
+                                    .WithMessage("File does not exist or access denied");
+                        });
                 });
         }
     }
@@ -111,9 +118,9 @@ namespace SpamPigeon.Application.Requests.PrivateChats
         {
             var message = await _dbContext.PrivateChatMessages.Include(x => x.Files).FirstOrDefaultAsync(x => x.Id == request.Id);
 
-            var newFiles = request.Files.Where(x => x.Id is null).ToList();
-            var dbFilesToRemove = message.Files.Where(x => !request.Files.Any(y => y.Id == x.Id)).ToList();
-            //var dbFilesToUpdate = message.Files.Where(x => request.Files.Any(y => y.Id == x.Id)).ToList();
+            var newFiles = request.Files?.Where(x => x.Id is null)?.ToList() ?? new List<UpdatePrivateChatMessageFileDto>();
+            var dbFilesToRemove = message.Files.Where(x => request.Files is null || !request.Files.Any(y => y.Id == x.Id)).ToList();
+            //var dbFilesToUpdate = message.Files.Where(x => request.Files != null && request.Files.Any(y => y.Id == x.Id)).ToList();
 
             var client = _httpClientFactory.CreateClient();
 

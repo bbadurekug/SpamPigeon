@@ -33,7 +33,8 @@ namespace SpamPigeon.Application.Mapping
             CreateMap<PrivateChatMessageFile, PrivateChatMessageFileDTO>();
             CreateMap<InitPrivateChatMessageDTO, PrivateChatMessage>();
             CreateMap<CreatePrivateChatMessageCommand, PrivateChatMessage>();
-            CreateMap<UpdatePrivateChatMessageCommand, PrivateChatMessage>();
+            CreateMap<UpdatePrivateChatMessageCommand, PrivateChatMessage>()
+                .ForMember(dest => dest.Files, opt => opt.Ignore());
 
             CreateMap<Nest, NestPreviewDTO>();
             CreateMap<Nest, NestDTO>();
