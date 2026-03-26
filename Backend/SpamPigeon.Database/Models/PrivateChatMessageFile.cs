@@ -12,6 +12,5 @@ namespace SpamPigeon.Database.Models
         public long MessageId { get; set; }
         public string FilePath { get; set; }
         public DateTime CreatedAt { get; set; }
-        public DateTime? EditedAt { get; set; }
     }
 }

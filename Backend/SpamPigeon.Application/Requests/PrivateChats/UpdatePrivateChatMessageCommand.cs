@@ -203,7 +203,7 @@ namespace SpamPigeon.Application.Requests.PrivateChats
             //        if (!updateFileResponse.IsSuccessStatusCode)
             //            throw new Exception("[API LOG] Seaweed update file failed, check docker logs");
 
-            //        dbFileToUpdate.EditedAt = DateTime.UtcNow;
+            //        //dbFileToUpdate.EditedAt = DateTime.UtcNow;
             //    }
             //    catch (Exception ex) 
             //    {
