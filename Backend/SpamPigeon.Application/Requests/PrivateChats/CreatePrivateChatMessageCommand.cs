@@ -3,6 +3,7 @@ using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.Authentication;
+using SpamPigeon.Application.DTOs.PrivateChats;
 using SpamPigeon.Application.Extensions;
 using SpamPigeon.Application.Notifications;
 using SpamPigeon.Database;
@@ -10,6 +11,8 @@ using SpamPigeon.Database.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -21,6 +24,7 @@ namespace SpamPigeon.Application.Requests.PrivateChats
         public long AuthorId { get; set; }
         public string Content { get; set; }
         public long? ReplyToMessageId { get; set; }
+        public List<string> FilesContents { get; set; } // TODO: rename it into FilePaths
     }
 
     public class CreatePrivateChatMessageCommandValidator : AbstractValidator<CreatePrivateChatMessageCommand>
@@ -55,6 +59,8 @@ namespace SpamPigeon.Application.Requests.PrivateChats
                         .MustAsync(async (command, id, _) => await dbContext.PrivateChatMessages.AnyAsync(x => x.Id == id && x.PrivateChatId == command.PrivateChatId))
                         .WithMessage("Original message to reply does not exist in destination private chat")
                         .When(x => x.ReplyToMessageId != null);
+
+                    RuleForEach(x => x.FilesContents).Must(fc => !string.IsNullOrWhiteSpace(fc));
                 });
         }
     }
@@ -64,18 +70,56 @@ namespace SpamPigeon.Application.Requests.PrivateChats
         private readonly IAppDbContext _dbContext;
         private readonly IMapper _mapper;
         private readonly IMediator _mediator;
+        private readonly IHttpClientFactory _httpClientFactory;
 
-        public CreatePrivateChatMessageCommandHandler(IAppDbContext dbContext, IMapper mapper, IMediator mediator)
+        public CreatePrivateChatMessageCommandHandler(IAppDbContext dbContext, IMapper mapper, IMediator mediator, IHttpClientFactory httpClientFactory)
         {
             _dbContext = dbContext;
             _mapper = mapper;
             _mediator = mediator;
+            _httpClientFactory = httpClientFactory;
         }
 
         public async Task<long> Handle(CreatePrivateChatMessageCommand request, CancellationToken cancellationToken)
         {
             var message = _mapper.Map<PrivateChatMessage>(request);
             message.CreatedAt = DateTime.UtcNow;
+
+            try
+            {
+                var client = _httpClientFactory.CreateClient();
+
+                message.Files = new List<PrivateChatMessageFile>();
+
+                foreach (var fileBase64 in request.FilesContents)
+                {
+                    var fileName = $"{Guid.NewGuid()}.txt"; // test name
+
+                    var fileBytes = Convert.FromBase64String(fileBase64);
+                    using var httpFormContent = new MultipartFormDataContent();
+
+                    using var fileContent = new ByteArrayContent(fileBytes);
+                    fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
+                    httpFormContent.Add(fileContent, "file", fileName);
+
+                    var fileGuid = Guid.NewGuid();
+                    var filePath = $"http://localhost:8888/private-chat/{message.PrivateChatId}/user/{message.AuthorId}/{fileGuid}/{fileName}";
+                    var seaweedResponse = await client.PostAsync(filePath, httpFormContent);
+
+                    if (!seaweedResponse.IsSuccessStatusCode)
+                        throw new Exception("[API LOG] Seaweed create file failed, check docker logs");
+
+                    message.Files.Add(new PrivateChatMessageFile
+                    {
+                        FilePath = filePath,
+                        CreatedAt = DateTime.UtcNow
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                throw new Exception(ex.Message + "\n[API ADDED INFO] check seaweed docker config", ex.InnerException);
+            }
 
             await _dbContext.PrivateChatMessages.AddAsync(message);
             await _dbContext.SaveChangesAsync();

@@ -64,6 +64,7 @@ namespace SpamPigeon.Application.Requests.PrivateChats
         {
             var messages = await _dbContext.PrivateChatMessages
                 .AsNoTracking()
+                .Include(x => x.Files)
                 .Where(x => (request.UserId == null || x.AuthorId == request.UserId) && (request.PrivateChatId == null || x.PrivateChatId == request.PrivateChatId))
                 .OrderBy(x => x.CreatedAt)
                 .ToListAsync();

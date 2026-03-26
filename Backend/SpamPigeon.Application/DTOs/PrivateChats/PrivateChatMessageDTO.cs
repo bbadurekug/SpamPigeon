@@ -15,5 +15,6 @@ namespace SpamPigeon.Application.DTOs.PrivateChats
         public DateTime CreatedAt { get; set; }
         public DateTime? EditedAt { get; set; }
         public long? ReplyToMessageId { get; set; }
+        public List<PrivateChatMessageFileDTO> Files { get; set; }
     }
 }

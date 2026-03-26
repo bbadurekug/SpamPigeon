@@ -30,6 +30,7 @@ namespace SpamPigeon.Application.Mapping
             CreateMap<CreatePrivateChatCommand, PrivateChat>();
             CreateMap<PrivateChat, PrivateChatDTO>();
             CreateMap<PrivateChatMessage, PrivateChatMessageDTO>();
+            CreateMap<PrivateChatMessageFile, PrivateChatMessageFileDTO>();
             CreateMap<InitPrivateChatMessageDTO, PrivateChatMessage>();
             CreateMap<CreatePrivateChatMessageCommand, PrivateChatMessage>();
             CreateMap<UpdatePrivateChatMessageCommand, PrivateChatMessage>();
