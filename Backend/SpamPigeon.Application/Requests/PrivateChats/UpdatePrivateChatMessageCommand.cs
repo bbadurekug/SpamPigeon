@@ -90,7 +90,7 @@ namespace SpamPigeon.Application.Requests.PrivateChats
                         .DependentRules(() =>
                         {
                             RuleForEach(x => x.Files)
-                                .Must(file => file.Id != null || !string.IsNullOrWhiteSpace(file.FileData))
+                                .Must(file => file.Id != null || !string.IsNullOrWhiteSpace(file.FilePath))
                                     .WithMessage("Invalid message file")
                                 .MustAsync(async (command, file, _) => file.Id is null || await dbContext.PrivateChatMessageFiles.AnyAsync(dbFile => dbFile.Id == file.Id && dbFile.MessageId == command.Id))
                                     .WithMessage("File does not exist or access denied");
@@ -104,68 +104,35 @@ namespace SpamPigeon.Application.Requests.PrivateChats
         private readonly IAppDbContext _dbContext;
         private readonly IMapper _mapper;
         private readonly IMediator _mediator;
-        private readonly IHttpClientFactory _httpClientFactory;
 
-        public UpdatePrivateChatMessageCommandHandler(IAppDbContext dbContext, IMapper mapper, IMediator mediator, IHttpClientFactory httpClientFactory)
+        public UpdatePrivateChatMessageCommandHandler(IAppDbContext dbContext, IMapper mapper, IMediator mediator)
         {
             _dbContext = dbContext;
             _mapper = mapper;
             _mediator = mediator;
-            _httpClientFactory = httpClientFactory;
         }
 
         public async Task Handle(UpdatePrivateChatMessageCommand request, CancellationToken cancellationToken)
         {
             var message = await _dbContext.PrivateChatMessages.Include(x => x.Files).FirstOrDefaultAsync(x => x.Id == request.Id);
 
-            var newFiles = request.Files?.Where(x => x.Id is null)?.ToList() ?? new List<UpdatePrivateChatMessageFileDto>();
             var dbFilesToRemove = message.Files.Where(x => request.Files is null || !request.Files.Any(y => y.Id == x.Id)).ToList();
+            var newFiles = request.Files?.Where(x => x.Id is null)?.ToList() ?? new List<UpdatePrivateChatMessageFileDto>();
             //var dbFilesToUpdate = message.Files.Where(x => request.Files != null && request.Files.Any(y => y.Id == x.Id)).ToList();
 
-            var client = _httpClientFactory.CreateClient();
-
-            try
+            foreach (var dbFile in dbFilesToRemove)
             {
-                foreach (var newFileDto in newFiles)
-                {
-                    var fileName = $"{Guid.NewGuid()}.txt"; // test name
-                    var fileBytes = Convert.FromBase64String(newFileDto.FileData);
-
-                    using var fileContent = new ByteArrayContent(fileBytes);
-                    fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
-
-                    using var httpFormContent = new MultipartFormDataContent();
-                    httpFormContent.Add(fileContent, "file", fileName);
-
-                    var fileGuid = Guid.NewGuid();
-                    var filePath = $"http://localhost:8888/private-chat/{message.PrivateChatId}/user/{message.AuthorId}/{fileGuid}/{fileName}";
-
-                    var seaweedResponse = await client.PostAsync(filePath, httpFormContent);
-
-                    if (!seaweedResponse.IsSuccessStatusCode)
-                        throw new Exception("[API LOG] Seaweed create file failed");
-
-                    message.Files.Add(new PrivateChatMessageFile
-                    {
-                        FilePath = filePath,
-                        CreatedAt = DateTime.UtcNow
-                    });
-                }
-
-                foreach (var dbFile in dbFilesToRemove)
-                {
-                    var seaweedResponse = await client.DeleteAsync(dbFile.FilePath);
-
-                    if (!seaweedResponse.IsSuccessStatusCode)
-                        throw new Exception("[API LOG] Seaweed delete file failed");
-
-                    message.Files.Remove(dbFile);
-                    _dbContext.PrivateChatMessageFiles.Remove(dbFile);
-                }
+                message.Files.Remove(dbFile);
+                _dbContext.PrivateChatMessageFiles.Remove(dbFile);
             }
-            catch (Exception ex) 
+
+            foreach (var newFileDto in newFiles)
             {
-                throw new Exception(ex.Message + "\n[API ADDED INFO] check seaweed docker config", ex.InnerException);
+                message.Files.Add(new PrivateChatMessageFile
+                {
+                    FilePath = newFileDto.FilePath,
+                    CreatedAt = DateTime.UtcNow
+                });
             }
 
             //foreach (var dbFileToUpdate in dbFilesToUpdate)

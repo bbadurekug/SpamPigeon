@@ -9,6 +9,6 @@ namespace SpamPigeon.Application.DTOs.PrivateChats
     public class UpdatePrivateChatMessageFileDto
     {
         public long? Id { get; set; }
-        public string FileData { get; set; } // TODO: change it to FilePath
+        public string FilePath { get; set; }
     }
 }

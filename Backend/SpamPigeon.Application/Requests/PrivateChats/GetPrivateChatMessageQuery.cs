@@ -49,13 +49,11 @@ namespace SpamPigeon.Application.Requests.PrivateChats
     {
         private readonly IAppDbContext _dbContext;
         private readonly IMapper _mapper;
-        private readonly IHttpClientFactory _httpClientFactory;
 
-        public GetPrivateChatMessageQueryHandler(IAppDbContext dbContext, IMapper mapper, IHttpClientFactory httpClientFactory)
+        public GetPrivateChatMessageQueryHandler(IAppDbContext dbContext, IMapper mapper)
         {
             _dbContext = dbContext;
             _mapper = mapper;
-            _httpClientFactory = httpClientFactory;
         }
 
         public async Task<PrivateChatMessageDTO> Handle(GetPrivateChatMessageQuery request, CancellationToken cancellationToken)
@@ -65,29 +63,7 @@ namespace SpamPigeon.Application.Requests.PrivateChats
                 .Include(x => x.Files)
                 .FirstAsync(x => x.Id == request.Id);
 
-            var dtos = _mapper.Map<PrivateChatMessageDTO>(message);
-
-            var client = _httpClientFactory.CreateClient();
-
-            foreach (var fileDto in dtos.Files)
-            {
-                try
-                {
-                    var seaweedResponse = await client.GetAsync(fileDto.FilePath);
-                    if (!seaweedResponse.IsSuccessStatusCode)
-                        throw new Exception("[API LOG] Seaweed failed, check docker logs");
-
-                    var fileBytes = await seaweedResponse.Content.ReadAsByteArrayAsync();
-
-                    fileDto.FilePath = Convert.ToBase64String(fileBytes); // replace path by base64 for testing of seaweed endpoint
-                }
-                catch (Exception ex) 
-                {
-                    throw new Exception(ex.Message + "\n[API ADDED INFO] check seaweed docker config", ex.InnerException);
-                }
-            }
-            
-            return dtos;
+            return _mapper.Map<PrivateChatMessageDTO>(message);
         }
     }
 }
