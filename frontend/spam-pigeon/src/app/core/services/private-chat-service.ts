@@ -9,6 +9,13 @@ import { HomeOverview } from './home-overview';
 import { Auth } from './auth';
 import { HomeScreen } from './home-screen';
 
+export interface PrivateChatMessageFile {
+  id : number;
+  messageId : number;
+  filePath: string;
+  createdAt: string;
+}
+
 export interface PrivateChatMessage {
   id : number;
   authorId : number;
@@ -16,6 +23,7 @@ export interface PrivateChatMessage {
   createdAt : string;
   editedAt : string | null;
   replyToMessageId : number | null;
+  files: PrivateChatMessageFile[];
 }
 
 export interface PrivateChat {
@@ -30,7 +38,8 @@ export interface NewPrivateChatMessageRequest {
   privateChatId : number,
   authorId : number,
   content : string,
-  replyToMessageId : number | null
+  replyToMessageId : number | null,
+  filePaths: string[]
 }
 
 export interface NewPrivateChatMessageResponse {
@@ -40,7 +49,8 @@ export interface NewPrivateChatMessageResponse {
 export interface UpdatePrivateChatMessageRequest {
   id : number,
   content: string,
-  replyToMessageId: number | null
+  replyToMessageId: number | null,
+  files: Pick<PrivateChatMessageFile, 'id' | 'filePath'>[]
 }
 
 export interface UpdatePrivateChatMessageResponse {
@@ -165,14 +175,15 @@ export class PrivateChatService {
   public user1MessagesResource = this.privateChatMessagesResource(this.user1Id);
   public user2MessagesResource = this.privateChatMessagesResource(this.user2Id);
 
-  sendPrivateChatMessage(authorId : number, content : string, replyToMessageId : number | null) : Observable<NewPrivateChatMessageResponse> {
+  sendPrivateChatMessage(authorId : number, content : string, replyToMessageId : number | null, filePaths: string[]) : Observable<NewPrivateChatMessageResponse> {
     if (this.chatId() == null) return EMPTY;
 
     const newPrivateChatMessageRequest : NewPrivateChatMessageRequest = {
       privateChatId : this.chatId()!,
       authorId : authorId,
       content : content,
-      replyToMessageId : replyToMessageId
+      replyToMessageId : replyToMessageId,
+      filePaths: filePaths
     };
 
     return this.http.post<NewPrivateChatMessageResponse>(`${this.apiUrl}/private-chats/messages`, newPrivateChatMessageRequest, { withCredentials: true })
@@ -181,12 +192,13 @@ export class PrivateChatService {
       );
   }
 
-  updatePrivateChatMessage(id : number, content : string, replyToMessageId : number | null) : Observable<UpdatePrivateChatMessageResponse> {
+  updatePrivateChatMessage(id : number, content : string, replyToMessageId : number | null, files : PrivateChatMessageFile[]) : Observable<UpdatePrivateChatMessageResponse> {
 
     const updatePrivateChatMessageRequest : UpdatePrivateChatMessageRequest = {
       id : id,
       content: content,
-      replyToMessageId: replyToMessageId
+      replyToMessageId: replyToMessageId,
+      files: files
     };
 
     return this.http.put<UpdatePrivateChatMessageResponse>(`${this.apiUrl}/private-chats/messages`, updatePrivateChatMessageRequest, { withCredentials: true})

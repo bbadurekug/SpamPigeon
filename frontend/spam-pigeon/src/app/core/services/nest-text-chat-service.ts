@@ -15,6 +15,13 @@ export interface NestTextChannel {
   name: string;
 }
 
+export interface NestTextChatMessageFile {
+  id : number;
+  messageId : number;
+  filePath: string;
+  createdAt: string;
+}
+
 export interface NestTextChatMessage {
   id: number,
   channelId: number,
@@ -22,7 +29,8 @@ export interface NestTextChatMessage {
   content: string,
   createdAt: string,
   editedAt: string | null,
-  replyToMessageId: number | null
+  replyToMessageId: number | null,
+  files: NestTextChatMessageFile[]
 }
 
 export interface NewNestTextChatMessageRequest {

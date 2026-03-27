@@ -4,7 +4,7 @@ import { Auth } from '../auth';
 import { NotificationService } from '../notification-service';
 import { UserViewModelService } from '../user-view-model-service';
 import { NestTextChatMessageEvents } from '../events/nest-text-chat-message-events';
-import { NestTextChatMessage, NestTextChatService } from '../nest-text-chat-service';
+import { NestTextChatMessage, NestTextChatMessageFile, NestTextChatService } from '../nest-text-chat-service';
 import { forkJoin, take } from 'rxjs';
 import { NestsEventsService } from '../events/nests-events-service';
 import { Nests } from '../nests';
@@ -25,7 +25,8 @@ export interface NestUserMessageCreated {
   content : string,
   createdAt : string,
   editedAt : string | null,
-  replyToMessageId : number | null
+  replyToMessageId : number | null,
+  files: NestTextChatMessageFile[]
 }
   
 export interface NestUserMessageUpdated {
@@ -35,7 +36,8 @@ export interface NestUserMessageUpdated {
   content : string,
   createdAt : string,
   editedAt : string | null,
-  replyToMessageId : number | null
+  replyToMessageId : number | null,
+  files: NestTextChatMessageFile[]
 }
   
 export interface NestUserMessageDeleted {

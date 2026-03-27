@@ -8,10 +8,11 @@ import { ChatTopBar, ChatTopBarAction } from "../../shared/chat-top-bar/chat-top
 import { MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
 import { PrivateChatMessageEvents } from '../../../../core/services/events/private-chat-message-events';
 import { ChatUser, MessageChatHistory } from "../../shared/message-chat-history/message-chat-history";
+import { BidiModule } from "@angular/cdk/bidi";
 
 @Component({
   selector: 'app-private-chat',
-  imports: [ InitialMessagePrivateChat, ChatterInfo, ChatTopBar, MessageSendBar, MessageChatHistory],
+  imports: [InitialMessagePrivateChat, ChatterInfo, ChatTopBar, MessageSendBar, MessageChatHistory, BidiModule],
   templateUrl: './private-chat.html',
   styleUrl: './private-chat.scss'
 })
@@ -48,6 +49,7 @@ export class PrivateChat {
   protected editingMessageId = model<number | null>(null);
   protected replyingToMessageId = model<number | null>(null);
   protected chatterInfoStatus = model<boolean>(true);
+  protected filePaths = model<string[]>([]);
 
   protected localUserId = this.authService.getUserId();
 
@@ -105,8 +107,10 @@ export class PrivateChat {
         });
     } else {
       this.privateChatService
-      .sendPrivateChatMessage(this.localUserId!, content, this.replyingToMessageId())
-      .subscribe();
+      .sendPrivateChatMessage(this.localUserId!, content, this.replyingToMessageId(), this.filePaths())
+      .subscribe(() => {
+        this.filePaths.set([]);
+      });
     }
   }
 
@@ -114,7 +118,7 @@ export class PrivateChat {
     const editedMessage = this.messages().find(m => m.id === this.editingMessageId());
 
     if(content.trim() != '' && editedMessage && content.trim() != editedMessage?.content){
-      this.privateChatService.updatePrivateChatMessage(this.editingMessageId()!, content, editedMessage.replyToMessageId ?? null)
+      this.privateChatService.updatePrivateChatMessage(this.editingMessageId()!, content, editedMessage.replyToMessageId ?? null, editedMessage.files)
         .subscribe();
     }
   }

@@ -58,6 +58,20 @@
                 }
             </div>
         </div>
+        @if (message().files.length > 0) {
+            <div class="message-single-attachments">
+                @for (file of message().files; track file.id) {
+                    <a
+                        class="message-single-attachment"
+                        [href]="file.filePath"
+                        [download]="file.filePath.split('/').pop()"
+                        target="_blank">
+                        <ion-icon name="document-outline"></ion-icon>
+                        <span>{{ file.filePath.split('/').pop() }}</span>
+                    </a>
+                }
+            </div>
+        }
         <div class="message-single-action">
             <div class="message-single-action-bar">
                 

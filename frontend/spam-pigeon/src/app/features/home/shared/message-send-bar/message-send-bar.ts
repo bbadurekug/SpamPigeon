@@ -22,12 +22,11 @@ export class MessageSendBar {
 
   public replyingToUser = input.required<ChatUser | undefined>();
   public replyingToMessageId = model.required<number | null>();
+  public filePaths = model.required<string[]>();
 
   protected sendMessageOutput = output<string>();
 
   protected messageContent = model<string>('');
-
-  protected filePaths = model<string[]>([]);
 
   constructor() {
     effect(() => {

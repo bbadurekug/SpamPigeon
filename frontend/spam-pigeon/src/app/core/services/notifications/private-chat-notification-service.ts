@@ -3,7 +3,7 @@ import { SignalrService } from '../signalr-service';
 import { Auth } from '../auth';
 import { NotificationService } from '../notification-service';
 import { UserViewModelService } from '../user-view-model-service';
-import { PrivateChatMessage, PrivateChatService } from '../private-chat-service';
+import { PrivateChatMessage, PrivateChatMessageFile, PrivateChatService } from '../private-chat-service';
 import { PrivateChatMessageEvents } from '../events/private-chat-message-events';
 
 export interface PrivateChatCreated {
@@ -19,7 +19,8 @@ export interface PrivateChatMessageCreated {
   content : string,
   createdAt : string,
   editedAt : string | null,
-  replyToMessageId : number | null
+  replyToMessageId : number | null,
+  files : PrivateChatMessageFile[]
 }
   
 export interface PrivateChatMessageUpdated {
@@ -29,7 +30,8 @@ export interface PrivateChatMessageUpdated {
   content : string,
   createdAt : string,
   editedAt : string | null,
-  replyToMessageId : number | null
+  replyToMessageId : number | null,
+  files : PrivateChatMessageFile[]
 }
   
 export interface PrivateChatMessageDeleted {
