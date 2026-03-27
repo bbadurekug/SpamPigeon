@@ -2,10 +2,12 @@
     @if (filePaths().length > 0) {
         <div class="message-attachment-list">
             @for (filePath of filePaths(); track filePath) {
-                <div>
-                    <ion-icon name="document-outline"></ion-icon>
-                    {{ filePath.split('/').pop() }}
-                    <ion-icon (click)="removeFile(filePath)" name="trash"></ion-icon>
+                <div class="message-attachment-container">
+                    <div class="message-attachment">
+                        <ion-icon class="message-attachment-icon" name="document-outline"></ion-icon>
+                        <p class="message-attachment-name">{{ filePath.split('/').pop() }}</p>
+                    </div>
+                    <ion-icon class="message-attachment-delete" (click)="removeFile(filePath)" name="trash"></ion-icon>
                 </div>
             }
         </div>

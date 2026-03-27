@@ -12,6 +12,8 @@ export class FilerService {
 
   private http = inject(HttpClient);
 
+  //TODO co zrobic jak user doda plik, ale nigdy go nie uzyje (np. odswiezy strone), jak wylapac i usuwac takie pliki
+
   getPrivateChatFileUrl(file: File, chatId: number, authorId: number) {
     const guid = crypto.randomUUID();
 

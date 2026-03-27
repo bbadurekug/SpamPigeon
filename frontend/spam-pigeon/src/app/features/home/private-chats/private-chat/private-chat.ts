@@ -153,7 +153,6 @@ export class PrivateChat {
 
       this.filerService.uploadFile(file, filePath).subscribe({
         next: () => {
-          console.log('Plik dodany pod adresem: ', filePath);
           this.filePaths.update(filePaths => [...filePaths, filePath]);
           input.value = '';
         }

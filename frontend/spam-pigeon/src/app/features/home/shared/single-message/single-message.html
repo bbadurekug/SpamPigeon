@@ -59,18 +59,20 @@
             </div>
         </div>
         @if (message().files.length > 0) {
-            <div class="message-single-attachments">
+            <div class="message-attachments">
                 @for (file of message().files; track file.id) {
-                    <div>
-                        <ion-icon name="document-outline"></ion-icon>
-                        <a
-                            class="message-single-attachment-link"
-                            [href]="file.filePath"
-                            [download]="file.filePath.split('/').pop()"
-                            target="_blank">
-                            <span>{{ file.filePath.split('/').pop() }}</span>
-                        </a>
-                        <ion-icon (click)="deleteAttachment(file.id)" name="trash"></ion-icon>
+                    <div class="message-attachment-container">
+                        <div class="message-attachment">
+                            <ion-icon class="message-attachment-icon" name="document-outline"></ion-icon>
+                            <a
+                                class="message-single-attachment-name"
+                                [href]="file.filePath"
+                                [download]="file.filePath.split('/').pop()"
+                                target="_blank">
+                                <span>{{ file.filePath.split('/').pop() }}</span>
+                            </a>
+                        </div>
+                        <ion-icon class="message-attachment-delete" (click)="deleteAttachment(file.id)" name="trash"></ion-icon>
                     </div>
                 }
             </div>

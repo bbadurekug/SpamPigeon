@@ -52,32 +52,13 @@ export class MessageSendBar {
   }
 
   protected onFileAdded(event: Event) : void {
-    
     this.uploadFileOutput.emit(event);
-    /*const input = event.target as HTMLInputElement;
-    const chatId = this.privateChatMessageEventsService.selectedChat();
-    const authorId = this.authService.getUserId();
-
-    if (authorId === null) return;
-    
-    if (input.files && input.files.length > 0) {
-      const file = input.files[0];
-
-      this.filerService.uploadFile(file, chatId!, authorId).subscribe({
-        next: (filePath) => {
-          console.log('Plik dodany pod adresem: ', filePath);
-          this.filePaths.update(filePaths => [...filePaths, filePath]);
-          input.value = '';
-        }
-      });
-    }*/
   }
 
   protected removeFile(filePath: string) {
     this.filerService.deleteFile(filePath).subscribe({
       next: () => {
         this.filePaths.update(filePaths => filePaths.filter(path => path !== filePath));
-        console.log(`Plik ${filePath} usunięty.`);
       }
     });
   }
