@@ -3,7 +3,6 @@ import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
 import { PrivateChatService } from '../../../../core/services/private-chat-service';
 import { PrivateChatMessageEvents } from '../../../../core/services/events/private-chat-message-events';
 import { TopBarContent } from '../../../../core/services/top-bar-content';
-import { PrivateChat } from '../../private-chat/private-chat';
 
 @Component({
   selector: 'app-message-bar',

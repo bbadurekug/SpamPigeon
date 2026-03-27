@@ -13,7 +13,7 @@
       }
       @else {
         @for ( nest of nestsResource.value(); track nest.id) {
-            <div class="nest-item" (click)="selectNest(nest.id, nest.name)">
+            <div class="nest-item" (click)="selectNest(nest.id, nest.name, nest.imageData)">
             @if (nest.id === selectedNestId()) {
                 <img class="selected-wing" src="/assets/icons/wing.svg"/>
             }

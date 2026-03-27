@@ -64,7 +64,7 @@ export class PrivateChatNotificationService {
     );
     this.signalR.on<PrivateChatMessageDeleted>(
       'PrivateChatMessageDeleted',
-      (data) => this.events.notifyChanged()
+      (data) => this.handleMessageDeleted(data)
     );
   }
 
@@ -95,17 +95,10 @@ export class PrivateChatNotificationService {
   }
   
   private handleMessageCreation(data: PrivateChatMessageCreated) {
-    const userId = this.auth.getUserId();
+    if(data.privateChatId !== this.privateChatService.chatId()) return;
 
-    if (!userId) return;
-
-    const privateChats = this.privateChatService.privateChatsResource.value();
-
-    if (!privateChats) return;
-
-    if (!privateChats.find(pc => pc.id === data.privateChatId)) return;
-
-    this.events.notifyChanged();
+    const newMessage: PrivateChatMessage = { ...data };
+    this.events.addMessage(newMessage);
     
     if (data.privateChatId != this.privateChatService.chatId()){
       this.userService.getUser(data.authorId).subscribe(user => {
@@ -124,6 +117,10 @@ export class PrivateChatNotificationService {
   private handleMessageUpdate(data: PrivateChatMessageUpdated) {
     if (data.privateChatId !== this.privateChatService.chatId()) return;
     
-    this.events.notifyChanged();
+    this.events.updateMessage(data);
+  }
+
+  private handleMessageDeleted(data: PrivateChatMessageDeleted) {
+    this.events.deleteMessage(data.messageOldId);
   }
 }

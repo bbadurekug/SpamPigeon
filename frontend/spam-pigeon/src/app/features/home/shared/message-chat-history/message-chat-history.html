@@ -1,0 +1,32 @@
+<div class="message-chat-history" #messageChatHistory>
+    <ng-content
+        select="[initial-message]">
+    </ng-content>
+
+    @for (message of messages(); track message.id) {
+
+        @if (shouldSeparate(message.id)){
+            <div class="message-separator">
+                <div class="message-separator-text">
+                    {{ message.createdAt | date: 'dd.MM.yyyy' }}
+                </div>
+            </div>
+        }
+        
+        <app-single-message #message [id]="message.id" class="message-single"
+            [message]="message"
+            [author]="chatUsersMap().get(message.authorId)"
+            [replyingToMessage]="getReplyingToMessage(message)"
+            [replyingToMessageAuthor]="getReplyingToMessageAuthor(message)"
+            [localUser]="chatUsersMap().get(message.authorId)?.id === localUserId()"
+            [isRepeating]="shouldRepeat(message.id)"
+            [(highlightedMessageId)]="highlightedMessageId"
+            [(editingMessageId)]="editingMessageId"
+            [(replyingToMessageId)]="replyingToMessageId"
+            (messageEditedOutput)="emitUpdateMessage($event)"
+            (deleteMessageOutput)="emitDeleteMessage($event)"
+            (scrollToMessageOutput)="scrollToMessage($event)">
+        </app-single-message>
+        
+    }
+</div>

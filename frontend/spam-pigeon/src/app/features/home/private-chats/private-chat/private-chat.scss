@@ -1,0 +1,51 @@
+@use 'variables' as *;
+
+* {
+    box-sizing: border-box;
+}
+
+:host {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    min-height: 0;
+}
+
+.private-chat-container {
+    display: flex;
+    flex-direction: row;
+    flex: 1;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 1em;
+
+    background-color: $color-background-secondary;
+}
+
+.message-screen-container {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    padding: 5px;
+}
+
+.message-chat-history {
+    width: 100%;
+    flex-grow: 1;
+    overflow-y: hidden;
+}
+
+.message-top-bar {
+    width: 100%;
+    flex-shrink: 0;
+}
+
+.message-send-bar {
+    width: 100%;
+    flex-shrink: 0;
+}
+
+.chatter-info {
+    height: 100%;
+    flex-shrink: 0;
+}
