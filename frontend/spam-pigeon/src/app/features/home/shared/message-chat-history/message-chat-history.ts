@@ -1,5 +1,5 @@
 import { Component, effect, ElementRef, input, model, output, viewChild, viewChildren } from '@angular/core';
-import { SingleMessage } from "../single-message/single-message";
+import { AttachmentDeletedPayload, SingleMessage } from "../single-message/single-message";
 import { DatePipe } from '@angular/common';
 import { PrivateChatMessage } from '../../../../core/services/private-chat-service';
 import { NestTextChatMessage } from '../../../../core/services/nest-text-chat-service';
@@ -36,6 +36,7 @@ export class MessageChatHistory {
 
   protected messageEditedOutput = output<string>();
   protected deleteMessageOutput = output<number>();
+  protected attachmentDeletedOutput = output<AttachmentDeletedPayload>();
 
   constructor() {
     effect(() => {
@@ -155,6 +156,10 @@ export class MessageChatHistory {
 
   protected emitDeleteMessage(messageId: number) : void {
     this.deleteMessageOutput.emit(messageId);
+  }
+
+  protected emitDeleteAttachment(payload: AttachmentDeletedPayload) {
+    this.attachmentDeletedOutput.emit(payload);
   }
 
 }

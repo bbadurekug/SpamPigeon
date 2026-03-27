@@ -1,4 +1,4 @@
-import { Component, computed, effect, ElementRef, inject, input, model, output, viewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, input, model, output, OutputEmitterRef, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { IonIcon } from '@ionic/angular/standalone';
 import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
@@ -6,6 +6,11 @@ import { FormControl, FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MessageDeletionConfirmationDialog } from '../../dialogs/message-deletion-confirmation-dialog/message-deletion-confirmation-dialog';
 import { ChatMessage, ChatUser } from '../message-chat-history/message-chat-history';
+
+export interface AttachmentDeletedPayload {
+  messageId: number,
+  fileId: number
+}
 
 @Component({
   selector: 'app-single-message',
@@ -33,6 +38,7 @@ export class SingleMessage {
   protected deleteMessageOutput = output<number>();
   protected messageEditedOutput = output<string>();
   protected scrollToMessageOutput = output<number>();
+  protected attachmentDeletedOutput = output<AttachmentDeletedPayload>();
 
   protected editedMessageContent = model<string>("");
 
@@ -91,6 +97,15 @@ export class SingleMessage {
 
   private deleteMessage() : void {
     this.deleteMessageOutput.emit(this.message().id);
+  }
+
+  protected deleteAttachment(fileId : number) : void {
+    const payload : AttachmentDeletedPayload = {
+      messageId: this.message().id,
+      fileId: fileId
+    }
+
+    this.attachmentDeletedOutput.emit(payload);
   }
 
   protected scrollToMessage(replyToMessageId: number) : void {

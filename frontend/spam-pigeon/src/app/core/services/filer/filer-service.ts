@@ -26,6 +26,8 @@ export class FilerService {
   }
 
   deleteFile(filePath: string) {
+    if (!filePath.includes(this.filerApiUrl)) filePath = `${this.filerApiUrl}${filePath}`;
+
     const folderUrl = filePath.substring(0, filePath.lastIndexOf('/') + 1);
 
     const requestUrl = `${folderUrl}?recursive=true`;

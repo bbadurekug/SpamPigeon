@@ -112,6 +112,11 @@
     flex-direction: row;
 }
 
+.message-single-attachments {
+    display: flex;
+    flex-direction: column;
+}
+
 .message-single-action {
     position: relative;
     width: 100%;

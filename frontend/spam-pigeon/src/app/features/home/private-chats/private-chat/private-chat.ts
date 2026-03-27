@@ -10,6 +10,7 @@ import { PrivateChatMessageEvents } from '../../../../core/services/events/priva
 import { ChatUser, MessageChatHistory } from "../../shared/message-chat-history/message-chat-history";
 import { BidiModule } from "@angular/cdk/bidi";
 import { FilerService } from '../../../../core/services/filer/filer-service';
+import { AttachmentDeletedPayload } from '../../shared/single-message/single-message';
 
 @Component({
   selector: 'app-private-chat',
@@ -134,6 +135,25 @@ export class PrivateChat {
         for (var file of files ?? []) {
           this.filerService.deleteFile(file.filePath).subscribe();
         }
+      }
+    });
+  }
+
+  protected deleteMessageAttachment(payload : AttachmentDeletedPayload) : void {
+    const message = this.messages().find(m => m.id === payload.messageId);
+    const files = message?.files;
+
+    const fileToBeDeleted = files?.find(file => file.id === payload.fileId);
+    const filePath = fileToBeDeleted?.filePath;
+
+    if (filePath === undefined) return;
+
+    this.filerService.deleteFile(filePath).subscribe({
+      next: () => {
+        const updatedFiles = files?.filter(f => f.id !== payload.fileId);
+
+        this.privateChatService.updatePrivateChatMessage(message?.id!, message?.content!, message?.replyToMessageId!, updatedFiles!)
+          .subscribe();
       }
     });
   }

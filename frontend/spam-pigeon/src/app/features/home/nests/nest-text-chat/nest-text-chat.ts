@@ -41,6 +41,8 @@ export class NestTextChat {
   protected replyingToMessageId = model<number | null>(null);
   protected editingMessageId = model<number | null>(null);
   protected membersListStatus = model<boolean>(true);
+  protected filePaths = model<string[]>([]);
+
   protected nestResource = this.nestsService.nestResource;
 
   protected messages = computed<NestTextChatMessage[]>(() => {

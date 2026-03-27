@@ -61,14 +61,17 @@
         @if (message().files.length > 0) {
             <div class="message-single-attachments">
                 @for (file of message().files; track file.id) {
-                    <a
-                        class="message-single-attachment"
-                        [href]="file.filePath"
-                        [download]="file.filePath.split('/').pop()"
-                        target="_blank">
+                    <div>
                         <ion-icon name="document-outline"></ion-icon>
-                        <span>{{ file.filePath.split('/').pop() }}</span>
-                    </a>
+                        <a
+                            class="message-single-attachment-link"
+                            [href]="file.filePath"
+                            [download]="file.filePath.split('/').pop()"
+                            target="_blank">
+                            <span>{{ file.filePath.split('/').pop() }}</span>
+                        </a>
+                        <ion-icon (click)="deleteAttachment(file.id)" name="trash"></ion-icon>
+                    </div>
                 }
             </div>
         }
