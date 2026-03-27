@@ -27,7 +27,8 @@
             [(replyingToMessageId)]="replyingToMessageId"
             [(filePaths)]="filePaths"
             [replyingToUser]="replyingToUser()"
-            (sendMessageOutput)="sendMessage($event)">
+            (sendMessageOutput)="sendMessage($event)"
+            (uploadFileOutput)="uploadFile($event)">
         </app-message-send-bar>
     </div>
 

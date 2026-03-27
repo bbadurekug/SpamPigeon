@@ -37,7 +37,8 @@ export interface NewNestTextChatMessageRequest {
   channelId : number,
   authorId : number,
   content : string,
-  replyToMessageId : number | null
+  replyToMessageId : number | null,
+  filePaths: string[]
 }
 
 export interface NewNestTextChatMessageResponse {
@@ -47,7 +48,8 @@ export interface NewNestTextChatMessageResponse {
 export interface UpdateNestTextChatMessageRequest {
   id : number,
   content : string,
-  replyToMessageId : number | null
+  replyToMessageId : number | null,
+  files: Pick<NestTextChatMessageFile, 'id' | 'filePath'>[]
 }
 
 export interface UpdateNestTextChatMessageResponse {}
@@ -95,7 +97,7 @@ export class NestTextChatService {
 
   protected nestTextChatMessages = this.nestTextChatMessagesResource;
 
-  sendNestTextChatMessage(authorId : number, content : string, replyToMessageId : number | null) : Observable<NewNestTextChatMessageResponse> {
+  sendNestTextChatMessage(authorId : number, content : string, replyToMessageId : number | null, filePaths : string[]) : Observable<NewNestTextChatMessageResponse> {
 
     const channelId = this.channelId();
 
@@ -105,7 +107,8 @@ export class NestTextChatService {
       channelId : channelId,
       authorId : authorId,
       content : content,
-      replyToMessageId : replyToMessageId
+      replyToMessageId : replyToMessageId,
+      filePaths : filePaths
     };
     
     return this.http.post<NewNestTextChatMessageResponse>(`${this.apiUrl}/nests/text-channels/messages`, newNestTextChatMessageRequest, { withCredentials: true })
@@ -114,12 +117,13 @@ export class NestTextChatService {
       );
   }
 
-  updateNestTextChatMessage(id : number, content : string, replyToMessageId : number | null) : Observable<UpdateNestTextChatMessageResponse> {
+  updateNestTextChatMessage(id : number, content : string, replyToMessageId : number | null, files : NestTextChatMessageFile[]) : Observable<UpdateNestTextChatMessageResponse> {
 
     const updateNestTextChatMessageRequest : UpdateNestTextChatMessageRequest = {
       id : id,
       content: content,
-      replyToMessageId: replyToMessageId
+      replyToMessageId: replyToMessageId,
+      files: files
     };
 
     return this.http.put<UpdateNestTextChatMessageResponse>(`${this.apiUrl}/nests/text-channels/messages`, updateNestTextChatMessageRequest, { withCredentials: true})

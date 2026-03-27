@@ -14,6 +14,7 @@
             [(replyingToMessageId)]="replyingToMessageId"
             (messageEditedOutput)="updateMessage($event)"
             (deleteMessageOutput)="deleteMessage($event)"
+            (attachmentDeletedOutput)="deleteMessageAttachment($event)"
             >
             <app-initial-message-nest-text-chat initial-message class="message-initial"
                 [textChannelName]="textChannelName()">
@@ -24,7 +25,8 @@
             [replyingToUser]="replyingToUser()"
             [(replyingToMessageId)]="replyingToMessageId"
             [(filePaths)]="filePaths"
-            (sendMessageOutput)="sendMessage($event)">
+            (sendMessageOutput)="sendMessage($event)"
+            (uploadFileOutput)="uploadFile($event)">
         </app-message-send-bar>
 
     </div>

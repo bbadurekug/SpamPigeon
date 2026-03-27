@@ -25,6 +25,7 @@ export class MessageSendBar {
   public filePaths = model.required<string[]>();
 
   protected sendMessageOutput = output<string>();
+  protected uploadFileOutput = output<Event>();
 
   protected messageContent = model<string>('');
 
@@ -51,7 +52,9 @@ export class MessageSendBar {
   }
 
   protected onFileAdded(event: Event) : void {
-    const input = event.target as HTMLInputElement;
+    
+    this.uploadFileOutput.emit(event);
+    /*const input = event.target as HTMLInputElement;
     const chatId = this.privateChatMessageEventsService.selectedChat();
     const authorId = this.authService.getUserId();
 
@@ -67,7 +70,7 @@ export class MessageSendBar {
           input.value = '';
         }
       });
-    }
+    }*/
   }
 
   protected removeFile(filePath: string) {

@@ -12,14 +12,27 @@ export class FilerService {
 
   private http = inject(HttpClient);
 
-  uploadFile(file: File, chatId: number, authorId: number) {
+  getPrivateChatFileUrl(file: File, chatId: number, authorId: number) {
     const guid = crypto.randomUUID();
 
     const fileUrl = `${this.filerApiUrl}/private-chat/${chatId}/user/${authorId}/${guid}/${file.name}`;
 
+    return fileUrl;
+  }
+
+  getNestTextChatFileUrl(file: File, nestId: number, textChannelId: number, authorId: number) {
+    const guid = crypto.randomUUID();
+
+    const fileUrl = `${this.filerApiUrl}/nests/${nestId}/text-channels/${textChannelId}/user/${authorId}/${guid}/${file.name}`;
+    
+    return fileUrl;
+  }
+
+  uploadFile(file: File, fileUrl: string) {
     const formData = new FormData();
     formData.append('file', file, file.name);
 
+    //TODO moze usunac pipe() jak url jest znany z gory
     return this.http.post(fileUrl, formData).pipe(
       map(() => fileUrl)
     );

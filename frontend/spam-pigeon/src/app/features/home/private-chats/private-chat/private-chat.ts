@@ -139,6 +139,28 @@ export class PrivateChat {
     });
   }
 
+  protected uploadFile(event: Event) : void {
+    const input = event.target as HTMLInputElement;
+    const chatId = this.privateChatMessageEventsService.selectedChat();
+    const authorId = this.authService.getUserId();
+
+    if (authorId === null) return;
+    
+    if (input.files && input.files.length > 0) {
+      const file = input.files[0];
+
+      const filePath = this.filerService.getPrivateChatFileUrl(file, chatId!, authorId)
+
+      this.filerService.uploadFile(file, filePath).subscribe({
+        next: () => {
+          console.log('Plik dodany pod adresem: ', filePath);
+          this.filePaths.update(filePaths => [...filePaths, filePath]);
+          input.value = '';
+        }
+      });
+    }
+  }
+
   protected deleteMessageAttachment(payload : AttachmentDeletedPayload) : void {
     const message = this.messages().find(m => m.id === payload.messageId);
     const files = message?.files;
