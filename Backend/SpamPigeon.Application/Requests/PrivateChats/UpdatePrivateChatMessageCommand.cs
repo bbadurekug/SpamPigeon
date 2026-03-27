@@ -118,7 +118,6 @@ namespace SpamPigeon.Application.Requests.PrivateChats
 
             var dbFilesToRemove = message.Files.Where(x => request.Files is null || !request.Files.Any(y => y.Id == x.Id)).ToList();
             var newFiles = request.Files?.Where(x => x.Id is null)?.ToList() ?? new List<UpdatePrivateChatMessageFileDto>();
-            //var dbFilesToUpdate = message.Files.Where(x => request.Files != null && request.Files.Any(y => y.Id == x.Id)).ToList();
 
             foreach (var dbFile in dbFilesToRemove)
             {
@@ -134,49 +133,6 @@ namespace SpamPigeon.Application.Requests.PrivateChats
                     CreatedAt = DateTime.UtcNow
                 });
             }
-
-            //foreach (var dbFileToUpdate in dbFilesToUpdate)
-            //{
-            //    try
-            //    {
-            //        var updateFileDto = request.Files.First(x => x.Id == dbFileToUpdate.Id);
-
-            //        var fileBytes = Convert.FromBase64String(updateFileDto.FileData);
-            //        using var fileContent = new ByteArrayContent(fileBytes);
-            //        fileContent.Headers.ContentType = new MediaTypeHeaderValue("application/octet-stream");
-
-            //        HttpResponseMessage updateFileResponse = null;
-
-            //        if (dbFileToUpdate.FilePath == updateFileDto.FilePath)
-            //        {
-            //            updateFileResponse = await client.PutAsync(dbFileToUpdate.FilePath, fileContent);
-            //        }
-            //        else
-            //        {
-            //            var removeResponse = await client.DeleteAsync(dbFileToUpdate.FilePath);
-            //            if (!removeResponse.IsSuccessStatusCode)
-            //                throw new Exception("[API LOG] Seaweed remove/update file failed, check docker logs");
-
-            //            var fileGuid = Guid.NewGuid();
-            //            var newFilePath = $"http://localhost:8888/private-chat/{message.PrivateChatId}/user/{message.AuthorId}/{fileGuid}/{updateFileDto.FileName}";
-            //            using var httpFormContent = new MultipartFormDataContent();
-            //            var fileName = $"{Guid.NewGuid()}.txt"; // test name
-            //            httpFormContent.Add(fileContent, "file", fileName);
-            //            updateFileResponse = await client.PostAsync(newFilePath, httpFormContent);
-
-            //            dbFileToUpdate.FilePath = newFilePath;
-            //        }
-
-            //        if (!updateFileResponse.IsSuccessStatusCode)
-            //            throw new Exception("[API LOG] Seaweed update file failed, check docker logs");
-
-            //        //dbFileToUpdate.EditedAt = DateTime.UtcNow;
-            //    }
-            //    catch (Exception ex) 
-            //    {
-            //        throw new Exception(ex.Message + "\n[API ADDED INFO] check seaweed docker config", ex.InnerException);
-            //    }
-            //}
 
             _mapper.Map(request, message);
             message.EditedAt = DateTime.UtcNow;
