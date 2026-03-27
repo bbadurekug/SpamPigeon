@@ -14,9 +14,7 @@ export class Base64ImagePipe implements PipeTransform {
       return fallback;
     }
 
-    if (base64.startsWith('/assets')) {
-      return base64;
-    }
+    if (base64.includes("assets/")) return base64;
 
     return `data:${mimeType};base64,${base64}`;
   }

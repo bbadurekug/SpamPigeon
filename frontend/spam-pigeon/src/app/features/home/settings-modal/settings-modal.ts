@@ -1,9 +1,7 @@
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
-import { FormBuilder, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
+import { Component, inject } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { IonIcon } from "@ionic/angular/standalone";
-import { ISettings, Settings } from '../../../core/services/settings';
-import { Subscription } from 'rxjs';
 import { UserService } from '../../../core/services/user';
 import { ImageConverter } from '../../../core/services/utils/image-converter';
 import { Base64ImagePipe } from "../../../shared/pipes/base64-image-pipe";
@@ -26,7 +24,13 @@ export interface ModifyUserPayload {
   templateUrl: './settings-modal.html',
   styleUrl: './settings-modal.scss'
 })
-export class SettingsModal implements OnInit {
+
+export class SettingsModal {
+
+  //TODO dodac two way binding na opcjach
+
+  //TODO dodac mozliwosc wyswietlania opcij dynamicznie
+  //jezeli boolean to checkbox, int to number, string to text itd.
 
   private userService = inject(UserService);
   private auth = inject(Auth);

@@ -44,6 +44,7 @@ export class SideBar implements OnInit {
     this.privateChatMessageEventsService.changeSelectedChat(null);
     this.homeScreen.activeScreen.set("overview");
     this.topBarContentService.updateTopBarMessage("Znajomi");
+    this.topBarContentService.setDefaultTopBarImage();
     this.homeOverview.activeOverviewScreen.set("friends");
   }
 
@@ -56,11 +57,12 @@ export class SideBar implements OnInit {
     this.matDialog.open(AddNestDialog);
   }
 
-  selectNest(nestId: number, nestName: string): void {
+  selectNest(nestId: number, nestName: string, nestImage: string): void {
     this.nestEventsService.changeSelectedNest(nestId);
     this.nestEventsService.changeSelectedChannel(this.nestsService.firstChatId());
     this.nestOverview.activeOverviewScreen.set("text");
     this.topBarContentService.updateTopBarMessage(nestName);
+    this.topBarContentService.updateTopBarImage(nestImage)
   }
 
 }

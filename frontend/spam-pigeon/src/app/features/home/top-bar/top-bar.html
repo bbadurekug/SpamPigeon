@@ -4,7 +4,7 @@
         <ion-icon class="top-bar-icon" name="arrow-forward-outline"></ion-icon>
     </div>
     <div class="top-bar-message">
-        <img class="top-bar-logo" src="/assets/icons/logo.svg" alt="App Logo">
+        <img class="top-bar-logo" [src]="topBarImage() | base64Image" alt="App Logo">
         <p>{{ topBarMessage() }}</p>
     </div>
     <div class="top-bar-inbox">
