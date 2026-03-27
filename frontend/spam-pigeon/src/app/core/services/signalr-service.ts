@@ -28,7 +28,7 @@ export class SignalrService {
     this.hubConnection.on(method, callback);
   }
 
-  send(method: string, ...args: any[]) {
-    this.hubConnection.invoke(method, ...args);
+  async send(method: string, ...args: any[]) {
+    return await this.hubConnection.invoke(method, ...args);
   }
 }

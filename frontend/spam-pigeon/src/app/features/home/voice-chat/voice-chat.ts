@@ -27,7 +27,7 @@ export class VoiceChat implements OnInit{
   }
 
   call() {
-    const peerId = '1'; // docelowy user
+    const peerId = '7'; // docelowy user
     const channelName = 'chat-123'; // np. chatId
 
     this.callService.startCall(peerId, channelName);

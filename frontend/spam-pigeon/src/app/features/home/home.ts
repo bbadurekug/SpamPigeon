@@ -5,11 +5,11 @@ import { UserBar } from './user-bar/user-bar';
 import { SettingsModal } from './settings-modal/settings-modal';
 import { MatDialog } from '@angular/material/dialog';
 import { TopBarContent } from '../../core/services/top-bar-content';
-import { Subscription } from 'rxjs';
 import { HomeScreenOutlet } from "./home-screen-outlet/home-screen-outlet";
 import { FriendshipNotificationService } from '../../core/services/notifications/friendship-notification-service';
 import { PrivateChatNotificationService } from '../../core/services/notifications/private-chat-notification-service';
 import { NestTextChatNotificationService } from '../../core/services/notifications/nest-text-chat-notification-service';
+import { CallNotificationService } from '../../core/services/notifications/call-notification-service';
 
 @Component({
   selector: 'app-home',
@@ -22,6 +22,7 @@ export class Home {
   private privateChatNotifications = inject(PrivateChatNotificationService);
   private nestTextMessagesNotifications = inject(NestTextChatNotificationService);
   private friendshipNotifications = inject(FriendshipNotificationService);
+  private callNotifications = inject(CallNotificationService);
 
   constructor(
     public dialog: MatDialog,
