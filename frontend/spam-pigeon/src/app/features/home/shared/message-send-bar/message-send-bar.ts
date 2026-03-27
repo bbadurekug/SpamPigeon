@@ -71,4 +71,13 @@ export class MessageSendBar {
     }
   }
 
+  protected removeFile(filePath: string) {
+    this.filerService.deleteFile(filePath).subscribe({
+      next: () => {
+        this.filePaths.update(filePaths => filePaths.filter(path => path !== filePath));
+        console.log(`Plik ${filePath} usunięty.`);
+      }
+    });
+  }
+
 }

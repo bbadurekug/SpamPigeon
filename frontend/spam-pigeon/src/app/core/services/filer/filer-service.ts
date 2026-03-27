@@ -15,14 +15,22 @@ export class FilerService {
   uploadFile(file: File, chatId: number, authorId: number) {
     const guid = crypto.randomUUID();
 
-    const filePath = `${this.filerApiUrl}/private-chat/${chatId}/user/${authorId}/${guid}/${file.name}`;
+    const fileUrl = `${this.filerApiUrl}/private-chat/${chatId}/user/${authorId}/${guid}/${file.name}`;
 
     const formData = new FormData();
     formData.append('file', file, file.name);
 
-    return this.http.post(filePath, formData).pipe(
-      map(() => filePath)
+    return this.http.post(fileUrl, formData).pipe(
+      map(() => fileUrl)
     );
+  }
+
+  deleteFile(filePath: string) {
+    const folderUrl = filePath.substring(0, filePath.lastIndexOf('/') + 1);
+
+    const requestUrl = `${folderUrl}?recursive=true`;
+
+    return this.http.delete(requestUrl);
   }
 
 }

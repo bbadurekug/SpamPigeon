@@ -24,6 +24,11 @@
     border-radius: 10px;
 }
 
+.message-attachment-list {
+    display: flex;
+    flex-direction: column;
+}
+
 .message-send {
     width: 100%;
 }
