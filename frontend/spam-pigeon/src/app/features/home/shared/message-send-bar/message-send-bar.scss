@@ -77,6 +77,19 @@
     margin: 5px;
 }
 
+.message-send-file-input {
+    display: none;
+}
+
+.message-send-file-button {
+    background-color: transparent;
+    border: none;
+
+    &:focus {
+        outline: none;
+    }
+}
+
 .message-send-send {
     display: flex;
     flex-direction: row;

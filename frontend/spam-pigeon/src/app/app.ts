@@ -4,7 +4,7 @@ import { MatDialogModule } from '@angular/material/dialog';
 import { RouterOutlet } from '@angular/router';
 import { addIcons } from 'ionicons';
 import { enviroment } from '../enviroments/enviroment';
-import { closeOutline, arrowBackOutline, arrowForwardOutline, mailOutline, save, addCircle, add, checkmarkCircle, closeCircle, ellipsisVertical, settings, personAdd, call, videocam, send, happy, pencil, trash, returnUpBack, chevronForward, mic, headset, people, person } from 'ionicons/icons';
+import { closeOutline, arrowBackOutline, arrowForwardOutline, mailOutline, save, addCircle, add, checkmarkCircle, closeCircle, ellipsisVertical, settings, personAdd, call, videocam, send, happy, pencil, trash, returnUpBack, chevronForward, mic, headset, people, person, documentOutline } from 'ionicons/icons';
 import { SignalrService } from './core/services/signalr-service';
 import { Auth } from './core/services/auth';
 
@@ -32,7 +32,8 @@ addIcons({
   'ellipsis-vertical' : ellipsisVertical,
   'person-add': personAdd,
   'people': people,
-  'person': person
+  'person': person,
+  'document-outline': documentOutline
 });
 
 @Component({
