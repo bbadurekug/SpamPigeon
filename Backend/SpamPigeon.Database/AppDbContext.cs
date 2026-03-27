@@ -20,6 +20,7 @@ namespace SpamPigeon.Database
         public DbSet<NestUser> NestUsers { get; set; }
         public DbSet<NestTextChannel> NestTextChannels { get; set; }
         public DbSet<NestTextChannelMessage> NestTextChannelMessages { get; set; }
+        public DbSet<NestTextChannelMessageFile> NestTextChannelMessageFiles { get; set; }
 
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) 
         { 
@@ -142,6 +143,12 @@ namespace SpamPigeon.Database
                 .WithMany()
                 .HasForeignKey(m => m.ReplyToMessageId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<NestTextChannelMessage>()
+                .HasMany(m => m.Files)
+                .WithOne()
+                .HasForeignKey(f => f.MessageId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

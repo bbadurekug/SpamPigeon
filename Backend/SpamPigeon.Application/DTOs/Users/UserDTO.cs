@@ -16,7 +16,7 @@ namespace SpamPigeon.Application.DTOs.Users
         public string Bio { get; set; }
         public Gender Gender { get; set; }
         public DateTime DateOfBirth { get; set; }
-        public string ImageData { get; set; }
+        public string LogoPath { get; set; }
         public bool IsAdmin { get; set; }
     }
 }

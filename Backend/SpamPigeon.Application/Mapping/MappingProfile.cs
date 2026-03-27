@@ -43,12 +43,14 @@ namespace SpamPigeon.Application.Mapping
             CreateMap<NestTextChannel, NestTextChannelDTO>();
             CreateMap<NestTextChannel, NestTextChannelPreviewDTO>();
             CreateMap<NestTextChannelMessage, NestTextChannelMessageDTO>();
+            CreateMap<NestTextChannelMessageFile, NestTextChannelMessageFileDTO>();
             CreateMap<CreateNestCommand, Nest>();
             CreateMap<UpdateNestCommand, Nest>();
             CreateMap<CreateNestTextChannelCommand, NestTextChannel>();
             CreateMap<UpdateNestTextChannelCommand, NestTextChannel>();
             CreateMap<CreateNestTextChannelMessageCommand, NestTextChannelMessage>();
-            CreateMap<UpdateNestTextChannelMessageCommand, NestTextChannelMessage>();
+            CreateMap<UpdateNestTextChannelMessageCommand, NestTextChannelMessage>()
+                .ForMember(dest => dest.Files, opt => opt.Ignore());
         }
     }
 }

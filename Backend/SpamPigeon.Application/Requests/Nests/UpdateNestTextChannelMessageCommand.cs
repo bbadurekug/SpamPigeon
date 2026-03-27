@@ -3,9 +3,11 @@ using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.Authentication;
+using SpamPigeon.Application.DTOs.Nests;
 using SpamPigeon.Application.Extensions;
 using SpamPigeon.Application.Notifications;
 using SpamPigeon.Database;
+using SpamPigeon.Database.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
@@ -19,6 +21,7 @@ namespace SpamPigeon.Application.Requests.Nests
         public long Id { get; set; }
         public string Content { get; set; }
         public long? ReplyToMessageId { get; set; }
+        public List<UpdateNestTextChannelMessageFileDTO> Files { get; set; }
     }
 
     public class UpdateNestTextChannelMessageCommandValidator : AbstractValidator<UpdateNestTextChannelMessageCommand>
@@ -78,6 +81,18 @@ namespace SpamPigeon.Application.Requests.Nests
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.Content).NotEmpty();
+
+                    RuleForEach(x => x.Files)
+                        .Must(file => file != null)
+                        .WithMessage("File cannot be null")
+                        .DependentRules(() =>
+                        {
+                            RuleForEach(x => x.Files)
+                                .Must(file => file.Id != null || !string.IsNullOrWhiteSpace(file.FilePath))
+                                    .WithMessage("Invalid message file")
+                                .MustAsync(async (command, file, _) => file.Id is null || await dbContext.NestTextChannelMessageFiles.AnyAsync(dbFile => dbFile.Id == file.Id && dbFile.MessageId == command.Id))
+                                    .WithMessage("File does not exist or access denied");
+                        });
                 });
         }
     }
@@ -98,6 +113,24 @@ namespace SpamPigeon.Application.Requests.Nests
         public async Task Handle(UpdateNestTextChannelMessageCommand request, CancellationToken cancellationToken)
         {
             var message = await _dbContext.NestTextChannelMessages.FindAsync(request.Id);
+
+            var dbFilesToRemove = message.Files.Where(x => request.Files is null || !request.Files.Any(y => y.Id == x.Id)).ToList();
+            var newFiles = request.Files?.Where(x => x.Id is null)?.ToList() ?? new List<UpdateNestTextChannelMessageFileDTO>();
+
+            foreach (var dbFile in dbFilesToRemove)
+            {
+                message.Files.Remove(dbFile);
+                _dbContext.NestTextChannelMessageFiles.Remove(dbFile);
+            }
+
+            foreach (var newFileDto in newFiles)
+            {
+                message.Files.Add(new NestTextChannelMessageFile
+                {
+                    FilePath = newFileDto.FilePath,
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
 
             _mapper.Map(request, message);
             message.EditedAt = DateTime.UtcNow;

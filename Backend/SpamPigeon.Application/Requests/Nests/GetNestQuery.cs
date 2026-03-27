@@ -71,7 +71,7 @@ namespace SpamPigeon.Application.Requests.Nests
                 var user = users[nestUser.UserId];
                 nestUser.Nick = user.Nick;
                 nestUser.DisplayedName = user.DisplayedName;
-                nestUser.ImageData = user.ImageData;
+                nestUser.LogoPath = user.LogoPath;
             }
 
             return dto;

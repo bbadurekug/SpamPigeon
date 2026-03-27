@@ -21,6 +21,7 @@ namespace SpamPigeon.Application.Requests.Nests
         public long AuthorId { get; set; }
         public string Content { get; set; }
         public long? ReplyToMessageId { get; set; }
+        public List<string> FilePaths { get; set; }
     }
 
     public class CreateNestTextChannelMessageCommandValidator : AbstractValidator<CreateNestTextChannelMessageCommand>
@@ -55,6 +56,10 @@ namespace SpamPigeon.Application.Requests.Nests
                         .MustAsync(async (command, id, _) => await dbContext.NestTextChannelMessages.AnyAsync(x => x.Id == id && x.ChannelId == command.ChannelId))
                         .WithMessage("Original message to reply does not exist in destination nest text channel")
                         .When(x => x.ReplyToMessageId != null);
+
+                    RuleForEach(x => x.FilePaths)
+                        .Must(fc => !string.IsNullOrWhiteSpace(fc))
+                        .WithMessage("File path cannot be null");
                 });
         }
     }
@@ -76,6 +81,20 @@ namespace SpamPigeon.Application.Requests.Nests
         {
             var message = _mapper.Map<NestTextChannelMessage>(request);
             message.CreatedAt = DateTime.UtcNow;
+
+            if (request.FilePaths != null && request.FilePaths.Any())
+            {
+                message.Files = new List<NestTextChannelMessageFile>();
+
+                foreach (var filePath in request.FilePaths)
+                {
+                    message.Files.Add(new NestTextChannelMessageFile
+                    {
+                        FilePath = filePath,
+                        CreatedAt = DateTime.UtcNow
+                    });
+                }
+            }
 
             await _dbContext.NestTextChannelMessages.AddAsync(message);
             await _dbContext.SaveChangesAsync();

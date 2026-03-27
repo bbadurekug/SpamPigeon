@@ -20,6 +20,7 @@ namespace SpamPigeon.Database
         DbSet<NestUser> NestUsers { get; set; }
         DbSet<NestTextChannel> NestTextChannels { get; set; }
         DbSet<NestTextChannelMessage> NestTextChannelMessages { get; set; }
+        DbSet<NestTextChannelMessageFile> NestTextChannelMessageFiles { get; set; }
 
         Task<int> SaveChangesAsync(CancellationToken cancellationToken = default);
     }

@@ -15,5 +15,6 @@ namespace SpamPigeon.Application.DTOs.Nests
         public DateTime CreatedAt { get; set; }
         public DateTime? EditedAt { get; set; }
         public long? ReplyToMessageId { get; set; }
+        public List<NestTextChannelMessageFileDTO> Files { get; set; }
     }
 }
