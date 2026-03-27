@@ -69,10 +69,10 @@ namespace SpamPigeon.Database.Migrations
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("timestamp with time zone");
 
-                    b.Property<string>("ImageData")
+                    b.Property<string>("JoinCode")
                         .HasColumnType("text");
 
-                    b.Property<string>("JoinCode")
+                    b.Property<string>("LogoPath")
                         .HasColumnType("text");
 
                     b.Property<string>("Name")
@@ -144,6 +144,30 @@ namespace SpamPigeon.Database.Migrations
                     b.HasIndex("ReplyToMessageId");
 
                     b.ToTable("NestTextChannelMessages");
+                });
+
+            modelBuilder.Entity("SpamPigeon.Database.Models.NestTextChannelMessageFile", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FilePath")
+                        .HasColumnType("text");
+
+                    b.Property<long>("MessageId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("MessageId");
+
+                    b.ToTable("NestTextChannelMessageFiles");
                 });
 
             modelBuilder.Entity("SpamPigeon.Database.Models.NestUser", b =>
@@ -274,11 +298,11 @@ namespace SpamPigeon.Database.Migrations
                     b.Property<int>("Gender")
                         .HasColumnType("integer");
 
-                    b.Property<string>("ImageData")
-                        .HasColumnType("text");
-
                     b.Property<bool>("IsAdmin")
                         .HasColumnType("boolean");
+
+                    b.Property<string>("LogoPath")
+                        .HasColumnType("text");
 
                     b.Property<string>("Nick")
                         .HasColumnType("text");
@@ -359,6 +383,15 @@ namespace SpamPigeon.Database.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
                 });
 
+            modelBuilder.Entity("SpamPigeon.Database.Models.NestTextChannelMessageFile", b =>
+                {
+                    b.HasOne("SpamPigeon.Database.Models.NestTextChannelMessage", null)
+                        .WithMany("Files")
+                        .HasForeignKey("MessageId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SpamPigeon.Database.Models.NestUser", b =>
                 {
                     b.HasOne("SpamPigeon.Database.Models.Nest", null)
@@ -428,6 +461,11 @@ namespace SpamPigeon.Database.Migrations
             modelBuilder.Entity("SpamPigeon.Database.Models.NestTextChannel", b =>
                 {
                     b.Navigation("Messages");
+                });
+
+            modelBuilder.Entity("SpamPigeon.Database.Models.NestTextChannelMessage", b =>
+                {
+                    b.Navigation("Files");
                 });
 
             modelBuilder.Entity("SpamPigeon.Database.Models.PrivateChat", b =>
