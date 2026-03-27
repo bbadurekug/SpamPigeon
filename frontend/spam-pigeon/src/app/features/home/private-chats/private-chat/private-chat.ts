@@ -9,6 +9,7 @@ import { MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
 import { PrivateChatMessageEvents } from '../../../../core/services/events/private-chat-message-events';
 import { ChatUser, MessageChatHistory } from "../../shared/message-chat-history/message-chat-history";
 import { BidiModule } from "@angular/cdk/bidi";
+import { FilerService } from '../../../../core/services/filer/filer-service';
 
 @Component({
   selector: 'app-private-chat',
@@ -21,6 +22,7 @@ export class PrivateChat {
 
   private privateChatService = inject(PrivateChatService);
   private privateChatMessageEventsService = inject(PrivateChatMessageEvents);
+  private filerService = inject(FilerService);
   private userService = inject(UserService);
   private authService = inject(Auth);
 
@@ -124,6 +126,15 @@ export class PrivateChat {
   }
 
   protected deleteMessage(id : number) : void {
-    this.privateChatService.deletePrivateChatMessage(id).subscribe();
+    const message = this.messages().find(message => message.id === id);
+    const files = message?.files;
+
+    this.privateChatService.deletePrivateChatMessage(id).subscribe({
+      next: () => {
+        for (var file of files ?? []) {
+          this.filerService.deleteFile(file.filePath).subscribe();
+        }
+      }
+    });
   }
 }
