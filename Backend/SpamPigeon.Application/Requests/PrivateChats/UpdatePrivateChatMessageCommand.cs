@@ -3,6 +3,7 @@ using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.Authentication;
+using SpamPigeon.Application.DTOs.PrivateChats;
 using SpamPigeon.Application.Extensions;
 using SpamPigeon.Application.Notifications;
 using SpamPigeon.Database;
@@ -10,6 +11,7 @@ using SpamPigeon.Database.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -20,6 +22,7 @@ namespace SpamPigeon.Application.Requests.PrivateChats
         public long Id { get; set; }
         public string Content { get; set; }
         public long? ReplyToMessageId { get; set; }
+        public List<UpdatePrivateChatMessageFileDto> Files { get; set; }
     }
 
     public class UpdatePrivateChatMessageCommandValidator : AbstractValidator<UpdatePrivateChatMessageCommand>
@@ -80,6 +83,18 @@ namespace SpamPigeon.Application.Requests.PrivateChats
                 .DependentRules(() =>
                 {
                     RuleFor(x => x.Content).NotEmpty();
+
+                    RuleForEach(x => x.Files)
+                        .Must(file => file != null)
+                        .WithMessage("File cannot be null")
+                        .DependentRules(() =>
+                        {
+                            RuleForEach(x => x.Files)
+                                .Must(file => file.Id != null || !string.IsNullOrWhiteSpace(file.FilePath))
+                                    .WithMessage("Invalid message file")
+                                .MustAsync(async (command, file, _) => file.Id is null || await dbContext.PrivateChatMessageFiles.AnyAsync(dbFile => dbFile.Id == file.Id && dbFile.MessageId == command.Id))
+                                    .WithMessage("File does not exist or access denied");
+                        });
                 });
         }
     }
@@ -99,8 +114,26 @@ namespace SpamPigeon.Application.Requests.PrivateChats
 
         public async Task Handle(UpdatePrivateChatMessageCommand request, CancellationToken cancellationToken)
         {
-            var message = await _dbContext.PrivateChatMessages.FindAsync(request.Id);
-            
+            var message = await _dbContext.PrivateChatMessages.Include(x => x.Files).FirstOrDefaultAsync(x => x.Id == request.Id);
+
+            var dbFilesToRemove = message.Files.Where(x => request.Files is null || !request.Files.Any(y => y.Id == x.Id)).ToList();
+            var newFiles = request.Files?.Where(x => x.Id is null)?.ToList() ?? new List<UpdatePrivateChatMessageFileDto>();
+
+            foreach (var dbFile in dbFilesToRemove)
+            {
+                message.Files.Remove(dbFile);
+                _dbContext.PrivateChatMessageFiles.Remove(dbFile);
+            }
+
+            foreach (var newFileDto in newFiles)
+            {
+                message.Files.Add(new PrivateChatMessageFile
+                {
+                    FilePath = newFileDto.FilePath,
+                    CreatedAt = DateTime.UtcNow
+                });
+            }
+
             _mapper.Map(request, message);
             message.EditedAt = DateTime.UtcNow;
 

@@ -19,7 +19,7 @@ namespace SpamPigeon.Application.Requests.Nests
     {
         public long Id { get; set; }
         public string Name { get; set; }
-        public string ImageData { get; set; }
+        public string LogoPath { get; set; }
     }
 
     public class UpdateNestCommandValidator : AbstractValidator<UpdateNestCommand>
@@ -48,9 +48,9 @@ namespace SpamPigeon.Application.Requests.Nests
                     RuleFor(x => x.Name)
                         .NotEmpty();
 
-                    RuleFor(x => x.ImageData)
+                    RuleFor(x => x.LogoPath)
                         .Base64String()
-                        .When(command => command.ImageData != null);
+                        .When(command => command.LogoPath != null);
                 });
         }
     }

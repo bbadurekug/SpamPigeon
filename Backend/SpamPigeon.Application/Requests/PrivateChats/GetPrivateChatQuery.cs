@@ -51,6 +51,7 @@ namespace SpamPigeon.Application.Requests.PrivateChats
             var chat = await _dbContext.PrivateChats
                 .AsNoTracking()
                 .Include(x => x.Messages)
+                .ThenInclude(x => x.Files)
                 .FirstAsync(x => x.Id == request.Id);
 
             chat.Messages.Sort((a, b) => a.CreatedAt.CompareTo(b.CreatedAt));

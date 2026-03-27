@@ -15,10 +15,12 @@ namespace SpamPigeon.Database
         public DbSet<FriendshipInvitation> FriendshipInvitations { get; set; }
         public DbSet<PrivateChat> PrivateChats { get; set; }
         public DbSet<PrivateChatMessage> PrivateChatMessages { get; set; }
+        public DbSet<PrivateChatMessageFile> PrivateChatMessageFiles { get; set; }
         public DbSet<Nest> Nests { get; set; }
         public DbSet<NestUser> NestUsers { get; set; }
         public DbSet<NestTextChannel> NestTextChannels { get; set; }
         public DbSet<NestTextChannelMessage> NestTextChannelMessages { get; set; }
+        public DbSet<NestTextChannelMessageFile> NestTextChannelMessageFiles { get; set; }
 
         public AppDbContext(DbContextOptions<AppDbContext> options) : base(options) 
         { 
@@ -92,6 +94,12 @@ namespace SpamPigeon.Database
                 .HasForeignKey(pcm => pcm.ReplyToMessageId)
                 .OnDelete(DeleteBehavior.SetNull);
 
+            modelBuilder.Entity<PrivateChatMessage>()
+                .HasMany(pcm => pcm.Files)
+                .WithOne()
+                .HasForeignKey(pcmf => pcmf.MessageId)
+                .OnDelete(DeleteBehavior.Cascade);
+
             modelBuilder.Entity<Nest>()
                 .HasOne<User>()
                 .WithMany()
@@ -135,6 +143,12 @@ namespace SpamPigeon.Database
                 .WithMany()
                 .HasForeignKey(m => m.ReplyToMessageId)
                 .OnDelete(DeleteBehavior.SetNull);
+
+            modelBuilder.Entity<NestTextChannelMessage>()
+                .HasMany(m => m.Files)
+                .WithOne()
+                .HasForeignKey(f => f.MessageId)
+                .OnDelete(DeleteBehavior.Cascade);
         }
     }
 }

@@ -15,5 +15,6 @@ namespace SpamPigeon.Database.Models
         public DateTime CreatedAt { get; set; }
         public DateTime? EditedAt { get; set; }
         public long? ReplyToMessageId { get; set; }
+        public List<PrivateChatMessageFile> Files { get; set; }
     }
 }

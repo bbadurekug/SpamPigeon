@@ -40,6 +40,7 @@ builder.Services.AddAutoMapper(applicationProjectAssembly);
 builder.Services.AddScoped<IPasswordHasher<User>, PasswordHasher<User>>();
 
 builder.Services.AddHttpContextAccessor();
+builder.Services.AddHttpClient();
 builder.Services.AddScoped<IAuthenticatedUserContext, AuthenticatedUserContext>();
 builder.Services.AddSignalR();
 

@@ -18,7 +18,7 @@ namespace SpamPigeon.Application.Requests.Nests
     {
         public string Name { get; set; }
         public long OwnerId { get; set; }
-        public string ImageData { get; set; }
+        public string LogoPath { get; set; }
     }
 
     public class CreateNestCommandValidator : AbstractValidator<CreateNestCommand> 
@@ -33,9 +33,9 @@ namespace SpamPigeon.Application.Requests.Nests
                     RuleFor(x => x.Name)
                         .NotEmpty();
 
-                    RuleFor(x => x.ImageData)
+                    RuleFor(x => x.LogoPath)
                         .Base64String()
-                        .When(command => command.ImageData != null);
+                        .When(command => command.LogoPath != null);
                 });
         }
     }

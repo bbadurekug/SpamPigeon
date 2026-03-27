@@ -59,6 +59,7 @@ namespace SpamPigeon.Application.Requests.Nests
             var dbChannels = await _dbContext.NestTextChannels
                 .AsNoTracking()
                 .Include(x => x.Messages)
+                .ThenInclude(x => x.Files)
                 .Where(x => x.NestId == request.NestId)
                 .ToListAsync();
 
