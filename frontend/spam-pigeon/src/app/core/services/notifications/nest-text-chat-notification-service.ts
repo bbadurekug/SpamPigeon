@@ -4,7 +4,7 @@ import { Auth } from '../auth';
 import { NotificationService } from '../notification-service';
 import { UserViewModelService } from '../user-view-model-service';
 import { NestTextChatMessageEvents } from '../events/nest-text-chat-message-events';
-import { NestTextChatService } from '../nest-text-chat-service';
+import { NestTextChatMessage, NestTextChatService } from '../nest-text-chat-service';
 import { forkJoin, take } from 'rxjs';
 import { NestsEventsService } from '../events/nests-events-service';
 import { Nests } from '../nests';
@@ -82,7 +82,7 @@ export class NestTextChatNotificationService {
     );
     this.signalR.on<NestUserMessageDeleted>(
       'NestUserMessageDeleted',
-      (data) => this.events.notifyChanged()
+      (data) => this.handleMessageDeleted(data)
     );
   }
 
@@ -97,17 +97,10 @@ export class NestTextChatNotificationService {
   }
   
   private handleMessageCreation(data: NestUserMessageCreated) {
-    const userId = this.auth.getUserId();
-
-    if (!userId) return;
-
-    const nests = this.nestsService.nestsResource.value();
-
-    if (!nests) return;
-
-    if (!nests.find(pc => pc.members.find(m => m.userId == userId))) return;
-
-    this.events.notifyChanged();
+    if(data.channelId !== this.nestEvents.selectedChannel()) return;
+    
+    const newMessage: NestTextChatMessage = { ...data };
+    this.events.addMessage(newMessage);
     
     if (data.channelId != this.nestEvents.selectedChannel()){
       forkJoin({
@@ -123,14 +116,18 @@ export class NestTextChatNotificationService {
               { label: 'Przejdź do wiadomości', action: () => this.nestTextChatService.switchToTextChat(channel.nestId, channel.id) }
             ]
           });
-        },   
+        },
       });
     }
   }
   
-  private handleMessageUpdate(data: NestUserMessageUpdated) { 
+  private handleMessageUpdate(data: NestUserMessageUpdated) {
     if (data.channelId !== this.nestEvents.selectedChannel()) return;
     
-    this.events.notifyChanged();
+    this.events.updateMessage(data);
+  }
+
+  private handleMessageDeleted(data: NestUserMessageDeleted) {
+    this.events.deleteMessage(data.messageOldId);
   }
 }
