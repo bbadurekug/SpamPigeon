@@ -112,7 +112,7 @@ namespace SpamPigeon.Application.Requests.Nests
 
         public async Task Handle(UpdateNestTextChannelMessageCommand request, CancellationToken cancellationToken)
         {
-            var message = await _dbContext.NestTextChannelMessages.FindAsync(request.Id);
+            var message = await _dbContext.NestTextChannelMessages.Include(x => x.Files).FirstOrDefaultAsync(x => x.Id == request.Id);
 
             var dbFilesToRemove = message.Files.Where(x => request.Files is null || !request.Files.Any(y => y.Id == x.Id)).ToList();
             var newFiles = request.Files?.Where(x => x.Id is null)?.ToList() ?? new List<UpdateNestTextChannelMessageFileDTO>();

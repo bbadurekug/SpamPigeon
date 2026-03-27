@@ -49,7 +49,10 @@ namespace SpamPigeon.Application.Requests.PrivateChats
 
         public async Task<IEnumerable<PrivateChatDTO>> Handle(GetPrivateChatsQuery request, CancellationToken cancellationToken)
         {
-            IQueryable<PrivateChat> query = _dbContext.PrivateChats.Include(x => x.Messages).AsNoTracking();
+            IQueryable<PrivateChat> query = _dbContext.PrivateChats
+                .Include(x => x.Messages)
+                .ThenInclude(x => x.Files)
+                .AsNoTracking();
 
             if (request.User2Id != null)
             {
