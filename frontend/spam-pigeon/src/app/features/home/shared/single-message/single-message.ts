@@ -6,6 +6,7 @@ import { FormControl, FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MessageDeletionConfirmationDialog } from '../../dialogs/message-deletion-confirmation-dialog/message-deletion-confirmation-dialog';
 import { ChatMessage, ChatUser } from '../message-chat-history/message-chat-history';
+import { AttachmentDeletionConfirmation } from '../../dialogs/attachment-deletion-confirmation/attachment-deletion-confirmation';
 
 export interface AttachmentDeletedPayload {
   messageId: number,
@@ -91,7 +92,7 @@ export class SingleMessage {
     }, 0);
   }
 
-  protected openDeletionConfirmationDialog() : void {
+  protected openMessageDeletionConfirmationDialog() : void {
     this.matDialog.open(MessageDeletionConfirmationDialog, {data : this.deleteMessage.bind(this)});
   }
 
@@ -99,7 +100,16 @@ export class SingleMessage {
     this.deleteMessageOutput.emit(this.message().id);
   }
 
-  protected deleteAttachment(fileId : number) : void {
+  protected openAttachmentDeletionConfirmationDialog(fileId : number) : void {
+    this.matDialog.open(AttachmentDeletionConfirmation, {
+      data : {
+        action: this.deleteMessage.bind(this),
+        id: fileId
+      }
+    });
+  }
+
+  private deleteAttachment(fileId : number) : void {
     const payload : AttachmentDeletedPayload = {
       messageId: this.message().id,
       fileId: fileId

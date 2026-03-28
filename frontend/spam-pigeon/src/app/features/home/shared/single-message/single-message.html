@@ -72,7 +72,9 @@
                                 <span>{{ file.filePath.split('/').pop() }}</span>
                             </a>
                         </div>
-                        <ion-icon class="message-attachment-delete" (click)="deleteAttachment(file.id)" name="trash"></ion-icon>
+                        @if (localUser()) {
+                            <ion-icon class="message-attachment-delete" (click)="openAttachmentDeletionConfirmationDialog(file.id)" name="trash"></ion-icon>
+                        }
                     </div>
                 }
             </div>
@@ -90,7 +92,7 @@
                 }
                 @if (localUser()) {
                     <div class="message-single-action-bar-delete">
-                        <ion-icon class="message-single-action-bar-icon-delete" name="trash" (click)="openDeletionConfirmationDialog()"></ion-icon>
+                        <ion-icon class="message-single-action-bar-icon-delete" name="trash" (click)="openMessageDeletionConfirmationDialog()"></ion-icon>
                     </div>
                 }
             </div>
