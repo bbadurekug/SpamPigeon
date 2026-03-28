@@ -4,7 +4,12 @@
             @for (filePath of filePaths(); track filePath) {
                 <div class="message-attachment-container">
                     <div class="message-attachment">
-                        <ion-icon class="message-attachment-icon" name="document-outline"></ion-icon>
+                        @if (isImageFile(filePath)) {
+                            <img class="message-attachemnt-image" [src]="filePath" alt="Podgląd">
+                        }
+                        @else {
+                            <ion-icon class="message-attachment-icon" name="document-outline"></ion-icon>
+                        }
                         <p class="message-attachment-name">{{ filePath.split('/').pop() }}</p>
                     </div>
                     <ion-icon class="message-attachment-delete" (click)="removeFile(filePath)" name="trash"></ion-icon>

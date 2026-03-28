@@ -21,7 +21,6 @@ export class AttachmentDeletionConfirmation {
   }
 
   protected confirmDeletion() : void {
-    console.log(this.data.id);
     this.data.action(this.data.id);
     this.closeDialog();
   }

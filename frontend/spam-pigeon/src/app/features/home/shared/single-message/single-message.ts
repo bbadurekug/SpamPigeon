@@ -103,7 +103,7 @@ export class SingleMessage {
   protected openAttachmentDeletionConfirmationDialog(fileId : number) : void {
     this.matDialog.open(AttachmentDeletionConfirmation, {
       data : {
-        action: this.deleteMessage.bind(this),
+        action: this.deleteAttachment.bind(this),
         id: fileId
       }
     });
@@ -120,6 +120,12 @@ export class SingleMessage {
 
   protected scrollToMessage(replyToMessageId: number) : void {
     this.scrollToMessageOutput.emit(replyToMessageId);
+  }
+
+  protected isImageFile(filePath: string) : boolean {
+    const extension = filePath.split('.').pop()?.toLowerCase();
+
+    return (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(extension ?? ''));
   }
 
 }

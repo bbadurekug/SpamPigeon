@@ -15,8 +15,6 @@ import { Auth } from '../../../../core/services/auth';
 export class MessageSendBar {
 
   private filerService = inject(FilerService);
-  private privateChatMessageEventsService = inject(PrivateChatMessageEvents);
-  private authService = inject(Auth);
 
   private messageEditInput = viewChild<ElementRef>('messageEditInput');
 
@@ -44,7 +42,6 @@ export class MessageSendBar {
   protected sendMessage() : void {
     this.sendMessageOutput.emit(this.messageContent());
     this.messageContent.set('');
-    this.replyingToMessageId.set(null);
   }
 
   protected cancelReplying() : void {
@@ -61,6 +58,12 @@ export class MessageSendBar {
         this.filePaths.update(filePaths => filePaths.filter(path => path !== filePath));
       }
     });
+  }
+
+  protected isImageFile(filePath: string) : boolean {
+    const extension = filePath.split('.').pop()?.toLowerCase();
+
+    return (['jpg', 'jpeg', 'png', 'gif', 'webp'].includes(extension ?? ''));
   }
 
 }

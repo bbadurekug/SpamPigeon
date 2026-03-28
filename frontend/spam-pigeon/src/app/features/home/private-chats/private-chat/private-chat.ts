@@ -112,6 +112,7 @@ export class PrivateChat {
       this.privateChatService
       .sendPrivateChatMessage(this.localUserId!, content, this.replyingToMessageId(), this.filePaths())
       .subscribe(() => {
+        this.replyingToMessageId.set(null);
         this.filePaths.set([]);
       });
     }

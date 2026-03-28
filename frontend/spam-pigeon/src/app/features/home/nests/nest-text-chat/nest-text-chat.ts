@@ -95,6 +95,7 @@ export class NestTextChat {
     if(messageContent.trim() != '') {
       this.nestTextChatService.sendNestTextChatMessage(this.localUserId!, messageContent, this.replyingToMessageId(), this.filePaths())
         .subscribe(() => {
+          this.replyingToMessageId.set(null);
           this.filePaths.set([]);
         });
     }

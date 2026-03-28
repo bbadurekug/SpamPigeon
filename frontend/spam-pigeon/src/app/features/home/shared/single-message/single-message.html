@@ -56,29 +56,34 @@
                         </div>
                     }
                 }
-            </div>
-        </div>
-        @if (message().files && message().files.length > 0) {
-            <div class="message-attachments">
-                @for (file of message().files; track file.id) {
-                    <div class="message-attachment-container">
-                        <div class="message-attachment">
-                            <ion-icon class="message-attachment-icon" name="document-outline"></ion-icon>
-                            <a
-                                class="message-single-attachment-name"
-                                [href]="file.filePath"
-                                [download]="file.filePath.split('/').pop()"
-                                target="_blank">
-                                <span>{{ file.filePath.split('/').pop() }}</span>
-                            </a>
-                        </div>
-                        @if (localUser()) {
-                            <ion-icon class="message-attachment-delete" (click)="openAttachmentDeletionConfirmationDialog(file.id)" name="trash"></ion-icon>
+                @if (message().files && message().files.length > 0) {
+                    <div class="message-attachments">
+                        @for (file of message().files; track file.id) {
+                            <div class="message-attachment-container">
+                                @if (isImageFile(file.filePath)) {
+                                    <img class="message-attachemnt-image" [src]="file.filePath" alt="Podgląd">
+                                }
+                                @else {
+                                    <div class="message-attachment">
+                                        <ion-icon class="message-attachment-icon" name="document-outline"></ion-icon>
+                                        <a
+                                            class="message-single-attachment-name"
+                                            [href]="file.filePath"
+                                            [download]="file.filePath.split('/').pop()"
+                                            target="_blank">
+                                            <span>{{ file.filePath.split('/').pop() }}</span>
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                            @if (localUser()) {
+                                <ion-icon class="message-attachment-delete" (click)="openAttachmentDeletionConfirmationDialog(file.id)" name="trash"></ion-icon>
+                            }
                         }
                     </div>
                 }
             </div>
-        }
+        </div>
         <div class="message-single-action">
             <div class="message-single-action-bar">
                 
