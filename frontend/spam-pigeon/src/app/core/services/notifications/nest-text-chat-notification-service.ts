@@ -99,12 +99,11 @@ export class NestTextChatNotificationService {
   }
   
   private handleMessageCreation(data: NestUserMessageCreated) {
-    if(data.channelId !== this.nestEvents.selectedChannel()) return;
-    
-    const newMessage: NestTextChatMessage = { ...data };
-    this.events.addMessage(newMessage);
-    
-    if (data.channelId != this.nestEvents.selectedChannel()){
+    if(data.channelId === this.nestEvents.selectedChannel()) {
+      const newMessage: NestTextChatMessage = { ...data };
+      this.events.addMessage(newMessage);
+    }
+    else {
       forkJoin({
         channel: this.nestTextChatService.nestTextChatResource(data.channelId).pipe(take(1)),
         user: this.userService.getUser(data.authorId).pipe(take(1))

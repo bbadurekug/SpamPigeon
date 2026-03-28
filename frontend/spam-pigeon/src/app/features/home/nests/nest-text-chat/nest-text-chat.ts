@@ -54,7 +54,7 @@ export class NestTextChat {
     return [...allMessages]
       .sort((a, b) => {
         return a.createdAt.localeCompare(b.createdAt);
-      });
+      }) ?? [];
   });
 
   protected nestMembers = computed<NestUserViewModel[]>(() => {
@@ -64,7 +64,9 @@ export class NestTextChat {
   protected nestMembersMap = computed<Map<number, ChatUser>>(() => {
     const nestUsersList = this.nestResource.value()?.members;
 
-    return new Map(nestUsersList!.map(nestUser => {
+    if (!nestUsersList) return new Map();
+
+    return new Map(nestUsersList.map(nestUser => {
         const unifiedUser: ChatUser = {
           id: nestUser.userId,
           nick: nestUser.nick,
@@ -73,7 +75,7 @@ export class NestTextChat {
         }
         return [unifiedUser.id, unifiedUser] as [ number, ChatUser ]
       })
-    );
+    ) ?? new Map();
   });
 
   protected replyingToUser = computed<ChatUser | undefined>(() => {

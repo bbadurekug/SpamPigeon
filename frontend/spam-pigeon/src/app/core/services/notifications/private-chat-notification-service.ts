@@ -97,12 +97,11 @@ export class PrivateChatNotificationService {
   }
   
   private handleMessageCreation(data: PrivateChatMessageCreated) {
-    if(data.privateChatId !== this.privateChatService.chatId()) return;
-
-    const newMessage: PrivateChatMessage = { ...data };
-    this.events.addMessage(newMessage);
-    
-    if (data.privateChatId != this.privateChatService.chatId()){
+    if(data.privateChatId === this.privateChatService.chatId()) {
+      const newMessage: PrivateChatMessage = { ...data };
+      this.events.addMessage(newMessage);
+    }
+    else {
       this.userService.getUser(data.authorId).subscribe(user => {
         this.notification.show({
           title: user.displayedName,
