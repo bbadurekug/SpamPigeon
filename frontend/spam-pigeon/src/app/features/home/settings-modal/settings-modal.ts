@@ -15,7 +15,7 @@ export interface ModifyUserPayload {
   bio?: string;
   gender?: number;
   dateOfBirth?: string;
-  imageData?: string;
+  logoPath?: string;
 }
 
 @Component({
@@ -51,7 +51,7 @@ export class SettingsModal {
 
   userImage: File | null = null;
   previewImageUrl? : string;
-  previewImageData? : string;
+  previewlogoPath? : string;
 
   ngOnInit(): void {
     this.currentUserResource.reload();
@@ -67,7 +67,7 @@ export class SettingsModal {
       dateOfBirth: user.dateOfBirth ? user.dateOfBirth.substring(0, 10) : ''
     });
 
-    this.previewImageData = user.imageData;
+    this.previewlogoPath = user.logoPath;
   }
 
   async onModifyUser() : Promise<void> {
@@ -100,9 +100,9 @@ export class SettingsModal {
     }
 
     if (this.userImage) {
-      payload.imageData = await this.imageConverter.fileToBase64(this.userImage);
+      payload.logoPath = await this.imageConverter.fileToBase64(this.userImage);
     } else {
-      payload.imageData = user.imageData;
+      payload.logoPath = user.logoPath;
     }
 
     const {id, ...changes} = payload;

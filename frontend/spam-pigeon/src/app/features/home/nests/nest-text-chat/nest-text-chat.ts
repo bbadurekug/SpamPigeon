@@ -69,7 +69,7 @@ export class NestTextChat {
           id: nestUser.userId,
           nick: nestUser.nick,
           displayedName: nestUser.displayedName,
-          imageData: nestUser.imageData
+          logoPath: nestUser.logoPath
         }
         return [unifiedUser.id, unifiedUser] as [ number, ChatUser ]
       })

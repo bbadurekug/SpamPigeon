@@ -87,7 +87,7 @@ export class PrivateChatNotificationService {
         this.notification.show({
           title: user.displayedName,
           message: `${messageContent}`,
-          imageData: user.imageData,
+          logoPath: user.logoPath,
           actions: [
             { label: 'Przejdź do czatu', action: () => this.privateChatService.openOrCreateChatWith(authorId) }
           ]
@@ -107,7 +107,7 @@ export class PrivateChatNotificationService {
         this.notification.show({
           title: user.displayedName,
           message: `${data.content}`,
-          imageData: user.imageData,
+          logoPath: user.logoPath,
           actions: [
             { label: 'Przejdź do czatu', action: () => this.privateChatService.openOrCreateChatWith(data.authorId) }
           ]

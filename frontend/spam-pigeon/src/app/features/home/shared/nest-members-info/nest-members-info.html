@@ -1,7 +1,7 @@
 <div class="nest-members-info-container" [class.hidden]="!membersListStatus()">
     @for (member of members(); track member.userId) {
         <div class="nest-members-info-member" (click)="navigateToPrivateChat(member.userId)">
-            <img class="nest-members-info-member-picture" [src]="member.imageData | base64Image" alt="User Image"/>
+            <img class="nest-members-info-member-picture" [src]="member.logoPath | base64Image" alt="User Image"/>
             <div class="nest-members-info-member-name">
                 {{ member.displayedName }}
             </div>

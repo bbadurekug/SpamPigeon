@@ -13,7 +13,7 @@ export interface ModifyNestPayload {
   id: number;
   name?: string;
   ownerId?: number;
-  imageData?: string;
+  logoPath?: string;
 }
 
 @Component({
@@ -40,7 +40,7 @@ export class SettingsNestDialog implements OnInit{
 
   nestImage: File | null = null;
   previewImageUrl?: string;
-  previewImageData?: string;
+  previewlogoPath?: string;
 
   ngOnInit(): void {
     this.nestResource.reload();
@@ -52,7 +52,7 @@ export class SettingsNestDialog implements OnInit{
       ownerId: nest.ownerId
     });
 
-    this.previewImageData = nest.imageData;
+    this.previewlogoPath = nest.logoPath;
   }
 
   async onModifyNest() : Promise<void> {
@@ -73,9 +73,9 @@ export class SettingsNestDialog implements OnInit{
     }
 
     if (this.nestImage) {
-      payload.imageData = await this.imageConverter.fileToBase64(this.nestImage);
+      payload.logoPath = await this.imageConverter.fileToBase64(this.nestImage);
     } else {
-      payload.imageData = nest.imageData;
+      payload.logoPath = nest.logoPath;
     }
 
 

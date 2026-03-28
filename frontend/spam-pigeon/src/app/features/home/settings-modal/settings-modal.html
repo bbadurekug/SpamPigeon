@@ -30,8 +30,8 @@
         </form>
         <div class="user-info-container">
           <div class="user-info-top">
-            @if (userImage || previewImageData) {
-              <img class="user-avatar-preview" [src]="userImage ? previewImageUrl : (previewImageData | base64Image)"/>
+            @if (userImage || previewlogoPath) {
+              <img class="user-avatar-preview" [src]="userImage ? previewImageUrl : (previewlogoPath | base64Image)"/>
             } @else {
               <img class="user-avatar-preview" [src]="null | base64Image">
             }

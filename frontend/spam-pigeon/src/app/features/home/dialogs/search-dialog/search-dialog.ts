@@ -100,9 +100,9 @@ export class SearchDialog implements OnInit {
 }
 
   getImage(item: SearchResult) {
-    if (item.type === 'nest') return item.data.imageData;
-    if (item.type == 'chat') return item.user.imageData;
-    if (item.type == 'friend') return item.data.user.imageData;
+    if (item.type === 'nest') return item.data.logoPath;
+    if (item.type == 'chat') return item.user.logoPath;
+    if (item.type == 'friend') return item.data.user.logoPath;
     return
   }
 

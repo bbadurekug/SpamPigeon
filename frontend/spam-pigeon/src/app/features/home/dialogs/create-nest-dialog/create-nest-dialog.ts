@@ -16,7 +16,7 @@ export class CreateNestDialog {
 
   nestName: string = '';
   nestImage: File | null = null;
-  previewImageData: string | null = null;
+  previewlogoPath: string | null = null;
 
   private nestsService = inject(Nests);
   private authService = inject(Auth);
@@ -27,14 +27,14 @@ export class CreateNestDialog {
   async onAddNest(): Promise<void> {
     const userId = this.authService.getUserId();
 
-    let nestImageData: string | null = null;
+    let nestlogoPath: string | null = null;
 
     if (this.nestImage) {
-      nestImageData = await this.imageConverter.fileToBase64(this.nestImage);
+      nestlogoPath = await this.imageConverter.fileToBase64(this.nestImage);
     }
 
 
-    this.nestsService.addNest(this.nestName, userId, nestImageData).subscribe({
+    this.nestsService.addNest(this.nestName, userId, nestlogoPath).subscribe({
       next: () => this.dialogRef.close('added'),
       error: err => console.error("Error: ", err)
     });
@@ -44,7 +44,7 @@ export class CreateNestDialog {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files.length > 0) {
       this.nestImage = input.files[0];
-      this.previewImageData = URL.createObjectURL(this.nestImage);
+      this.previewlogoPath = URL.createObjectURL(this.nestImage);
     } else {
       this.nestImage = null;
     }

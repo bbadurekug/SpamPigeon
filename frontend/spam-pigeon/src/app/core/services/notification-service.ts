@@ -5,7 +5,7 @@ import { NotificationUserViewModel } from '../../shared/notifications/notificati
 export interface NotificationPayload {
   title?: string;
   message: string;
-  imageData?: string;
+  logoPath?: string;
   actions?: Array<{
     label: string;
     action: () => void;

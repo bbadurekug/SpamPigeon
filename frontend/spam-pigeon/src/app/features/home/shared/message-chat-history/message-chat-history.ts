@@ -9,7 +9,7 @@ export interface ChatUser {
   nick: string;
   displayedName: string;
   bio?: string;
-  imageData: string;
+  logoPath: string;
 }
 
 export type ChatMessage = PrivateChatMessage | NestTextChatMessage;

@@ -113,7 +113,7 @@ export class NestTextChatNotificationService {
           this.notification.show({
             title: `${user.displayedName} (${channel.name}, kanał tekstowy)`,
             message: data.content,
-            imageData: user.imageData,
+            logoPath: user.logoPath,
             actions: [
               { label: 'Przejdź do wiadomości', action: () => this.nestTextChatService.switchToTextChat(channel.nestId, channel.id) }
             ]

@@ -8,7 +8,7 @@
                     <ion-icon class="message-single-reply-side-icon" name="chevron-forward"></ion-icon>
                 </div>
                 <div class="message-single-reply-content" (click)="scrollToMessage(replyingToMessage()?.id!)">
-                    <img class="message-single-reply-content-picture" [src]="replyingToMessageAuthor()?.imageData | base64Image" alt="User Image"/>
+                    <img class="message-single-reply-content-picture" [src]="replyingToMessageAuthor()?.logoPath | base64Image" alt="User Image"/>
                     <div class="message-single-reply-content-name">
                         {{ replyingToMessageAuthor()?.displayedName }}
                     </div>
@@ -23,7 +23,7 @@
                 @if (isRepeating()) {
                     <div class="message-single-side-date">{{ message().createdAt | date: 'HH:mm' }}</div>
                 } @else {
-                    <img class="message-single-side-picture" [src]="author()?.imageData | base64Image" alt="User Image"/>
+                    <img class="message-single-side-picture" [src]="author()?.logoPath | base64Image" alt="User Image"/>
                 }
             </div>
             <div class="message-single-content">
@@ -58,7 +58,7 @@
                 }
             </div>
         </div>
-        @if (message().files.length > 0) {
+        @if (message().files && message().files.length > 0) {
             <div class="message-attachments">
                 @for (file of message().files; track file.id) {
                     <div class="message-attachment-container">
