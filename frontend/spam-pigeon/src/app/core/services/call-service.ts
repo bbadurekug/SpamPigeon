@@ -1,4 +1,4 @@
-import { inject, Injectable } from '@angular/core';
+import { computed, inject, Injectable, signal } from '@angular/core';
 import { SignalrService } from './signalr-service';
 
 @Injectable({
@@ -7,7 +7,15 @@ import { SignalrService } from './signalr-service';
 export class CallService {
   private signalR = inject(SignalrService);
   private peerConnections: Map<string, RTCPeerConnection> = new Map();
-  onRemoteStream?: (peerId: string, stream: MediaStream) => void;
+
+  isInCall = false;
+  currentCall = signal<{peerId: string; channelName: string} | null>(null);
+  remoteStreams =  signal<Map<string, MediaStream>>(new Map());
+
+  remoteStream = computed(() => {
+    const streams = this.remoteStreams();
+    return Array.from(streams.values())[0] ?? null;
+  });
 
   async joinChannel(channelName: string) {
     await this.signalR.send('JoinChannel', channelName);
@@ -28,7 +36,13 @@ export class CallService {
     localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
 
     pc.ontrack = (event) => {
-      this.onRemoteStream?.(peerId, event.streams[0]);
+      const stream = event.streams[0];
+
+      this.remoteStreams.update(prev => {
+        const newMap = new Map(prev);
+        newMap.set(peerId, stream);
+        return newMap;
+      });
     };
 
     pc.onicecandidate = (event) => {
@@ -45,6 +59,9 @@ export class CallService {
   }
 
   async startCall(peerId: string, channelName: string) {
+    this.currentCall.set({ peerId, channelName });
+    this.isInCall = true;
+
     const pc = await this.createPeerConnection(peerId, channelName);
 
     const offer = await pc.createOffer();
@@ -83,10 +100,14 @@ export class CallService {
 
     await pc.addIceCandidate(new RTCIceCandidate(candidate));
   }
-  
+
   endCall(channelName: string) {
     this.signalR.send('EndCall', channelName);
     this.peerConnections.forEach(pc => pc.close());
     this.peerConnections.clear();
+
+    this.remoteStreams.set(new Map());
+    this.currentCall.set(null);
+    this.isInCall = false;
   }
 }

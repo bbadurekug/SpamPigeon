@@ -1,4 +1,4 @@
-import { Component, ElementRef, inject, OnInit, ViewChild } from '@angular/core';
+import { Component, effect, ElementRef, inject, OnInit, viewChild, ViewChild } from '@angular/core';
 import { Base64ImagePipe } from "../../../shared/pipes/base64-image-pipe";
 import { IonIcon } from "@ionic/angular/standalone";
 import { CallService } from '../../../core/services/call-service';
@@ -11,23 +11,29 @@ import { CallService } from '../../../core/services/call-service';
 })
 export class VoiceChat implements OnInit{
 
-  @ViewChild('remoteVideo') remoteVideo!: ElementRef<HTMLVideoElement>;
 
   private callService = inject(CallService);
+  remoteVideo = viewChild<ElementRef<HTMLVideoElement>>('remoteVideo');
+
+  streamEffect = effect(() => {
+    const stream = this.callService.remoteStream();
+    const videoRef = this.remoteVideo();
+
+    if (!stream || !videoRef) return;
+
+    videoRef.nativeElement.srcObject = stream;
+  });
+
 
   ngOnInit() {
+    console.log("init");
     const channelName = 'chat-123';
     this.callService.joinChannel(channelName);
   }
-  
-  ngAfterViewInit() {
-    this.callService.onRemoteStream = (peerId, stream) => {
-      this.remoteVideo.nativeElement.srcObject = stream;
-    };
-  }
+
 
   call() {
-    const peerId = '7'; // docelowy user
+    const peerId = '2'; // docelowy user
     const channelName = 'chat-123'; // np. chatId
 
     this.callService.startCall(peerId, channelName);
