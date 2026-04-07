@@ -1,4 +1,9 @@
 <div class="user-bar-container">
+    @if (callService.isInCall()) {
+      <div class="user-bar-current-call-info-container" (click)="onOpenCurrentCall()">
+        <div>Obecna rozmowa</div>
+      </div>
+    }
     <div class="user-bar-background">
         <div class="user-bar-user">
             <img class="user-bar-user-icon rounded" [src]="currentUserResource.value()?.imageData | base64Image" alt="User Icon">

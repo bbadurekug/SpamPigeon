@@ -8,6 +8,7 @@ import { FormsModule } from '@angular/forms';
 import { Nests } from '../../../core/services/nests';
 import { Base64ImagePipe } from "../../../shared/pipes/base64-image-pipe";
 import { HomeOverview } from '../../../core/services/home-overview';
+import { CallService } from '../../../core/services/call-service';
 
 @Component({
   selector: 'app-private-chat',
@@ -34,6 +35,7 @@ export class PrivateChat {
   private authService = inject(Auth);
   private nestService = inject(Nests)
   private homeOverview = inject(HomeOverview);
+  private callService = inject(CallService);
 
 
   constructor() {
@@ -265,6 +267,10 @@ export class PrivateChat {
   }
 
   onCallChatter() {
+    const peerId = this.chatter()?.toString();
+    if (!peerId) return;
+    
     this.homeOverview.activeOverviewScreen.set('voice-chat');
+    this.callService.startCall(peerId);
   }
 }

@@ -7,19 +7,16 @@ import { NotificationService } from '../notification-service';
 
 export interface IncomingOfferEvent {
   fromUserId: string;
-  channelName: string;
   sdp: string;
 }
 
 export interface IncomingAnswerEvent {
   fromUserId: string;
-  channelName: string;
   sdp: string;
 }
 
 export interface IceCandidateEvent {
   fromUserId: string;
-  channelName: string;
   candidate: RTCIceCandidateInit;
 }
 
@@ -49,7 +46,7 @@ export class CallNotificationService {
     });
 
     this.signalR.on('CallEnded', () => {
-      console.log('Call ended');
+      this.callService.handleEndCall();
     });
   }
 
@@ -64,7 +61,6 @@ export class CallNotificationService {
             label: 'Odbierz',
             action: () => this.callService.acceptCall(
               data.fromUserId,
-              data.channelName,
               data.sdp
             )
           }

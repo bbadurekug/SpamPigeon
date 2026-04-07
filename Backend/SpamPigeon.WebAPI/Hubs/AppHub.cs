@@ -14,7 +14,6 @@ namespace SpamPigeon.WebAPI.Hubs
 
         public async Task JoinChannel(string channelName)
         {
-            Console.WriteLine($"User {Context.UserIdentifier} joined {channelName}");
             await Groups.AddToGroupAsync(Context.ConnectionId, channelName);
         }
 
@@ -23,41 +22,39 @@ namespace SpamPigeon.WebAPI.Hubs
             await Groups.RemoveFromGroupAsync(Context.ConnectionId, channelName);
         }
 
-        public async Task SendWebRtcOffer(string channelName, object data)
+        public async Task SendWebRtcOffer(string toUserId, object data)
         {
-            Console.WriteLine($"User {Context.UserIdentifier} sends offer");
-            await Clients.Group(channelName).SendAsync("WebRTC_Offer", new
+            await Clients.User(toUserId).SendAsync("WebRTC_Offer", new
             {
                 fromUserId = Context.UserIdentifier,
-                channelName,
                 sdp = data
             });
         }
 
-        public async Task SendWebRtcAnswer(string channelName, object data)
+        public async Task SendWebRtcAnswer(string toUserId, object data)
         {
             Console.WriteLine($"User {Context.UserIdentifier} answers to offer");
-            await Clients.Group(channelName).SendAsync("WebRTC_Answer", new
+            await Clients.User(toUserId).SendAsync("WebRTC_Answer", new
             {
                 fromUserId = Context.UserIdentifier,
-                channelName,
                 sdp = data
             });
         }
 
-        public async Task SendIceCandidate(string channelName, IceCandidateDto data)
+        public async Task SendIceCandidate(string toUserId, IceCandidateDto data)
         {
-            await Clients.Group(channelName).SendAsync("WebRTC_IceCandidate", new
+            await Clients.User(toUserId).SendAsync("WebRTC_IceCandidate", new
             {
                 fromUserId = Context.UserIdentifier,
-                channelName,
                 candidate = data.Candidate
             });
         }
 
-        public async Task EndCall(string channelName)
+        public async Task EndCall(string toUserId)
         {
-            await Clients.Group(channelName).SendAsync("CallEnded");
+            var users = new List<string> { toUserId, Context.UserIdentifier };
+            Console.WriteLine(users);
+            await Clients.Users(users).SendAsync("CallEnded");
         }
     }
  }
