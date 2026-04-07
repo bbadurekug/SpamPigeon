@@ -18,8 +18,8 @@
                     <div class="voice-chat-option-container">
                         <ion-icon class="voice-chat-option-icon" name="mic"></ion-icon>
                     </div>
-                    <div class="voice-chat-option-container">
-                        <ion-icon class="voice-chat-option-icon" name="headset"></ion-icon>
+                    <div class="voice-chat-option-container" (click)="toggleCamera()">
+                        <ion-icon class="voice-chat-option-icon" name="videocam"></ion-icon>
                     </div>
                     <div class="voice-chat-option-container voice-chat-end-call" (click)="endCall()">
                         <ion-icon class="voice-chat-option-icon" name="call"></ion-icon>

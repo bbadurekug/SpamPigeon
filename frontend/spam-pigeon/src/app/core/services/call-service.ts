@@ -13,6 +13,9 @@ export class CallService {
   currentCall = signal<string | null>(null);
   remoteStreams =  signal<Map<string, MediaStream>>(new Map());
 
+  cameraEnabled = signal(false);
+  microphoneEnabled = signal(false);
+
   remoteStream = computed(() => {
     const streams = this.remoteStreams();
     return Array.from(streams.values())[0] ?? null;
@@ -35,6 +38,9 @@ export class CallService {
     });
 
     this.localStream = localStream;
+
+    const videoTrack = this.localStream.getVideoTracks()[0];
+    videoTrack.enabled = false;
 
     localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
 
@@ -62,6 +68,19 @@ export class CallService {
     this.peerConnections.set(peerId, pc);
     return pc;
   }
+
+  async toggleCamera() {
+    const videoTrack = this.localStream?.getVideoTracks()[0];
+
+    if (this.cameraEnabled()) {
+      this.cameraEnabled.set(false);
+      if (videoTrack) videoTrack.enabled = false;
+    } else {
+      this.cameraEnabled.set(true);
+      if (videoTrack) videoTrack.enabled = true;
+    }
+  }
+
 
   async startCall(peerId: string) {
     this.currentCall.set(peerId);

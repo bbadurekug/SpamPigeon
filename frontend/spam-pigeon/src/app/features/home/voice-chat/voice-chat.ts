@@ -9,9 +9,7 @@ import { CallService } from '../../../core/services/call-service';
   templateUrl: './voice-chat.html',
   styleUrl: './voice-chat.scss',
 })
-export class VoiceChat implements OnInit{
-
-
+export class VoiceChat {
   private callService = inject(CallService);
   remoteVideo = viewChild<ElementRef<HTMLVideoElement>>('remoteVideo');
 
@@ -24,15 +22,12 @@ export class VoiceChat implements OnInit{
     videoRef.nativeElement.srcObject = stream;
   });
 
-
-  ngOnInit() {
-    console.log("init");
-    const channelName = 'chat-123';
-    this.callService.joinChannel(channelName);
-  }
-
   endCall() {
     this.callService.endCall();
+  }
+
+  toggleCamera() {
+    this.callService.toggleCamera();
   }
 }
 
