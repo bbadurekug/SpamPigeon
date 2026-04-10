@@ -3,13 +3,20 @@
         <div class="voice-chat-members-container">
             <div class="voice-chat-member-box">
                 <div class="member-info-container">
-                    <img class="member-info-picture" [src]="null | base64Image" alt="User Image"/>
-                    <div class="member-name">TestName</div>
+                    <!-- <img class="member-info-picture" [src]="null | base64Image" alt="User Image"/>
+                    <div class="member-name">TestName</div> -->
+                      <video
+                        #localVideo
+                        muted autoplay playsinline>
+                      </video>
                 </div>
             </div>
             <div class="voice-chat-member-box">
                 <div class="member-info-container">
-                    <video #remoteVideo muted autoplay playsinline></video>
+                  <video
+                    #remoteVideo
+                    muted autoplay playsinline>
+                  </video>
                 </div>
             </div>
         </div>

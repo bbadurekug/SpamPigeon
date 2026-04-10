@@ -12,6 +12,7 @@ export class CallService {
   isInCall = signal(false);
   currentCall = signal<string | null>(null);
   remoteStreams =  signal<Map<string, MediaStream>>(new Map());
+  localStreamSignal = signal<MediaStream | null>(null);
 
   cameraEnabled = signal(false);
   microphoneEnabled = signal(false);
@@ -38,6 +39,7 @@ export class CallService {
     });
 
     this.localStream = localStream;
+    this.localStreamSignal.set(localStream);
 
     const videoTrack = this.localStream.getVideoTracks()[0];
     videoTrack.enabled = false;

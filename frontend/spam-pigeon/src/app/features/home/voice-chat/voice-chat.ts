@@ -1,4 +1,4 @@
-import { Component, effect, ElementRef, inject, OnInit, viewChild, ViewChild } from '@angular/core';
+import { Component, effect, ElementRef, inject, OnInit, signal, viewChild, ViewChild } from '@angular/core';
 import { Base64ImagePipe } from "../../../shared/pipes/base64-image-pipe";
 import { IonIcon } from "@ionic/angular/standalone";
 import { CallService } from '../../../core/services/call-service';
@@ -12,10 +12,20 @@ import { CallService } from '../../../core/services/call-service';
 export class VoiceChat {
   private callService = inject(CallService);
   remoteVideo = viewChild<ElementRef<HTMLVideoElement>>('remoteVideo');
+  localVideo = viewChild<ElementRef<HTMLVideoElement>>('localVideo');
 
   streamEffect = effect(() => {
-    const stream = this.callService.remoteStream();
-    const videoRef = this.remoteVideo();
+    const remoteStream = this.callService.remoteStream();
+    const remoteVideoRef = this.remoteVideo();
+
+    if (!remoteStream || !remoteVideoRef) return;
+
+    remoteVideoRef.nativeElement.srcObject = remoteStream;
+  });
+
+  localStreamEffect = effect(() => {
+    const stream = this.callService.localStreamSignal();
+    const videoRef = this.localVideo();
 
     if (!stream || !videoRef) return;
 
