@@ -29,5 +29,9 @@ export class VoiceChat {
   toggleCamera() {
     this.callService.toggleCamera();
   }
+
+  toogleMic() {
+    this.callService.toogleMic();
+  }
 }
 

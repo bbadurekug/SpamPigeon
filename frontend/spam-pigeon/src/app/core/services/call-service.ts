@@ -81,6 +81,18 @@ export class CallService {
     }
   }
 
+    async toogleMic() {
+    const audioTrack = this.localStream?.getAudioTracks()[0];
+
+    if (this.microphoneEnabled()) {
+      this.microphoneEnabled.set(false);
+      if (audioTrack) audioTrack.enabled = false;
+    } else {
+      this.microphoneEnabled.set(true);
+      if (audioTrack) audioTrack.enabled = true;
+    }
+  }
+
 
   async startCall(peerId: string) {
     this.currentCall.set(peerId);
