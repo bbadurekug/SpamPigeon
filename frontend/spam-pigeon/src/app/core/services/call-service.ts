@@ -81,7 +81,7 @@ export class CallService {
     }
   }
 
-    async toogleMic() {
+  async toogleMic() {
     const audioTrack = this.localStream?.getAudioTracks()[0];
 
     if (this.microphoneEnabled()) {
