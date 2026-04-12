@@ -53,18 +53,20 @@ export class App implements OnInit{
   private auth = inject(Auth);
   private signalR = inject(SignalrService)
   private callService = inject(CallService);
-
+  private audioContext = new AudioContext();
+  private audioDest = this.audioContext.createMediaStreamDestination();
+  
   constructor() {
     effect(() => {
-      const stream = this.callService.remoteStream();
+      const streams = this.callService.remoteStreams();
 
-      if (!this.audio?.nativeElement || !stream) return;
+      if (!this.audio?.nativeElement) return;
 
-      const audioEl = this.audio.nativeElement;
-
-      if (audioEl.srcObject !== stream) {
-        audioEl.srcObject = stream;
+      for (const stream of streams.values()) {
+        this.attachStream(stream);
       }
+
+      this.audio.nativeElement.srcObject = this.audioDest.stream;
     });
   }
 
@@ -72,6 +74,11 @@ export class App implements OnInit{
     if (this.auth.getUserId()) {
       this.startConnection();
     }
+  }
+
+  attachStream(stream: MediaStream) {
+    const source = this.audioContext.createMediaStreamSource(stream);
+    source.connect(this.audioDest);
   }
 
   startConnection() {

@@ -11,20 +11,12 @@ import { CallService } from '../../../core/services/call-service';
 })
 export class VoiceChat {
   private callService = inject(CallService);
-  remoteVideo = viewChild<ElementRef<HTMLVideoElement>>('remoteVideo');
   localVideo = viewChild<ElementRef<HTMLVideoElement>>('localVideo');
 
-  streamEffect = effect(() => {
-    const remoteStream = this.callService.remoteStream();
-    const remoteVideoRef = this.remoteVideo();
-
-    if (!remoteStream || !remoteVideoRef) return;
-
-    remoteVideoRef.nativeElement.srcObject = remoteStream;
-  });
+  remoteStreams = this.callService.remoteStreams;
 
   localStreamEffect = effect(() => {
-    const stream = this.callService.localStreamSignal();
+    const stream = this.callService.localStream();
     const videoRef = this.localVideo();
 
     if (!stream || !videoRef) return;

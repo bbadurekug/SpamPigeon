@@ -11,14 +11,17 @@
                       </video>
                 </div>
             </div>
-            <div class="voice-chat-member-box">
-                <div class="member-info-container">
-                  <video
-                    #remoteVideo
-                    muted autoplay playsinline>
-                  </video>
+            @for (stream of remoteStreams().entries(); track $index) {
+                <div class="voice-chat-member-box">
+                    <div class="member-info-container">
+                    <video
+                        [srcObject]="stream[1]"
+                        muted autoplay playsinline>
+                    </video>
+                    </div>
                 </div>
-            </div>
+            }
+            
         </div>
         <div class="voice-chat-bottom-bar">
                 <div class="voice-chat-options-container">

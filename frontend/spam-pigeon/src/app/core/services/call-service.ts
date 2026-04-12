@@ -7,20 +7,16 @@ import { SignalrService } from './signalr-service';
 export class CallService {
   private signalR = inject(SignalrService);
   private peerConnections: Map<string, RTCPeerConnection> = new Map();
-  private localStream: MediaStream | null = null;
+  private pendingCandidates = new Map<string, RTCIceCandidateInit[]>();
 
   isInCall = signal(false);
-  currentCall = signal<string | null>(null);
+  currentChannel = signal<string | null>(null);
+  participants = signal<Set<string>>(new Set());
   remoteStreams =  signal<Map<string, MediaStream>>(new Map());
-  localStreamSignal = signal<MediaStream | null>(null);
+  localStream = signal<MediaStream | null>(null);
 
   cameraEnabled = signal(false);
   microphoneEnabled = signal(false);
-
-  remoteStream = computed(() => {
-    const streams = this.remoteStreams();
-    return Array.from(streams.values())[0] ?? null;
-  });
 
   async joinChannel(channelName: string) {
     await this.signalR.send('JoinChannel', channelName);
@@ -28,24 +24,39 @@ export class CallService {
 
   async leaveChannel(channelName: string) {
     await this.signalR.send('LeaveChannel', channelName);
+
+    this.handleEndCall();
+    this.currentChannel.set(null);
+    this.participants.set(new Set());
   }
 
-  async createPeerConnection(peerId: string): Promise<RTCPeerConnection> {
-    const pc = new RTCPeerConnection();
+  async initLocalStream() {
 
-    const localStream = await navigator.mediaDevices.getUserMedia({
+    if (this.localStream()) return;
+
+    const stream = await navigator.mediaDevices.getUserMedia({
       video: true,
       audio: true
     });
 
-    this.localStream = localStream;
-    this.localStreamSignal.set(localStream);
-
-    const videoTrack = this.localStream.getVideoTracks()[0];
+    this.localStream.set(stream);
+    const videoTrack = stream.getVideoTracks()[0];
     videoTrack.enabled = false;
+  }
 
-    localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+  async createPeerConnection(peerId: string): Promise<RTCPeerConnection> {
+    const existing = this.peerConnections.get(peerId);
+    if (existing) return existing;
+    const pc = new RTCPeerConnection();
 
+    await this.initLocalStream();
+    
+    const stream = this.localStream();
+    
+    if (stream) {
+      stream.getTracks().forEach(track => pc.addTrack(track, stream));
+    }
+    
     pc.ontrack = (event) => {
       const stream = event.streams[0];
 
@@ -72,7 +83,11 @@ export class CallService {
   }
 
   async toggleCamera() {
-    const videoTrack = this.localStream?.getVideoTracks()[0];
+
+    const stream = this.localStream();
+    if (!stream) return;
+
+    const videoTrack = stream.getVideoTracks()[0];
 
     if (this.cameraEnabled()) {
       this.cameraEnabled.set(false);
@@ -84,7 +99,11 @@ export class CallService {
   }
 
   async toogleMic() {
-    const audioTrack = this.localStream?.getAudioTracks()[0];
+
+    const stream = this.localStream();
+    if (!stream) return;
+
+    const audioTrack = stream.getAudioTracks()[0];
 
     if (this.microphoneEnabled()) {
       this.microphoneEnabled.set(false);
@@ -97,8 +116,6 @@ export class CallService {
 
 
   async startCall(peerId: string) {
-    this.currentCall.set(peerId);
-    this.isInCall.set(true);
 
     const pc = await this.createPeerConnection(peerId);
 
@@ -108,10 +125,18 @@ export class CallService {
     this.signalR.send('SendWebRtcOffer', peerId, offer.sdp);
   }
 
+  async startGroupCall(channelName: string, peersIds: string[]) {
+    this.currentChannel.set(channelName);
+    this.participants.set(new Set(peersIds));
+    this.isInCall.set(true);
+
+    await Promise.all(peersIds.map(peerId => this.startCall(peerId)));
+  }
+
   async acceptCall(peerId: string, sdp: string) {
     const pc = await this.createPeerConnection(peerId);
 
-    this.currentCall.set(peerId);
+    //this.currentCall.set(peerId);
     this.isInCall.set(true);
 
     await pc.setRemoteDescription(new RTCSessionDescription({
@@ -125,6 +150,10 @@ export class CallService {
     this.signalR.send('SendWebRtcAnswer', peerId, answer.sdp);
   }
 
+  async onUserJoined(peerId: string) {
+    this.participants.update(p => new Set(p).add(peerId));
+  }
+
   async handleAnswer(peerId: string, sdp: string) {
     const pc = this.peerConnections.get(peerId);
     if (!pc) return;
@@ -133,6 +162,12 @@ export class CallService {
       type: 'answer',
       sdp
     }));
+
+    const pending = this.pendingCandidates.get(peerId) || [];
+    for (const c of pending) {
+      await pc.addIceCandidate(new RTCIceCandidate(c));
+    }
+    this.pendingCandidates.delete(peerId);
   }
 
   async handleIceCandidate(peerId: string, candidate: RTCIceCandidateInit) {
@@ -140,7 +175,9 @@ export class CallService {
     if (!pc) return;
 
     if (!pc.remoteDescription) {
-      setTimeout(() => this.handleIceCandidate(peerId, candidate), 100);
+      const list = this.pendingCandidates.get(peerId) || [];
+      list.push(candidate);
+      this.pendingCandidates.set(peerId, list);
       return;
     }
 
@@ -148,22 +185,47 @@ export class CallService {
   }
 
   endCall() {
-    const peerId = this.currentCall();
-    if (!peerId) return;
+    const peerIds = this.participants();
+    if (!peerIds) return;
 
-    this.signalR.send('EndCall', peerId);
+    for (const peerId of peerIds) {
+      this.signalR.send('EndCall', peerId);
+    }
   }
 
   handleEndCall() {
     this.peerConnections.forEach(pc => pc.close());
     this.peerConnections.clear();
 
-    this.localStream?.getTracks().forEach(track => track.stop());
-    this.localStream = null;
+    const stream = this.localStream();
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+    }
 
+    this.localStream.set(null);
     this.remoteStreams.set(new Map());
-
-    this.currentCall.set(null);
+    this.pendingCandidates.clear();
+    this.currentChannel.set(null);
+    this.participants.set(new Set());
     this.isInCall.set(false);
   }
+
+  onUserLeft(peerId: string) {
+    this.peerConnections.get(peerId)?.close();
+    this.peerConnections.delete(peerId);
+
+    this.remoteStreams.update(prev => {
+      const map = new Map(prev);
+      map.delete(peerId);
+      return map;
+    });
+
+    this.pendingCandidates.delete(peerId);
+
+    this.participants.update(p => {
+      const set = new Set(p);
+      set.delete(peerId);
+      return set;
+    });
+}
 }
