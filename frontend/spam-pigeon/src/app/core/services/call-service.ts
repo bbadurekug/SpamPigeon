@@ -119,6 +119,7 @@ export class CallService {
 
   async startCall(peerId: string) {
     this.isInCall.set(true);
+    this.participants.set(new Set(peerId));
 
     const pc = await this.createPeerConnection(peerId);
 
@@ -139,7 +140,6 @@ export class CallService {
   async acceptCall(peerId: string, sdp: string) {
     const pc = await this.createPeerConnection(peerId);
 
-    //this.currentCall.set(peerId);
     this.isInCall.set(true);
 
     await pc.setRemoteDescription(new RTCSessionDescription({
@@ -191,9 +191,13 @@ export class CallService {
     const peerIds = this.participants();
     if (!peerIds) return;
 
+    console.log(peerIds);
+
     for (const peerId of peerIds) {
       this.signalR.send('EndCall', peerId);
     }
+
+    this.handleEndCall();
   }
 
   handleEndCall() {
