@@ -1,5 +1,6 @@
 import { computed, inject, Injectable, signal } from '@angular/core';
 import { SignalrService } from './signalr-service';
+import { Auth } from './auth';
 
 @Injectable({
   providedIn: 'root',
@@ -31,7 +32,6 @@ export class CallService {
   }
 
   async initLocalStream() {
-
     if (this.localStream()) return;
 
     const stream = await navigator.mediaDevices.getUserMedia({
@@ -48,18 +48,20 @@ export class CallService {
     const existing = this.peerConnections.get(peerId);
     if (existing) return existing;
     const pc = new RTCPeerConnection();
-
     await this.initLocalStream();
-    
+
     const stream = this.localStream();
-    
+
     if (stream) {
       stream.getTracks().forEach(track => pc.addTrack(track, stream));
     }
-    
+
     pc.ontrack = (event) => {
       const stream = event.streams[0];
 
+      const local = this.localStream();
+      const localTrackId = local?.getAudioTracks()[0]?.id;
+      const remoteTrackId = stream.getAudioTracks()[0]?.id;
       this.remoteStreams.update(prev => {
         const newMap = new Map(prev);
         newMap.set(peerId, stream);
@@ -116,6 +118,7 @@ export class CallService {
 
 
   async startCall(peerId: string) {
+    this.isInCall.set(true);
 
     const pc = await this.createPeerConnection(peerId);
 

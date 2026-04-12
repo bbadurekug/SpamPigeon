@@ -20,8 +20,8 @@ export class VoiceChat {
     const videoRef = this.localVideo();
 
     if (!stream || !videoRef) return;
-
-    videoRef.nativeElement.srcObject = stream;
+    const videoOnly = new MediaStream(stream.getVideoTracks());
+    videoRef.nativeElement.srcObject = videoOnly;
   });
 
   endCall() {

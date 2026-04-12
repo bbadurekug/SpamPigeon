@@ -7,6 +7,7 @@ import { closeOutline, arrowBackOutline, arrowForwardOutline, mailOutline, save,
 import { SignalrService } from './core/services/signalr-service';
 import { Auth } from './core/services/auth';
 import { CallService } from './core/services/call-service';
+import { AudioService } from './core/services/audio-service';
 
 addIcons({
   'close-outline': closeOutline,
@@ -52,23 +53,7 @@ export class App implements OnInit{
   protected readonly title = signal('spam-pigeon');
   private auth = inject(Auth);
   private signalR = inject(SignalrService)
-  private callService = inject(CallService);
-  private audioContext = new AudioContext();
-  private audioDest = this.audioContext.createMediaStreamDestination();
-  
-  constructor() {
-    effect(() => {
-      const streams = this.callService.remoteStreams();
-
-      if (!this.audio?.nativeElement) return;
-
-      for (const stream of streams.values()) {
-        this.attachStream(stream);
-      }
-
-      this.audio.nativeElement.srcObject = this.audioDest.stream;
-    });
-  }
+  private audioService = inject(AudioService);
 
   ngOnInit(): void {
     if (this.auth.getUserId()) {
@@ -76,9 +61,8 @@ export class App implements OnInit{
     }
   }
 
-  attachStream(stream: MediaStream) {
-    const source = this.audioContext.createMediaStreamSource(stream);
-    source.connect(this.audioDest);
+  ngAfterViewInit() {
+    this.audio.nativeElement.srcObject = this.audioService.getMixedStream();
   }
 
   startConnection() {
