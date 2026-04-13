@@ -1,6 +1,5 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { SignalrService } from './signalr-service';
-import { Auth } from './auth';
 
 @Injectable({
   providedIn: 'root',
@@ -20,6 +19,7 @@ export class CallService {
   microphoneEnabled = signal(false);
 
   async joinChannel(channelName: string) {
+    this.currentChannel.set(channelName);
     await this.signalR.send('JoinChannel', channelName);
   }
 
@@ -59,9 +59,6 @@ export class CallService {
     pc.ontrack = (event) => {
       const stream = event.streams[0];
 
-      const local = this.localStream();
-      const localTrackId = local?.getAudioTracks()[0]?.id;
-      const remoteTrackId = stream.getAudioTracks()[0]?.id;
       this.remoteStreams.update(prev => {
         const newMap = new Map(prev);
         newMap.set(peerId, stream);
@@ -116,11 +113,7 @@ export class CallService {
     }
   }
 
-
   async startCall(peerId: string) {
-    this.isInCall.set(true);
-    this.participants.set(new Set(peerId));
-
     const pc = await this.createPeerConnection(peerId);
 
     const offer = await pc.createOffer();
@@ -129,12 +122,14 @@ export class CallService {
     this.signalR.send('SendWebRtcOffer', peerId, offer.sdp);
   }
 
-  async startGroupCall(channelName: string, peersIds: string[]) {
-    this.currentChannel.set(channelName);
+  async startGroupCall(peersIds: string[]) {
+    if (this.isInCall()) return;
     this.participants.set(new Set(peersIds));
     this.isInCall.set(true);
 
-    await Promise.all(peersIds.map(peerId => this.startCall(peerId)));
+    for (const peerId of peersIds) {
+      await this.startCall(peerId);
+    }
   }
 
   async acceptCall(peerId: string, sdp: string) {

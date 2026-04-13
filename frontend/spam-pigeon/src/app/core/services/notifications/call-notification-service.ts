@@ -1,7 +1,6 @@
 import { inject, Injectable } from '@angular/core';
 import { SignalrService } from '../signalr-service';
 import { CallService } from '../call-service';
-import { UserService } from '../user';
 import { UserViewModelService } from '../user-view-model-service';
 import { NotificationService } from '../notification-service';
 
@@ -33,7 +32,6 @@ export class CallNotificationService {
   constructor() {
 
     this.signalR.on<IncomingOfferEvent>('WebRTC_Offer', async (data) => {
-      console.log("received offer");
       this.handleCall(data);
     });
 
@@ -44,6 +42,11 @@ export class CallNotificationService {
     this.signalR.on<IceCandidateEvent>('WebRTC_IceCandidate', async (data) => {
       await this.callService.handleIceCandidate(data.fromUserId, data.candidate);
     });
+
+    this.signalR.on<string[]>('ChannelParticipants', async (participants) => {
+      await this.callService.startGroupCall(participants);
+    });
+
 
     this.signalR.on('CallEnded', () => {
       this.callService.handleEndCall();

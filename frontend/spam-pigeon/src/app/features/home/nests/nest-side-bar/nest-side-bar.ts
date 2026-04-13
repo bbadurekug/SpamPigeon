@@ -11,6 +11,7 @@ import { Auth } from '../../../../core/services/auth';
 import { SettingsChannelDialog } from '../../dialogs/settings-channel-dialog/settings-channel-dialog';
 import { NestTextChatService } from '../../../../core/services/nest-text-chat-service';
 import { NestOverview } from '../../../../core/services/nest-overview';
+import { CallService } from '../../../../core/services/call-service';
 
 @Component({
   selector: 'app-nest-side-bar',
@@ -25,6 +26,7 @@ export class NestSideBar implements OnInit{
   private auth = inject(Auth);
   private nestTextChatService = inject(NestTextChatService);
   private nestOverview = inject(NestOverview);
+  private callService = inject(CallService);
 
   protected nestResource = this.nestsService.nestResource;
   protected selectedTextChannelId = this.nestEventsService.selectedTextChannel;
@@ -66,6 +68,7 @@ export class NestSideBar implements OnInit{
 
   selectVoiceChannel(channeId: number) : void {
     this.nestEventsService.changeSelectedVoiceChannel(channeId);
+    this.callService.joinChannel("test");
     this.nestOverview.activeOverviewScreen.set("voice");
   }
 
