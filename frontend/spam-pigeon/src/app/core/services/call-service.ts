@@ -26,7 +26,7 @@ export class CallService {
   async leaveChannel(channelName: string) {
     await this.signalR.send('LeaveChannel', channelName);
 
-    this.handleEndCall();
+    this.endCall();
     this.currentChannel.set(null);
     this.participants.set(new Set());
   }
@@ -135,6 +135,12 @@ export class CallService {
   async acceptCall(peerId: string, sdp: string) {
     const pc = await this.createPeerConnection(peerId);
 
+    this.participants.update((currentParticipants) => {
+      const newParticipants = new Set(currentParticipants);
+      newParticipants.add(peerId);
+      return newParticipants;
+    });
+
     this.isInCall.set(true);
 
     await pc.setRemoteDescription(new RTCSessionDescription({
@@ -186,16 +192,15 @@ export class CallService {
     const peerIds = this.participants();
     if (!peerIds) return;
 
-    console.log(peerIds);
 
     for (const peerId of peerIds) {
       this.signalR.send('EndCall', peerId);
+      this.handleEndCall(peerId);
     }
 
-    this.handleEndCall();
   }
 
-  handleEndCall() {
+  handleEndCall(peerId: string) {
     this.peerConnections.forEach(pc => pc.close());
     this.peerConnections.clear();
 
@@ -212,8 +217,20 @@ export class CallService {
     this.isInCall.set(false);
   }
 
-  onUserLeft(peerId: string) {
-    this.peerConnections.get(peerId)?.close();
+  handleEndGroupCall(peerId: string) {
+    const pc = this.peerConnections.get(peerId);
+
+    if (pc) {
+      pc.ontrack = null;
+      pc.onicecandidate = null;
+      pc.close();
+    }
+
+    const stream = this.remoteStreams().get(peerId);
+    if (stream) {
+      stream.getTracks().forEach(track => track.stop());
+    }
+
     this.peerConnections.delete(peerId);
 
     this.remoteStreams.update(prev => {
@@ -229,5 +246,9 @@ export class CallService {
       set.delete(peerId);
       return set;
     });
-}
+
+    if (this.peerConnections.size === 0) {
+      this.handleEndCall(peerId);
+    }
+  }
 }

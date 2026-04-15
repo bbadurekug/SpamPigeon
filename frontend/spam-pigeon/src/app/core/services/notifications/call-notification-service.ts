@@ -48,8 +48,9 @@ export class CallNotificationService {
     });
 
 
-    this.signalR.on('CallEnded', () => {
-      this.callService.handleEndCall();
+    this.signalR.on<string>('CallEnded', async (peerId) => {
+      console.log("Ender:", peerId);
+      this.callService.handleEndGroupCall(peerId);
     });
   }
 

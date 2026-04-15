@@ -78,7 +78,6 @@ namespace SpamPigeon.WebAPI.Hubs
 
         public async Task SendWebRtcAnswer(string toUserId, object data)
         {
-            Console.WriteLine($"User {Context.UserIdentifier} answers to offer");
             await Clients.User(toUserId).SendAsync("WebRTC_Answer", new
             {
                 fromUserId = Context.UserIdentifier,
@@ -98,8 +97,10 @@ namespace SpamPigeon.WebAPI.Hubs
         public async Task EndCall(string toUserId)
         {
             var users = new List<string> { toUserId, Context.UserIdentifier };
-            Console.WriteLine(users);
-            await Clients.Users(users).SendAsync("CallEnded");
+            await Clients.Users(users).SendAsync("CallEnded", new
+            {
+                peerId = Context.UserIdentifier
+            });
         }
 
         public override async Task OnConnectedAsync()

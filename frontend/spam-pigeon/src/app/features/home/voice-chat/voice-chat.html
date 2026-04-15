@@ -11,7 +11,7 @@
                       </video>
                 </div>
             </div>
-            @for (stream of remoteStreams().entries(); track $index) {
+            @for (stream of remoteStreams().entries(); track stream[0]) {
                 <div class="voice-chat-member-box">
                     <div class="member-info-container">
                     <video
@@ -21,7 +21,7 @@
                     </div>
                 </div>
             }
-            
+
         </div>
         <div class="voice-chat-bottom-bar">
                 <div class="voice-chat-options-container">
