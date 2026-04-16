@@ -6,6 +6,7 @@ import { SignalrService } from './signalr-service';
 })
 export class CallService {
   private signalR = inject(SignalrService);
+
   private peerConnections: Map<string, RTCPeerConnection> = new Map();
   private pendingCandidates = new Map<string, RTCIceCandidateInit[]>();
 
@@ -26,13 +27,13 @@ export class CallService {
   async leaveChannel(channelName: string) {
     await this.signalR.send('LeaveChannel', channelName);
 
-    this.endCall();
+    this.cleanupAll();
     this.currentChannel.set(null);
-    this.participants.set(new Set());
   }
 
-  async initLocalStream() {
-    if (this.localStream()) return;
+  private async ensureLocalStream() {
+    const existing = this.localStream();
+    if (existing) return existing;
 
     const stream = await navigator.mediaDevices.getUserMedia({
       video: true,
@@ -41,32 +42,36 @@ export class CallService {
 
     this.localStream.set(stream);
     const videoTrack = stream.getVideoTracks()[0];
-    videoTrack.enabled = false;
+    const audioTrack = stream.getAudioTracks()[0];
+
+    if (videoTrack) videoTrack.enabled = false;
+    if (audioTrack) audioTrack.enabled = true;
+
+    this.cameraEnabled.set(false);
+    this.microphoneEnabled.set(true);
+
+    return stream;
   }
 
   async createPeerConnection(peerId: string): Promise<RTCPeerConnection> {
     const existing = this.peerConnections.get(peerId);
     if (existing) return existing;
     const pc = new RTCPeerConnection();
-    await this.initLocalStream();
 
-    const stream = this.localStream();
+    const stream = await this.ensureLocalStream();
+    stream.getTracks().forEach(track => pc.addTrack(track, stream));
 
-    if (stream) {
-      stream.getTracks().forEach(track => pc.addTrack(track, stream));
-    }
 
     pc.ontrack = (event) => {
-      const stream = event.streams[0];
-
+      const remoteStream = event.streams[0];
       this.remoteStreams.update(prev => {
         const newMap = new Map(prev);
-        newMap.set(peerId, stream);
+        newMap.set(peerId, remoteStream);
         return newMap;
       });
     };
 
-    pc.onicecandidate = (event) => {
+    pc.onicecandidate = async (event) => {
       if (event.candidate) {
         this.signalR.send('SendIceCandidate',
           peerId,
@@ -81,54 +86,28 @@ export class CallService {
     return pc;
   }
 
-  async toggleCamera() {
+  async startCall(peerId: string, callType: string) {
+    if (callType === 'direct' && this.isInCall()) return;
 
-    const stream = this.localStream();
-    if (!stream) return;
-
-    const videoTrack = stream.getVideoTracks()[0];
-
-    if (this.cameraEnabled()) {
-      this.cameraEnabled.set(false);
-      if (videoTrack) videoTrack.enabled = false;
-    } else {
-      this.cameraEnabled.set(true);
-      if (videoTrack) videoTrack.enabled = true;
+    if (callType === 'direct') {
+      this.isInCall.set(true);
     }
-  }
 
-  async toogleMic() {
-
-    const stream = this.localStream();
-    if (!stream) return;
-
-    const audioTrack = stream.getAudioTracks()[0];
-
-    if (this.microphoneEnabled()) {
-      this.microphoneEnabled.set(false);
-      if (audioTrack) audioTrack.enabled = false;
-    } else {
-      this.microphoneEnabled.set(true);
-      if (audioTrack) audioTrack.enabled = true;
-    }
-  }
-
-  async startCall(peerId: string) {
     const pc = await this.createPeerConnection(peerId);
-
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
 
-    this.signalR.send('SendWebRtcOffer', peerId, offer.sdp);
+    this.signalR.send('SendWebRtcOffer', peerId, callType, offer.sdp);
   }
 
   async startGroupCall(peersIds: string[]) {
     if (this.isInCall()) return;
+
     this.participants.set(new Set(peersIds));
     this.isInCall.set(true);
 
     for (const peerId of peersIds) {
-      await this.startCall(peerId);
+      await this.startCall(peerId, "group");
     }
   }
 
@@ -188,21 +167,55 @@ export class CallService {
     await pc.addIceCandidate(new RTCIceCandidate(candidate));
   }
 
-  endCall() {
-    const peerIds = this.participants();
-    if (!peerIds) return;
-
+  async hangUpAll() {
+    const peerIds = [...this.peerConnections.keys()];
 
     for (const peerId of peerIds) {
-      this.signalR.send('EndCall', peerId);
-      this.handleEndCall(peerId);
+      try {
+        await this.signalR.send('EndCall', peerId);
+      } catch {}
     }
 
+    await this.cleanupAll();
   }
 
-  handleEndCall(peerId: string) {
-    this.peerConnections.forEach(pc => pc.close());
-    this.peerConnections.clear();
+  async handlePeerLeft(peerId: string) {
+    this.cleanupPeer(peerId);
+
+    if (this.peerConnections.size === 0) {
+      await this.cleanupAll();
+    }
+  }
+
+  private cleanupPeer(peerId: string) {
+    const pc = this.peerConnections.get(peerId);
+    if (pc) {
+      pc.ontrack = null;
+      pc.onicecandidate = null;
+      pc.onconnectionstatechange = null;
+      pc.close();
+    }
+
+    this.peerConnections.delete(peerId);
+    this.pendingCandidates.delete(peerId);
+
+    this.remoteStreams.update(prev => {
+      const map = new Map(prev);
+      map.delete(peerId);
+      return map;
+    });
+
+    this.participants.update(prev => {
+      const set = new Set(prev);
+      set.delete(peerId);
+      return set;
+    });
+  }
+
+  private async cleanupAll() {
+    for (const peerId of [...this.peerConnections.keys()]) {
+      this.cleanupPeer(peerId);
+    }
 
     const stream = this.localStream();
     if (stream) {
@@ -212,43 +225,44 @@ export class CallService {
     this.localStream.set(null);
     this.remoteStreams.set(new Map());
     this.pendingCandidates.clear();
-    this.currentChannel.set(null);
     this.participants.set(new Set());
     this.isInCall.set(false);
+    this.cameraEnabled.set(false);
+    this.microphoneEnabled.set(false);
+    this.currentChannel.set(null);
   }
 
-  handleEndGroupCall(peerId: string) {
-    const pc = this.peerConnections.get(peerId);
+    async toggleCamera() {
 
-    if (pc) {
-      pc.ontrack = null;
-      pc.onicecandidate = null;
-      pc.close();
-    }
+    const stream = this.localStream();
+    if (!stream) return;
 
-    const stream = this.remoteStreams().get(peerId);
-    if (stream) {
-      stream.getTracks().forEach(track => track.stop());
-    }
+    const videoTrack = stream.getVideoTracks()[0];
 
-    this.peerConnections.delete(peerId);
-
-    this.remoteStreams.update(prev => {
-      const map = new Map(prev);
-      map.delete(peerId);
-      return map;
-    });
-
-    this.pendingCandidates.delete(peerId);
-
-    this.participants.update(p => {
-      const set = new Set(p);
-      set.delete(peerId);
-      return set;
-    });
-
-    if (this.peerConnections.size === 0) {
-      this.handleEndCall(peerId);
+    if (this.cameraEnabled()) {
+      this.cameraEnabled.set(false);
+      if (videoTrack) videoTrack.enabled = false;
+    } else {
+      this.cameraEnabled.set(true);
+      if (videoTrack) videoTrack.enabled = true;
     }
   }
+
+  async toogleMic() {
+
+    const stream = this.localStream();
+    if (!stream) return;
+
+    const audioTrack = stream.getAudioTracks()[0];
+
+    if (this.microphoneEnabled()) {
+      this.microphoneEnabled.set(false);
+      if (audioTrack) audioTrack.enabled = false;
+    } else {
+      this.microphoneEnabled.set(true);
+      if (audioTrack) audioTrack.enabled = true;
+    }
+  }
+
+
 }

@@ -6,6 +6,7 @@ import { NotificationService } from '../notification-service';
 
 export interface IncomingOfferEvent {
   fromUserId: string;
+  callType: string;
   sdp: string;
 }
 
@@ -17,6 +18,18 @@ export interface IncomingAnswerEvent {
 export interface IceCandidateEvent {
   fromUserId: string;
   candidate: RTCIceCandidateInit;
+}
+
+export interface UserLeftEvent {
+  userId: string;
+}
+
+export interface UserJoinedEvent {
+  userId: string;
+}
+
+export interface CallEndedEvent {
+  peerId: string;
 }
 
 @Injectable({
@@ -32,7 +45,11 @@ export class CallNotificationService {
   constructor() {
 
     this.signalR.on<IncomingOfferEvent>('WebRTC_Offer', async (data) => {
-      this.handleCall(data);
+      if (data.callType === "group") {
+        this.callService.acceptCall(data.fromUserId, data.sdp);
+      } else {
+        this.handleCall(data);
+      }
     });
 
     this.signalR.on<IncomingAnswerEvent>('WebRTC_Answer', async (data) => {
@@ -47,10 +64,16 @@ export class CallNotificationService {
       await this.callService.startGroupCall(participants);
     });
 
+    this.signalR.on<CallEndedEvent>('CallEnded', async (data) => {
+      this.callService.handlePeerLeft(data.peerId);
+    });
 
-    this.signalR.on<string>('CallEnded', async (peerId) => {
-      console.log("Ender:", peerId);
-      this.callService.handleEndGroupCall(peerId);
+    this.signalR.on<UserLeftEvent>('UserLeft', async (data) => {
+      this.callService.handlePeerLeft(data.userId);
+    });
+
+    this.signalR.on<UserJoinedEvent>('UserJoined', async (data) => {
+      this.callService.onUserJoined(data.userId);
     });
   }
 

@@ -25,7 +25,7 @@ export class VoiceChat {
   });
 
   endCall() {
-    this.callService.endCall();
+    this.callService.hangUpAll();
   }
 
   toggleCamera() {

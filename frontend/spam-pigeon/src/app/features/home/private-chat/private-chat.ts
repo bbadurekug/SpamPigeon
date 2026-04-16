@@ -269,8 +269,8 @@ export class PrivateChat {
   onCallChatter() {
     const peerId = this.chatter()?.toString();
     if (!peerId) return;
-    
+
     this.homeOverview.activeOverviewScreen.set('voice-chat');
-    this.callService.startCall(peerId);
+    this.callService.startCall(peerId, "direct");
   }
 }

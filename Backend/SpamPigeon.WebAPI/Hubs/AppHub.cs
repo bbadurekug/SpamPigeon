@@ -42,10 +42,10 @@ namespace SpamPigeon.WebAPI.Hubs
                 channel.Values.Where(u => u.UserId != userId).Select(u => u.UserId)
             );
 
-            await Clients.OthersInGroup(channelName)
-                .SendAsync("UserJoined", new {
-                    id = user.UserId,
-                });
+            await Clients.OthersInGroup(channelName).SendAsync("UserJoined", new 
+            {
+                userId = user.UserId,
+            });
         }
         
         public async Task LeaveChannel(string channelName)
@@ -54,8 +54,10 @@ namespace SpamPigeon.WebAPI.Hubs
             {
                 if (channel.Remove(Context.ConnectionId, out var user))
                 {
-                    await Clients.Group(channelName)
-                        .SendAsync("UserLeft", user.UserId);
+                    await Clients.Group(channelName).SendAsync("UserLeft", new 
+                    {
+                        userId = user.UserId
+                    });
 
                     if (channel.Count == 0)
                     {
@@ -67,11 +69,12 @@ namespace SpamPigeon.WebAPI.Hubs
             await Groups.RemoveFromGroupAsync(Context.ConnectionId, channelName);
         }
 
-        public async Task SendWebRtcOffer(string toUserId, object data)
+        public async Task SendWebRtcOffer(string toUserId, string callType, object data)
         {
             await Clients.User(toUserId).SendAsync("WebRTC_Offer", new
             {
                 fromUserId = Context.UserIdentifier,
+                callType,
                 sdp = data
             });
         }
