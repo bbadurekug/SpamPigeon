@@ -1,72 +1,49 @@
 ﻿using System.Collections.Concurrent;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.SignalR;
+using SpamPigeon.WebAPI.DTOs.VoiceChannels;
 
 namespace SpamPigeon.WebAPI.Hubs
 {
     [Authorize]
     public class AppHub : Hub
     {
-        private static readonly ConcurrentDictionary<string, Dictionary<string, ChannelUser>> Channels = new();
+        #region VOICE CHANNELS
 
+        private static readonly ConcurrentDictionary<string, ConcurrentDictionary<string, VoiceChannelUserDto>> VoiceChannels = new();
         private static readonly ConcurrentDictionary<string, string> ConnectionToUser = new();
-        public class IceCandidateDto
-        {
-            public object Candidate { get; set; }
-            public string To { get; set; }
-        }
-
-        public class ChannelUser
-        {
-            public string ConnectionId { get; set; }
-            public string UserId { get; set; }
-        }
-
-        public async Task JoinChannel(string channelName)
+        
+        public async Task JoinVoiceChannel(string channelId)
         {
             var userId = Context.UserIdentifier;
-
-            var user = new ChannelUser
+            var user = new VoiceChannelUserDto
             {
                 ConnectionId = Context.ConnectionId,
                 UserId = userId,
             };
 
-            var channel = Channels.GetOrAdd(channelName, _ => new Dictionary<string, ChannelUser>());
-
+            var channel = VoiceChannels.GetOrAdd(channelId, _ => new ConcurrentDictionary<string, VoiceChannelUserDto>());
             channel[Context.ConnectionId] = user;
 
-            await Groups.AddToGroupAsync(Context.ConnectionId, channelName);
-
-            await Clients.Caller.SendAsync("ChannelParticipants",
-                channel.Values.Where(u => u.UserId != userId).Select(u => u.UserId)
-            );
-
-            await Clients.OthersInGroup(channelName).SendAsync("UserJoined", new 
-            {
-                userId = user.UserId,
-            });
+            await Groups.AddToGroupAsync(Context.ConnectionId, channelId);
+            await Clients.Caller.SendAsync("VoiceChannelParticipants", channel.Values.Where(u => u.UserId != userId).Select(u => u.UserId));
+            await Clients.OthersInGroup(channelId).SendAsync("VoiceChannelUserJoined", new { userId = user.UserId });
         }
         
-        public async Task LeaveChannel(string channelName)
+        public async Task LeaveVoiceChannel(string channelId)
         {
-            if (Channels.TryGetValue(channelName, out var channel))
+            if (VoiceChannels.TryGetValue(channelId, out var channel))
             {
                 if (channel.Remove(Context.ConnectionId, out var user))
                 {
-                    await Clients.Group(channelName).SendAsync("UserLeft", new 
-                    {
-                        userId = user.UserId
-                    });
+                    await Clients.Group(channelId).SendAsync("VoiceChannelUserLeft", new { userId = user.UserId });
 
-                    if (channel.Count == 0)
-                    {
-                        Channels.TryRemove(channelName, out _);
-                    }
+                    if (channel.IsEmpty)
+                        VoiceChannels.TryRemove(channelId, out _);
                 }
             }
 
-            await Groups.RemoveFromGroupAsync(Context.ConnectionId, channelName);
+            await Groups.RemoveFromGroupAsync(Context.ConnectionId, channelId);
         }
 
         public async Task SendWebRtcOffer(string toUserId, string callType, object data)
@@ -97,13 +74,10 @@ namespace SpamPigeon.WebAPI.Hubs
             });
         }
 
-        public async Task EndCall(string toUserId)
+        public async Task EndVoiceChannelCall(string toUserId)
         {
             var users = new List<string> { toUserId, Context.UserIdentifier };
-            await Clients.Users(users).SendAsync("CallEnded", new
-            {
-                peerId = Context.UserIdentifier
-            });
+            await Clients.Users(users).SendAsync("VoiceChannelCallEnded", new { peerId = Context.UserIdentifier });
         }
 
         public override async Task OnConnectedAsync()
@@ -111,26 +85,21 @@ namespace SpamPigeon.WebAPI.Hubs
             var userId = Context.UserIdentifier;
 
             if (userId != null)
-            {
                 ConnectionToUser[Context.ConnectionId] = userId;
-            }
 
             await base.OnConnectedAsync();
         }
 
         public override async Task OnDisconnectedAsync(Exception? exception)
         {
-            foreach (var (channelName, channel) in Channels)
+            foreach (var (channelName, channel) in VoiceChannels)
             {
                 if (channel.Remove(Context.ConnectionId, out var user))
                 {
-                    await Clients.Group(channelName)
-                        .SendAsync("UserLeft", user.UserId);
+                    await Clients.Group(channelName).SendAsync("VoiceChannelUserLeft", user.UserId);
 
-                    if (channel.Count == 0)
-                    {
-                        Channels.TryRemove(channelName, out _);
-                    }
+                    if (channel.IsEmpty)
+                        VoiceChannels.TryRemove(channelName, out _);
                 }
             }
 
@@ -138,5 +107,7 @@ namespace SpamPigeon.WebAPI.Hubs
 
             await base.OnDisconnectedAsync(exception);
         }
+
+        #endregion
     }
- }
+}
