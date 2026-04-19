@@ -188,6 +188,27 @@ namespace SpamPigeon.Database.Migrations
                     b.ToTable("NestUsers");
                 });
 
+            modelBuilder.Entity("SpamPigeon.Database.Models.NestVoiceChannel", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<string>("Name")
+                        .HasColumnType("text");
+
+                    b.Property<long>("NestId")
+                        .HasColumnType("bigint");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("NestId");
+
+                    b.ToTable("NestVoiceChannels");
+                });
+
             modelBuilder.Entity("SpamPigeon.Database.Models.PrivateChat", b =>
                 {
                     b.Property<long>("Id")
@@ -407,6 +428,15 @@ namespace SpamPigeon.Database.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("SpamPigeon.Database.Models.NestVoiceChannel", b =>
+                {
+                    b.HasOne("SpamPigeon.Database.Models.Nest", null)
+                        .WithMany("VoiceChannels")
+                        .HasForeignKey("NestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("SpamPigeon.Database.Models.PrivateChat", b =>
                 {
                     b.HasOne("SpamPigeon.Database.Models.User", null)
@@ -456,6 +486,8 @@ namespace SpamPigeon.Database.Migrations
                     b.Navigation("Members");
 
                     b.Navigation("TextChannels");
+
+                    b.Navigation("VoiceChannels");
                 });
 
             modelBuilder.Entity("SpamPigeon.Database.Models.NestTextChannel", b =>
