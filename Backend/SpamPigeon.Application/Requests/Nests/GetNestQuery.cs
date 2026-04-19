@@ -60,6 +60,7 @@ namespace SpamPigeon.Application.Requests.Nests
                 .AsNoTracking()
                 .Include(x => x.Members)
                 .Include(x => x.TextChannels)
+                .Include(x => x.VoiceChannels)
                 .FirstAsync(x => x.Id == request.Id);
 
             var dto = _mapper.Map<NestDTO>(nest);

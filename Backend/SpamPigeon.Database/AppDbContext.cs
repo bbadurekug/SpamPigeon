@@ -18,6 +18,7 @@ namespace SpamPigeon.Database
         public DbSet<PrivateChatMessageFile> PrivateChatMessageFiles { get; set; }
         public DbSet<Nest> Nests { get; set; }
         public DbSet<NestUser> NestUsers { get; set; }
+        public DbSet<NestVoiceChannel> NestVoiceChannels { get; set; }
         public DbSet<NestTextChannel> NestTextChannels { get; set; }
         public DbSet<NestTextChannelMessage> NestTextChannelMessages { get; set; }
         public DbSet<NestTextChannelMessageFile> NestTextChannelMessageFiles { get; set; }
@@ -108,6 +109,12 @@ namespace SpamPigeon.Database
 
             modelBuilder.Entity<Nest>()
                 .HasMany(n => n.TextChannels)
+                .WithOne()
+                .HasForeignKey(tc => tc.NestId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Nest>()
+                .HasMany(n => n.VoiceChannels)
                 .WithOne()
                 .HasForeignKey(tc => tc.NestId)
                 .OnDelete(DeleteBehavior.Cascade);

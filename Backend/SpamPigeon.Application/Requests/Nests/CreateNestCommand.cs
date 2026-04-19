@@ -70,6 +70,10 @@ namespace SpamPigeon.Application.Requests.Nests
             {
                 new NestTextChannel { Name = "general" }
             };
+            newNest.VoiceChannels = new List<NestVoiceChannel>
+            {
+                new NestVoiceChannel { Name = "General" }
+            };
 
             await _dbContext.Nests.AddAsync(newNest);
             await _dbContext.SaveChangesAsync();

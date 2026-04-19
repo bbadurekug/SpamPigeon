@@ -48,6 +48,7 @@ namespace SpamPigeon.Application.Requests.Nests
                 .AsNoTracking()
                 .Include(x => x.Members)
                 .Include(x => x.TextChannels)
+                .Include(x => x.VoiceChannels)
                 .Where(x => (request.OwnerId == null || x.OwnerId == request.OwnerId) && 
                     (request.MemberId == null || x.Members.Any(y => y.UserId == request.MemberId)))
                 .ToListAsync();
