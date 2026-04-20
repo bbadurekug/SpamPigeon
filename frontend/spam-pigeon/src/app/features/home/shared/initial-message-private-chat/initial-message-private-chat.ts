@@ -48,7 +48,7 @@ export class InitialMessagePrivateChat {
     this.privateChatMessageEventsService.changeSelectedChat(null);
     this.homeScreen.activeScreen.set("nest");
     this.nestEventsService.changeSelectedNest(nest.id);
-    this.nestEventsService.changeSelectedChannel(this.nestService.firstChatId());
+    this.nestEventsService.changeSelectedTextChannel(this.nestService.firstChatId());
     this.nestOverview.activeOverviewScreen.set("text");
     this.topBarContentService.updateTopBarMessage(nest.name);
   }

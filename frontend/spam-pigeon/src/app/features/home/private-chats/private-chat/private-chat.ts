@@ -8,6 +8,8 @@ import { ChatTopBar, ChatTopBarAction } from "../../shared/chat-top-bar/chat-top
 import { MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
 import { PrivateChatMessageEvents } from '../../../../core/services/events/private-chat-message-events';
 import { ChatUser, MessageChatHistory } from "../../shared/message-chat-history/message-chat-history";
+import { HomeOverview } from '../../../../core/services/home-overview';
+import { CallService } from '../../../../core/services/call-service';
 
 @Component({
   selector: 'app-private-chat',
@@ -22,12 +24,14 @@ export class PrivateChat {
   private privateChatMessageEventsService = inject(PrivateChatMessageEvents);
   private userService = inject(UserService);
   private authService = inject(Auth);
+  private homeOverview = inject(HomeOverview);
+  private callService = inject(CallService);
 
   protected topBarActions : ChatTopBarAction[] = [
     {
       label: 'Rozpocznij rozmowe głosową',
       icon: 'call',
-      logic: () => {}
+      logic: () => this.onCallChatter()
     },
     {
       label: 'Rozpocznij rozmowe wideo',
@@ -78,14 +82,14 @@ export class PrivateChat {
   protected chatter = computed<ChatUser | undefined>(() => {
     const chatterId = Array.from(this.chatUsersMap().keys()).find(k => k !== this.localUserId);
     if (!chatterId) return undefined;
-    
+
     return this.chatUsersMap().get(chatterId);
   });
 
   protected replyingToUser = computed<ChatUser | undefined>(() => {
     const messageId = this.replyingToMessageId();
     if (!messageId) return undefined;
-    
+
     const authorId = this.messages().find(m => m.id === messageId)?.authorId;
     return authorId ? this.chatUsersMap().get(authorId) : undefined;
   });
@@ -121,5 +125,14 @@ export class PrivateChat {
 
   protected deleteMessage(id : number) : void {
     this.privateChatService.deletePrivateChatMessage(id).subscribe();
+  }
+
+  onCallChatter() {
+    const chatter = this.chatter();
+    if (!chatter) return;
+    const peerId = chatter.id.toString();
+
+    this.homeOverview.activeOverviewScreen.set('voice-chat');
+    this.callService.startCall(peerId, "direct");
   }
 }

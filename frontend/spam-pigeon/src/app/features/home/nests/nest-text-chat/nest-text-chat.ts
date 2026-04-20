@@ -33,26 +33,7 @@ export class NestTextChat {
     }
   ];
 
-<<<<<<< HEAD
-    this.messagesCache = nestMessages;
-
-    return nestMessages;
-  });
-
-  nestUsersMap = computed<Map<number, NestUserViewModel>>(() => {
-    const nestUsersList = this.nestResource.value()?.members;
-
-    return new Map(nestUsersList?.map(nestUser => [nestUser.userId, nestUser]));
-  });
-
-  textChannelName = computed<string>(() => {
-    return this.nestResource.value()?.textChannels.find(t => t.id == this.nestEventsService.selectedTextChannel())?.name!;
-  });
-
-  changeMembersListStatus() : void {
-=======
   protected changeMembersListStatus() : void {
->>>>>>> origin/master
     this.membersListStatus.update(status => !status);
   }
 
@@ -93,17 +74,17 @@ export class NestTextChat {
   protected replyingToUser = computed<ChatUser | undefined>(() => {
     const messageId = this.replyingToMessageId();
     if (!messageId) return undefined;
-    
+
     const authorId = this.messages().find(m => m.id === messageId)?.authorId;
     return authorId ? this.nestMembersMap().get(authorId) : undefined;
   });
 
   protected textChannelName = computed<string>(() => {
-    return this.nestResource.value()?.textChannels.find(t => t.id == this.nestEventsService.selectedChannel())?.name!;
+    return this.nestResource.value()?.textChannels.find(t => t.id == this.nestEventsService.selectedTextChannel())?.name!;
   });
 
   protected sendMessage(messageContent: string) : void {
-    
+
     if(messageContent.trim() != '') {
       this.nestTextChatService.sendNestTextChatMessage(this.localUserId!, messageContent, this.replyingToMessageId())
         .subscribe();
