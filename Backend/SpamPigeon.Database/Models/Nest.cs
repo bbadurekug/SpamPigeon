@@ -17,5 +17,6 @@ namespace SpamPigeon.Database.Models
 
         public List<NestUser> Members { get; set; }
         public List<NestTextChannel> TextChannels { get; set; }
+        public List<NestVoiceChannel> VoiceChannels { get; set; }
     }
 }

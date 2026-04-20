@@ -18,6 +18,7 @@ namespace SpamPigeon.Database
         DbSet<PrivateChatMessageFile> PrivateChatMessageFiles { get; set; }
         DbSet<Nest> Nests { get; set; }
         DbSet<NestUser> NestUsers { get; set; }
+        DbSet<NestVoiceChannel> NestVoiceChannels { get; set; }
         DbSet<NestTextChannel> NestTextChannels { get; set; }
         DbSet<NestTextChannelMessage> NestTextChannelMessages { get; set; }
         DbSet<NestTextChannelMessageFile> NestTextChannelMessageFiles { get; set; }
