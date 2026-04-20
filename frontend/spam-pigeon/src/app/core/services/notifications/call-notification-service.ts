@@ -60,19 +60,19 @@ export class CallNotificationService {
       await this.callService.handleIceCandidate(data.fromUserId, data.candidate);
     });
 
-    this.signalR.on<string[]>('ChannelParticipants', async (participants) => {
+    this.signalR.on<string[]>('VoiceChannelParticipants', async (participants) => {
       await this.callService.startGroupCall(participants);
     });
 
-    this.signalR.on<CallEndedEvent>('CallEnded', async (data) => {
+    this.signalR.on<CallEndedEvent>('VoiceChannelCallEnded', async (data) => {
       this.callService.handlePeerLeft(data.peerId);
     });
 
-    this.signalR.on<UserLeftEvent>('UserLeft', async (data) => {
+    this.signalR.on<UserLeftEvent>('VoiceChannelUserLeft', async (data) => {
       this.callService.handlePeerLeft(data.userId);
     });
 
-    this.signalR.on<UserJoinedEvent>('UserJoined', async (data) => {
+    this.signalR.on<UserJoinedEvent>('VoiceChannelUserJoined', async (data) => {
       this.callService.onUserJoined(data.userId);
     });
   }

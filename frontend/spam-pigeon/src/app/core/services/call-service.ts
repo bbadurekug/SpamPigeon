@@ -19,13 +19,13 @@ export class CallService {
   cameraEnabled = signal(false);
   microphoneEnabled = signal(false);
 
-  async joinChannel(channelName: string) {
-    this.currentChannel.set(channelName);
-    await this.signalR.send('JoinChannel', channelName);
+  async joinChannel(channelId: string) {
+    this.currentChannel.set(channelId);
+    await this.signalR.send('JoinVoiceChannel', channelId);
   }
 
-  async leaveChannel(channelName: string) {
-    await this.signalR.send('LeaveChannel', channelName);
+  async leaveChannel(channelId: string) {
+    await this.signalR.send('LeaveVoiceChannel', channelId);
 
     this.cleanupAll();
     this.currentChannel.set(null);
@@ -172,7 +172,7 @@ export class CallService {
 
     for (const peerId of peerIds) {
       try {
-        await this.signalR.send('EndCall', peerId);
+        await this.signalR.send('EndVoiceChannelCall', peerId);
       } catch {}
     }
 
