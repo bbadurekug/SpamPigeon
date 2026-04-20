@@ -1,4 +1,4 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
+import { effect, inject, Injectable, untracked } from '@angular/core';
 import { enviroment } from '../../../enviroments/enviroment';
 import { rxResource } from '@angular/core/rxjs-interop';
 import { HttpClient } from '@angular/common/http';
@@ -6,10 +6,6 @@ import { NestTextChatMessageEvents } from './events/nest-text-chat-message-event
 import { EMPTY, Observable, of, tap } from 'rxjs';
 import { NestsEventsService } from './events/nests-events-service';
 import { Auth } from './auth';
-import { HomeOverviewOutlet } from '../../features/home/private-chats/home-overview-outlet/home-overview-outlet';
-import { NestOverviewOutlet } from '../../features/home/nests/nest-overview-outlet/nest-overview-outlet';
-import { HomeScreenOutlet } from '../../features/home/home-screen-outlet/home-screen-outlet';
-import { HomeOverview } from './home-overview';
 import { NestOverview } from './nest-overview';
 import { HomeScreen } from './home-screen';
 
@@ -25,7 +21,7 @@ export interface NestTextChatMessage {
   authorId: number,
   content: string,
   createdAt: string,
-  editedAt: string,
+  editedAt: string | null,
   replyToMessageId: number | null
 }
 
@@ -54,7 +50,7 @@ export interface DeleteNestTextChatMessageResponse {}
   providedIn: 'root'
 })
 export class NestTextChatService {
- 
+
   private apiUrl = enviroment.apiUrl;
 
   private http = inject(HttpClient);
@@ -67,20 +63,29 @@ export class NestTextChatService {
 
   private channelId = this.nestEvenst.selectedTextChannel;
 
+  constructor() {
+    effect(() => {
+      const allMessages = this.nestTextChatMessages.value() ?? [];
+
+      untracked(() => this.events.setMessages(allMessages));
+    });
+  }
+
   nestTextChatResource(channelId: number): Observable<NestTextChannel> {
     return this.http.get<NestTextChannel>(`${this.apiUrl}/nests/text-channels/${channelId}`, { withCredentials: true });
   }
 
   nestTextChatMessagesResource = rxResource({
     params: () => ({
-      channelId: this.channelId(),
-      trigger: this.events.refreshTrigger() 
+      channelId: this.channelId()
     }),
     stream: ({ params }) => {
       if (this.channelId() == null) return of(null);
       return this.http.get<NestTextChatMessage[]>(`${this.apiUrl}/nests/text-channels/${params.channelId}/messages`, { withCredentials: true });
     }
   });
+
+  protected nestTextChatMessages = this.nestTextChatMessagesResource;
 
   sendNestTextChatMessage(authorId : number, content : string, replyToMessageId : number | null) : Observable<NewNestTextChatMessageResponse> {
 

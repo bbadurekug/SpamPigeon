@@ -8,6 +8,7 @@ using SpamPigeon.Database;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -57,7 +58,7 @@ namespace SpamPigeon.Application.Requests.PrivateChats
         public async Task Handle(DeletePrivateChatMessageCommand request, CancellationToken cancellationToken)
         {
             var message = await _dbContext.PrivateChatMessages.FindAsync(request.Id);
-
+            
             var chatOwners = await _dbContext.PrivateChats.Where(x => x.Id == message.PrivateChatId)
                 .Select(x => new long[] { x.User1Id, x.User2Id })
                 .FirstAsync();

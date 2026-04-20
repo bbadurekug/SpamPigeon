@@ -30,9 +30,11 @@ namespace SpamPigeon.Application.Mapping
             CreateMap<CreatePrivateChatCommand, PrivateChat>();
             CreateMap<PrivateChat, PrivateChatDTO>();
             CreateMap<PrivateChatMessage, PrivateChatMessageDTO>();
+            CreateMap<PrivateChatMessageFile, PrivateChatMessageFileDTO>();
             CreateMap<InitPrivateChatMessageDTO, PrivateChatMessage>();
             CreateMap<CreatePrivateChatMessageCommand, PrivateChatMessage>();
-            CreateMap<UpdatePrivateChatMessageCommand, PrivateChatMessage>();
+            CreateMap<UpdatePrivateChatMessageCommand, PrivateChatMessage>()
+                .ForMember(dest => dest.Files, opt => opt.Ignore());
 
             CreateMap<Nest, NestPreviewDTO>();
             CreateMap<Nest, NestDTO>();
@@ -41,12 +43,17 @@ namespace SpamPigeon.Application.Mapping
             CreateMap<NestTextChannel, NestTextChannelDTO>();
             CreateMap<NestTextChannel, NestTextChannelPreviewDTO>();
             CreateMap<NestTextChannelMessage, NestTextChannelMessageDTO>();
+            CreateMap<NestTextChannelMessageFile, NestTextChannelMessageFileDTO>();
+            CreateMap<NestVoiceChannel, NestVoiceChannelDTO>();
             CreateMap<CreateNestCommand, Nest>();
             CreateMap<UpdateNestCommand, Nest>();
+            CreateMap<CreateNestVoiceChannelCommand, NestVoiceChannel>();
+            CreateMap<UpdateNestVoiceChannelCommand, NestVoiceChannel>();
             CreateMap<CreateNestTextChannelCommand, NestTextChannel>();
             CreateMap<UpdateNestTextChannelCommand, NestTextChannel>();
             CreateMap<CreateNestTextChannelMessageCommand, NestTextChannelMessage>();
-            CreateMap<UpdateNestTextChannelMessageCommand, NestTextChannelMessage>();
+            CreateMap<UpdateNestTextChannelMessageCommand, NestTextChannelMessage>()
+                .ForMember(dest => dest.Files, opt => opt.Ignore());
         }
     }
 }

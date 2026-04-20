@@ -8,6 +8,7 @@ using SpamPigeon.Application.Extensions;
 using SpamPigeon.Database;
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Text;
 using System.Threading.Tasks;
@@ -57,7 +58,11 @@ namespace SpamPigeon.Application.Requests.PrivateChats
 
         public async Task<PrivateChatMessageDTO> Handle(GetPrivateChatMessageQuery request, CancellationToken cancellationToken)
         {
-            var message = await _dbContext.PrivateChatMessages.AsNoTracking().FirstAsync(x => x.Id == request.Id);
+            var message = await _dbContext.PrivateChatMessages
+                .AsNoTracking()
+                .Include(x => x.Files)
+                .FirstAsync(x => x.Id == request.Id);
+
             return _mapper.Map<PrivateChatMessageDTO>(message);
         }
     }

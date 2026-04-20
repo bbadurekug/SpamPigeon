@@ -3,6 +3,7 @@ using FluentValidation;
 using MediatR;
 using Microsoft.EntityFrameworkCore;
 using SpamPigeon.Application.Authentication;
+using SpamPigeon.Application.DTOs.PrivateChats;
 using SpamPigeon.Application.Extensions;
 using SpamPigeon.Application.Notifications;
 using SpamPigeon.Database;
@@ -10,6 +11,8 @@ using SpamPigeon.Database.Models;
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Net.Http;
+using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
 
@@ -21,6 +24,7 @@ namespace SpamPigeon.Application.Requests.PrivateChats
         public long AuthorId { get; set; }
         public string Content { get; set; }
         public long? ReplyToMessageId { get; set; }
+        public List<string> FilePaths { get; set; }
     }
 
     public class CreatePrivateChatMessageCommandValidator : AbstractValidator<CreatePrivateChatMessageCommand>
@@ -55,6 +59,10 @@ namespace SpamPigeon.Application.Requests.PrivateChats
                         .MustAsync(async (command, id, _) => await dbContext.PrivateChatMessages.AnyAsync(x => x.Id == id && x.PrivateChatId == command.PrivateChatId))
                         .WithMessage("Original message to reply does not exist in destination private chat")
                         .When(x => x.ReplyToMessageId != null);
+
+                    RuleForEach(x => x.FilePaths)
+                        .Must(fc => !string.IsNullOrWhiteSpace(fc))
+                        .WithMessage("File path cannot be null");
                 });
         }
     }
@@ -76,6 +84,20 @@ namespace SpamPigeon.Application.Requests.PrivateChats
         {
             var message = _mapper.Map<PrivateChatMessage>(request);
             message.CreatedAt = DateTime.UtcNow;
+
+            if (request.FilePaths != null && request.FilePaths.Any())
+            {
+                message.Files = new List<PrivateChatMessageFile>();
+
+                foreach (var filePath in request.FilePaths)
+                {
+                    message.Files.Add(new PrivateChatMessageFile
+                    {
+                        FilePath = filePath,
+                        CreatedAt = DateTime.UtcNow
+                    });
+                }
+            }
 
             await _dbContext.PrivateChatMessages.AddAsync(message);
             await _dbContext.SaveChangesAsync();

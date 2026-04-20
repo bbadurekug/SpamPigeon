@@ -1,11 +1,12 @@
-import { Injectable } from '@angular/core';
+import { inject, Injectable, signal } from '@angular/core';
 import { enviroment } from '../../../enviroments/enviroment';
-import { BehaviorSubject, Observable } from 'rxjs';
-import { HttpClient } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { HttpClient, httpResource } from '@angular/common/http';
 
 export interface ISettingsJSON {
   TestFeature1: boolean,
-  TestFeature2: boolean
+  TestFeature2: number,
+  TestFeature3: string
 }
 
 export interface ISettings {
@@ -20,13 +21,17 @@ export interface ISettings {
 export class Settings {
   
   private apiUrl = enviroment.apiUrl;
-  private settingsData = new BehaviorSubject<Settings | null>(null);
+  settingsData = signal<ISettings | null>(null);
 
-  constructor(private http: HttpClient) {}
+  private http = inject(HttpClient)
 
   getUserSettings(id: Number | null): Observable<ISettings[]> {
     return this.http.get<ISettings[]>(`${this.apiUrl}/users/${id}/settings`);
   }
+
+  userSettingsResource = (id : number) => httpResource<ISettings>(
+    () => `${this.apiUrl}/users/${id}/settings`
+  );
 
   updateUserSettings(newSettings: ISettings): Observable<ISettings> {
     return this.http.put<ISettings>(`${this.apiUrl}/users/${newSettings.OwnerId}/settings`, newSettings);

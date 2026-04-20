@@ -64,7 +64,11 @@ namespace SpamPigeon.Application.Requests.Nests
 
         public async Task<NestTextChannelMessageDTO> Handle(GetNestTextChannelMessageQuery request, CancellationToken cancellationToken)
         {
-            var message = await _dbContext.NestTextChannelMessages.AsNoTracking().FirstAsync(x => x.Id == request.Id);
+            var message = await _dbContext.NestTextChannelMessages
+                .AsNoTracking()
+                .Include(x => x.Files)
+                .FirstAsync(x => x.Id == request.Id);
+
             return _mapper.Map<NestTextChannelMessageDTO>(message);
         }
     }

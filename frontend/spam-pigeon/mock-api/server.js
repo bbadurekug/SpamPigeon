@@ -57,12 +57,12 @@ server.get('/api/users/:id/settings', (req, res) => {
   }
 
   const userSettings = router.db.get('settings')
-    .filter(settings => settings.OwnerId === userId)
+    .find(settings => settings.OwnerId === userId)
     .value();
 
   console.log('User Settings:', userSettings);
 
-  if (!userSettings || userSettings.length === 0) {
+  if (!userSettings) {
     return res.status(400).jsonp({ error: 'No settings for this user found' });
   }
 

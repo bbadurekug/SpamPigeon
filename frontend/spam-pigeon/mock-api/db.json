@@ -104,61 +104,13 @@
   "settings": [
     {
       "Id": 1,
-      "ownerId": 1,
-      "settings": {
-        "testFeature1": false,
-        "testFeature2": true
+      "OwnerId": 1,
+      "Settings": {
+        "TestFeature1": true,
+        "TestFeature2": true
       }
     }
   ],
   "nests": [
-    {
-      "id": 1,
-      "name": "test",
-      "ownerId": 1,
-      "imageData": null,
-      "joinCode": "392f05"
-    }
-  ],
-  "textChannels": [
-    {
-      "id": 2,
-      "nestId": 1,
-      "name": "test"
-    },
-    {
-      "id": 3,
-      "nestId": 1,
-      "name": "test"
-    },
-    {
-      "id": 4,
-      "nestId": 1,
-      "name": "test"
-    },
-    {
-      "id": 5,
-      "nestId": 1,
-      "name": "voicetest"
-    }
-  ],
-  "nestsUsers": [
-    {
-      "nestId": 1,
-      "memberId": 1,
-      "joinedAt": "2026-03-08T09:49:59.083Z"
-    }
-  ],
-  "voiceChannels": [
-    {
-      "id": 1,
-      "nestId": 1,
-      "name": "general voice"
-    },
-    {
-      "id": 2,
-      "nestId": 1,
-      "name": "testVoice"
-    }
   ]
 }

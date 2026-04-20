@@ -11,11 +11,12 @@ namespace SpamPigeon.Application.DTOs.Nests
         public long Id { get; set; }
         public string Name { get; set; }
         public long OwnerId { get; set; }
-        public string ImageData { get; set; }
+        public string LogoPath { get; set; }
         public DateTime CreatedAt { get; set; }
         public string JoinCode { get; set; }
 
         public List<NestUserDTO> Members { get; set; }
         public List<NestTextChannelPreviewDTO> TextChannels { get; set; }
+        public List<NestVoiceChannelDTO> VoiceChannels { get; set; }
     }
 }

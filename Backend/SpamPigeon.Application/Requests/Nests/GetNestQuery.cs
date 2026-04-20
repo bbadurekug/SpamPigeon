@@ -60,6 +60,7 @@ namespace SpamPigeon.Application.Requests.Nests
                 .AsNoTracking()
                 .Include(x => x.Members)
                 .Include(x => x.TextChannels)
+                .Include(x => x.VoiceChannels)
                 .FirstAsync(x => x.Id == request.Id);
 
             var dto = _mapper.Map<NestDTO>(nest);
@@ -71,7 +72,7 @@ namespace SpamPigeon.Application.Requests.Nests
                 var user = users[nestUser.UserId];
                 nestUser.Nick = user.Nick;
                 nestUser.DisplayedName = user.DisplayedName;
-                nestUser.ImageData = user.ImageData;
+                nestUser.LogoPath = user.LogoPath;
             }
 
             return dto;

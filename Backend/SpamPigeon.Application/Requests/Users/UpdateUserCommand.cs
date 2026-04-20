@@ -22,7 +22,7 @@ namespace SpamPigeon.Application.Requests.Users
         public string Bio { get; set; }
         public Gender Gender { get; set; }
         public DateTime DateOfBirth { get; set; }
-        public string ImageData { get; set; }
+        public string LogoPath { get; set; }
     }
 
     public class UpdateUserCommandValidator : AbstractValidator<UpdateUserCommand>
@@ -40,9 +40,9 @@ namespace SpamPigeon.Application.Requests.Users
 
                     RuleFor(x => x.DateOfBirth).LessThan(DateTime.UtcNow);
 
-                    RuleFor(x => x.ImageData)
+                    RuleFor(x => x.LogoPath)
                         .Base64String()
-                        .When(x => x.ImageData != null);
+                        .When(x => x.LogoPath != null);
                 });
         }
     }

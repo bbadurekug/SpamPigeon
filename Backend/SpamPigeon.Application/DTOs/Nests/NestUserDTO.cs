@@ -12,7 +12,7 @@ namespace SpamPigeon.Application.DTOs.Nests
         public long UserId { get; set; }
         public string Nick { get; set; }
         public string DisplayedName { get; set; }
-        public string ImageData { get; set; }
+        public string LogoPath { get; set; }
         public DateTime JoinedAt { get; set; }
     }
 }

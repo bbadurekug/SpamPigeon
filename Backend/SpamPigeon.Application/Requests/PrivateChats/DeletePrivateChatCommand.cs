@@ -52,7 +52,7 @@ namespace SpamPigeon.Application.Requests.PrivateChats
             await _dbContext.SaveChangesAsync();
 
             var users = new long[] { chat.User1Id, chat.User2Id };
-            await _mediator.Publish(new RequestResultNotification("PrivateChatCreated", users, new { ChatOldId = chat.Id }));
+            await _mediator.Publish(new RequestResultNotification("PrivateChatDeleted", users, new { ChatOldId = chat.Id }));
         }
     }
 }

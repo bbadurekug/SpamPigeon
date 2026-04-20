@@ -4,7 +4,7 @@ import { Auth } from '../auth';
 import { NotificationService } from '../notification-service';
 import { UserViewModelService } from '../user-view-model-service';
 import { NestTextChatMessageEvents } from '../events/nest-text-chat-message-events';
-import { NestTextChatService } from '../nest-text-chat-service';
+import { NestTextChatMessage, NestTextChatService } from '../nest-text-chat-service';
 import { forkJoin, take } from 'rxjs';
 import { NestsEventsService } from '../events/nests-events-service';
 import { Nests } from '../nests';
@@ -27,7 +27,7 @@ export interface NestUserMessageCreated {
   editedAt : string | null,
   replyToMessageId : number | null
 }
-  
+
 export interface NestUserMessageUpdated {
   id : number,
   channelId : number,
@@ -37,17 +37,17 @@ export interface NestUserMessageUpdated {
   editedAt : string | null,
   replyToMessageId : number | null
 }
-  
+
 export interface NestUserMessageDeleted {
   messageOldId : number
 }
-  
+
 @Injectable({
   providedIn: 'root',
 })
 
 export class NestTextChatNotificationService {
-  
+
   private signalR = inject(SignalrService);
   private auth = inject(Auth);
   private notification = inject(NotificationService);
@@ -58,7 +58,7 @@ export class NestTextChatNotificationService {
   private nestEvents = inject(NestsEventsService);
 
   protected nestResource = this.nestsService.nestResource;
-  
+
   constructor() {
     this.signalR.on<INestTextChannelListAltered>(
       'NestTextChannelCreated',
@@ -82,7 +82,7 @@ export class NestTextChatNotificationService {
     );
     this.signalR.on<NestUserMessageDeleted>(
       'NestUserMessageDeleted',
-      (data) => this.events.notifyChanged()
+      (data) => this.handleMessageDeleted(data)
     );
   }
 
@@ -95,20 +95,13 @@ export class NestTextChatNotificationService {
 
     this.nestResource.reload();
   }
-  
+
   private handleMessageCreation(data: NestUserMessageCreated) {
-    const userId = this.auth.getUserId();
+    if(data.channelId !== this.nestEvents.selectedTextChannel()) return;
 
-    if (!userId) return;
+    const newMessage: NestTextChatMessage = { ...data };
+    this.events.addMessage(newMessage);
 
-    const nests = this.nestsService.nestsResource.value();
-
-    if (!nests) return;
-
-    if (!nests.find(pc => pc.members.find(m => m.userId == userId))) return;
-
-    this.events.notifyChanged();
-    
     if (data.channelId != this.nestEvents.selectedTextChannel()){
       forkJoin({
         channel: this.nestTextChatService.nestTextChatResource(data.channelId).pipe(take(1)),
@@ -123,14 +116,18 @@ export class NestTextChatNotificationService {
               { label: 'Przejdź do wiadomości', action: () => this.nestTextChatService.switchToTextChat(channel.nestId, channel.id) }
             ]
           });
-        },   
+        },
       });
     }
   }
-  
-  private handleMessageUpdate(data: NestUserMessageUpdated) { 
+
+  private handleMessageUpdate(data: NestUserMessageUpdated) {
     if (data.channelId !== this.nestEvents.selectedTextChannel()) return;
-    
-    this.events.notifyChanged();
+
+    this.events.updateMessage(data);
+  }
+
+  private handleMessageDeleted(data: NestUserMessageDeleted) {
+    this.events.deleteMessage(data.messageOldId);
   }
 }
