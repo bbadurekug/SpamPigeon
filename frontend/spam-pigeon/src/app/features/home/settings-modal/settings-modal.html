@@ -10,12 +10,12 @@
           <label>Adres e-mail</label>
           <input type="text" placeholder="Adres e-mail" formControlName="email" required="">
           <label>Płeć</label>
-          <select id="gender" formControlName="gender" required="">
+          <select id="gender" title="gender" formControlName="gender" required="">
             <option [ngValue]="1">Kobieta</option>
             <option [ngValue]="2">Mężczyzna</option>
           </select>
           <label>Data urodzenia</label>
-          <input type="date" formControlName="dateOfBirth" required="">
+          <input type="date" title="dateOfBirth" formControlName="dateOfBirth" required="">
           <label>O mnie</label>
           <textarea placeholder="O mnie" formControlName="bio"></textarea>
           <div class="avatar-settings">
@@ -31,9 +31,9 @@
         <div class="user-info-container">
           <div class="user-info-top">
             @if (userImage || previewlogoPath) {
-              <img class="user-avatar-preview" [src]="userImage ? previewImageUrl : (previewlogoPath | base64Image)"/>
+              <img class="user-avatar-preview" [src]="userImage ? previewImageUrl : previewlogoPath" title="userAvatar"/>
             } @else {
-              <img class="user-avatar-preview" [src]="null | base64Image">
+              <img class="user-avatar-preview" [src]="null" title="userAvatar">
             }
           </div>
           <div class="user-info">

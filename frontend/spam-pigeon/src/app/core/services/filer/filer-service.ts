@@ -12,8 +12,6 @@ export class FilerService {
 
   private http = inject(HttpClient);
 
-  //TODO co zrobic jak user doda plik, ale nigdy go nie uzyje (np. odswiezy strone), jak wylapac i usuwac takie pliki
-
   getPrivateChatFileUrl(file: File, chatId: number, authorId: number) {
     const guid = crypto.randomUUID();
 
@@ -26,6 +24,22 @@ export class FilerService {
     const guid = crypto.randomUUID();
 
     const fileUrl = `${this.filerApiUrl}/nests/${nestId}/text-channels/${textChannelId}/user/${authorId}/${guid}/${file.name}`;
+    
+    return fileUrl;
+  }
+
+  getUserProfilePictureUrl(file: File, userId: number) {
+    const guid = crypto.randomUUID();
+
+    const fileUrl = `${this.filerApiUrl}/user-profile-pictures/${userId}/${guid}/${file.name}`;
+    
+    return fileUrl;
+  }
+
+  getNestPictureUrl(file: File, nestId: number) {
+    const guid = crypto.randomUUID();
+
+    const fileUrl = `${this.filerApiUrl}/nest-pictures/${nestId}/${guid}/${file.name}`;
     
     return fileUrl;
   }

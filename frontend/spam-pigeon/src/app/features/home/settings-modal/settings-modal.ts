@@ -3,10 +3,11 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { IonIcon } from "@ionic/angular/standalone";
 import { UserService } from '../../../core/services/user';
-import { ImageConverter } from '../../../core/services/utils/image-converter';
 import { Base64ImagePipe } from "../../../shared/pipes/base64-image-pipe";
 import { Auth } from '../../../core/services/auth';
 import { Router } from '@angular/router';
+import { FilerService } from '../../../core/services/filer/filer-service';
+import { lastValueFrom } from 'rxjs';
 
 
 export interface ModifyUserPayload {
@@ -36,8 +37,8 @@ export class SettingsModal {
   private auth = inject(Auth);
   private router = inject(Router);
   private dialogRef = inject(MatDialogRef<SettingsModal>);
-  private imageConverter = inject(ImageConverter);
   private fb = inject(FormBuilder);
+  private filerService = inject(FilerService);
 
   protected currentUserResource = this.userService.currentUserResource;
 
@@ -100,7 +101,15 @@ export class SettingsModal {
     }
 
     if (this.userImage) {
-      payload.logoPath = await this.imageConverter.fileToBase64(this.userImage);
+      const filePath = this.filerService.getUserProfilePictureUrl(this.userImage, user.id);
+
+      await lastValueFrom(this.filerService.uploadFile(this.userImage, filePath));
+
+      payload.logoPath = filePath;
+
+      if (user.logoPath) {
+          this.filerService.deleteFile(user.logoPath).subscribe();
+      }
     } else {
       payload.logoPath = user.logoPath;
     }
@@ -113,8 +122,14 @@ export class SettingsModal {
     }
 
     this.userService.modifyUser(payload).subscribe({
-      next: () => this.dialogRef.close(),
-      error: err => console.error("Error: ", err)
+      next: () => {
+        if (this.previewImageUrl) {
+          URL.revokeObjectURL(this.previewImageUrl);
+          this.previewImageUrl = '';
+        }
+        this.dialogRef.close()
+      },
+      error: err => console.error("Error: ", err.error)
     });
   }
 
