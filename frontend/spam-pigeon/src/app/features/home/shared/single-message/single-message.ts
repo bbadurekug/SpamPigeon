@@ -1,7 +1,6 @@
 import { Component, computed, effect, ElementRef, inject, input, model, output, OutputEmitterRef, viewChild } from '@angular/core';
 import { DatePipe } from '@angular/common';
 import { IonIcon } from '@ionic/angular/standalone';
-import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
 import { FormControl, FormsModule } from '@angular/forms';
 import { MatDialog } from '@angular/material/dialog';
 import { MessageDeletionConfirmationDialog } from '../../dialogs/message-deletion-confirmation-dialog/message-deletion-confirmation-dialog';
@@ -15,7 +14,7 @@ export interface AttachmentDeletedPayload {
 
 @Component({
   selector: 'app-single-message',
-  imports: [DatePipe, IonIcon, Base64ImagePipe, FormsModule],
+  imports: [DatePipe, IonIcon, FormsModule],
   templateUrl: './single-message.html',
   styleUrl: './single-message.scss',
 })

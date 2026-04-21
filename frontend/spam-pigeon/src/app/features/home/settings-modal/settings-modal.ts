@@ -3,7 +3,6 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { IonIcon } from "@ionic/angular/standalone";
 import { UserService } from '../../../core/services/user';
-import { Base64ImagePipe } from "../../../shared/pipes/base64-image-pipe";
 import { Auth } from '../../../core/services/auth';
 import { Router } from '@angular/router';
 import { FilerService } from '../../../core/services/filer/filer-service';
@@ -21,7 +20,7 @@ export interface ModifyUserPayload {
 
 @Component({
   selector: 'app-settings-modal',
-  imports: [ReactiveFormsModule, IonIcon, Base64ImagePipe],
+  imports: [ReactiveFormsModule, IonIcon],
   templateUrl: './settings-modal.html',
   styleUrl: './settings-modal.scss'
 })
