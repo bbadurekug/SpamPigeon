@@ -3,11 +3,10 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { MatTabsModule } from '@angular/material/tabs';
 import { Nests } from '../../../../core/services/nests';
-import { ImageConverter } from '../../../../core/services/utils/image-converter';
 import { MemberItemComponent } from "./member-item-component/member-item-component";
 import { NestMembersService } from '../../../../core/services/nest-members-service';
-import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
-import { IonIcon } from '@ionic/angular/standalone';
+import { FilerService } from '../../../../core/services/filer/filer-service';
+import { lastValueFrom } from 'rxjs';
 
 export interface ModifyNestPayload {
   id: number;
@@ -18,7 +17,7 @@ export interface ModifyNestPayload {
 
 @Component({
   selector: 'app-settings-nest-dialog',
-  imports: [MatTabsModule, ReactiveFormsModule, MemberItemComponent, Base64ImagePipe],
+  imports: [MatTabsModule, ReactiveFormsModule, MemberItemComponent],
   templateUrl: './settings-nest-dialog.html',
   styleUrl: './settings-nest-dialog.scss'
 })
@@ -28,8 +27,8 @@ export class SettingsNestDialog implements OnInit{
   private nestsService = inject(Nests);
   private membersService = inject(NestMembersService);
   private dialogRef = inject(MatDialogRef<SettingsNestDialog>);
-  private imageConverter = inject(ImageConverter);
   private fb = inject(FormBuilder);
+  private filerService = inject(FilerService);
 
   protected nestResource = this.nestsService.nestResource;
 
@@ -73,7 +72,15 @@ export class SettingsNestDialog implements OnInit{
     }
 
     if (this.nestImage) {
-      payload.logoPath = await this.imageConverter.fileToBase64(this.nestImage);
+      const filePath = this.filerService.getNestPictureUrl(this.nestImage);
+
+      await lastValueFrom(this.filerService.uploadFile(this.nestImage, filePath));
+
+      payload.logoPath = filePath;
+
+      if (nest.logoPath) {
+          this.filerService.deleteFile(nest.logoPath).subscribe();
+      }
     } else {
       payload.logoPath = nest.logoPath;
     }

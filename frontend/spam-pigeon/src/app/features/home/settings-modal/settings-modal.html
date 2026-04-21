@@ -33,7 +33,7 @@
             @if (userImage || previewlogoPath) {
               <img class="user-avatar-preview" [src]="userImage ? previewImageUrl : previewlogoPath" title="userAvatar"/>
             } @else {
-              <img class="user-avatar-preview" [src]="null" title="userAvatar">
+              <img class="user-avatar-preview" [src]="'assets/icons/logo.svg'" title="userAvatar">
             }
           </div>
           <div class="user-info">

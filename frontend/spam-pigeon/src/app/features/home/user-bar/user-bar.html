@@ -1,7 +1,8 @@
 <div class="user-bar-container">
     <div class="user-bar-background">
         <div class="user-bar-user">
-            <img class="user-bar-user-icon rounded" [src]="currentUserResource.value()?.logoPath" alt="User Icon">
+            <!--TODO moze jakis pipe zamiast 'assets...' lub inne rozwiazanie-->
+            <img class="user-bar-user-icon rounded" [src]="currentUserResource.value()?.logoPath || 'assets/icons/logo.svg'" alt="User Icon">
             <div class="user-bar-user-name">
                 <p>{{ currentUserResource.value()?.displayedName }}</p>
             </div>

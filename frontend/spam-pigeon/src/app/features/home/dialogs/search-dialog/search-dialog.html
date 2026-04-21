@@ -9,7 +9,7 @@
       @for( item of searchResults() ; track item.type === 'friend' ? item.data.friendId : item.type === 'nest' ? item.data.id : item.data.id) {
         <div class="search-bar-item" (click)="handleClick(item)">
             <img class="search-bar-item-icon rounded"
-                [src]="getImage(item) | base64Image"
+                [src]="getImage(item)"
                 alt="Icon">
 
             <div class="search-bar-item-name">

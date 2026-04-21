@@ -36,10 +36,11 @@ export class FilerService {
     return fileUrl;
   }
 
-  getNestPictureUrl(file: File, nestId: number) {
+  //nie uzywam nestId, bo nie jest znane w momencie tworzenia gniazka
+  getNestPictureUrl(file: File) {
     const guid = crypto.randomUUID();
 
-    const fileUrl = `${this.filerApiUrl}/nest-pictures/${nestId}/${guid}/${file.name}`;
+    const fileUrl = `${this.filerApiUrl}/nest-pictures/${guid}/${file.name}`;
     
     return fileUrl;
   }

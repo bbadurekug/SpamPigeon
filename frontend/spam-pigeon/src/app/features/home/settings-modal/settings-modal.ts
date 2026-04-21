@@ -122,11 +122,14 @@ export class SettingsModal {
 
     this.userService.modifyUser(payload).subscribe({
       next: () => {
-        if (this.previewImageUrl) {
-          URL.revokeObjectURL(this.previewImageUrl);
-          this.previewImageUrl = '';
-        }
         this.dialogRef.close()
+
+        setTimeout(() => {
+          if (this.previewImageUrl) {
+            URL.revokeObjectURL(this.previewImageUrl);
+            this.previewImageUrl = '';
+          }
+        });
       },
       error: err => console.error("Error: ", err.error)
     });

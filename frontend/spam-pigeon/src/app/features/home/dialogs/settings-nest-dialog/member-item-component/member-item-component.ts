@@ -1,12 +1,11 @@
 import { OverlayModule } from '@angular/cdk/overlay';
 import { Component, EventEmitter, inject, Input, OnInit, Output } from '@angular/core';
 import { IonIcon } from '@ionic/angular/standalone';
-import { Base64ImagePipe } from "../../../../../shared/pipes/base64-image-pipe";
 import { NestUserViewModel } from '../../../../../core/services/nests';
 
 @Component({
   selector: 'app-member-item-component',
-  imports: [IonIcon, OverlayModule, Base64ImagePipe],
+  imports: [IonIcon, OverlayModule],
   templateUrl: './member-item-component.html',
   styleUrl: './member-item-component.scss',
 })

@@ -13,7 +13,7 @@
                         Zmień awatar gniazdka
                     </label>
                     @if (nestImage || previewlogoPath) {
-                      <img class="preview" [src]="nestImage ? previewImageUrl: (previewlogoPath | base64Image)"/>
+                      <img class="preview" [src]="nestImage ? previewImageUrl: previewlogoPath"/>
                     }
                 </div>
                 <button class="button clickable" type="submit" [disabled]="form.invalid">Zapisz zmiany</button>
