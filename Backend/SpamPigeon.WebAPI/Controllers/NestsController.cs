@@ -65,6 +65,41 @@ namespace SpamPigeon.WebAPI.Controllers
             return Ok();
         }
 
+        [HttpGet("voice-channels")]
+        public async Task<IActionResult> GetVoiceChannels([FromQuery] GetNestVoiceChannelsQuery query)
+        {
+            var result = await _mediator.Send(query);
+            return Ok(result);
+        }
+
+        [HttpGet("voice-channels/{id}")]
+        public async Task<IActionResult> GetVoiceChannel([FromRoute] long id)
+        {
+            var result = await _mediator.Send(new GetNestVoiceChannelQuery { Id = id });
+            return Ok(result);
+        }
+
+        [HttpPost("voice-channels")]
+        public async Task<IActionResult> CreateVoiceChannel([FromBody] CreateNestVoiceChannelCommand command)
+        {
+            var channelId = await _mediator.Send(command);
+            return Ok(new { channelId });
+        }
+
+        [HttpPut("voice-channels")]
+        public async Task<IActionResult> UpdateVoiceChannel([FromBody] UpdateNestVoiceChannelCommand command)
+        {
+            await _mediator.Send(command);
+            return Ok();
+        }
+
+        [HttpDelete("voice-channels/{id}")]
+        public async Task<IActionResult> DeleteVoiceChannel([FromRoute] long id)
+        {
+            await _mediator.Send(new DeleteNestVoiceChannelCommand { Id = id });
+            return Ok();
+        }
+
         [HttpGet("text-channels")]
         public async Task<IActionResult> GetTextChannels([FromQuery] GetNestTextChannelsQuery query)
         {

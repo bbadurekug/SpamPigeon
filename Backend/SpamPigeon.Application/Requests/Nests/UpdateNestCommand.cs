@@ -47,10 +47,6 @@ namespace SpamPigeon.Application.Requests.Nests
                 {
                     RuleFor(x => x.Name)
                         .NotEmpty();
-
-                    RuleFor(x => x.LogoPath)
-                        .Base64String()
-                        .When(command => command.LogoPath != null);
                 });
         }
     }
