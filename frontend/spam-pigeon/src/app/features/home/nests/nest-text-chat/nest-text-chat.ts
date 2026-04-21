@@ -5,7 +5,7 @@ import { Nests, NestUserViewModel } from '../../../../core/services/nests';
 import { NestsEventsService } from '../../../../core/services/events/nests-events-service';
 import { InitialMessageNestTextChat } from "../../shared/initial-message-nest-text-chat/initial-message-nest-text-chat";
 import { NestMembersInfo } from "../../shared/nest-members-info/nest-members-info";
-import { MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
+import { FileData, MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
 import { ChatTopBar, ChatTopBarAction } from "../../shared/chat-top-bar/chat-top-bar";
 import { NestTextChatMessageEvents } from '../../../../core/services/events/nest-text-chat-message-events';
 import { ChatUser, MessageChatHistory } from "../../shared/message-chat-history/message-chat-history";
@@ -44,7 +44,7 @@ export class NestTextChat {
   protected replyingToMessageId = model<number | null>(null);
   protected editingMessageId = model<number | null>(null);
   protected membersListStatus = model<boolean>(true);
-  protected filePaths = model<string[]>([]);
+  protected filesData = model<FileData[]>([]);
 
   protected nestResource = this.nestsService.nestResource;
 
@@ -93,10 +93,12 @@ export class NestTextChat {
   protected sendMessage(messageContent: string) : void {
     
     if(messageContent.trim() != '') {
-      this.nestTextChatService.sendNestTextChatMessage(this.localUserId!, messageContent, this.replyingToMessageId(), this.filePaths())
+      const filePaths = this.uploadFiles();
+
+      this.nestTextChatService.sendNestTextChatMessage(this.localUserId!, messageContent, this.replyingToMessageId(), filePaths)
         .subscribe(() => {
           this.replyingToMessageId.set(null);
-          this.filePaths.set([]);
+          this.clearFilesData();
         });
     }
   }
@@ -125,26 +127,36 @@ export class NestTextChat {
     });
   }
 
-  protected uploadFile(event: Event) : void {
-    const input = event.target as HTMLInputElement;
+  protected uploadFiles() : string[] {
     const nestId = this.nestEventsService.selectedNest();
     const channelId = this.nestEventsService.selectedChannel();
     const authorId = this.authService.getUserId();
 
-    if (authorId === null) return;
+    if (authorId === null) return [];
     
-    if (input.files && input.files.length > 0) {
-      const file = input.files[0];
+    const filePaths : string[] = [];
 
-      const filePath = this.filerService.getNestTextChatFileUrl(file, nestId!, channelId!, authorId)
+    for(const fileData of this.filesData()) {
+      const filePath = this.filerService.getNestTextChatFileUrl(fileData.file, nestId!, channelId!, authorId)
 
-      this.filerService.uploadFile(file, filePath).subscribe({
-        next: () => {
-          this.filePaths.update(filePaths => [...filePaths, filePath]);
-          input.value = '';
-        }
-      });
+      //Optymistyczne zapisywanie sciezki pliku
+      //Na localhost'cie dziala dobrze, pytanie jak na tailscale'u
+      filePaths.push(filePath);
+
+      this.filerService.uploadFile(fileData.file, filePath).subscribe();
     }
+    
+    return filePaths;
+  }
+
+  protected clearFilesData() : void {
+    for (const fileData of this.filesData()) {
+      if (fileData.previewURL) {
+        URL.revokeObjectURL(fileData.file.name);
+      }
+    }
+
+    this.filesData.set([]);
   }
 
   protected deleteMessageAttachment(payload : AttachmentDeletedPayload) : void {

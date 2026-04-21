@@ -1,18 +1,18 @@
 <div class="message-send-bar-container">
-    @if (filePaths().length > 0) {
+    @if (filesData().length > 0) {
         <div class="message-attachment-list">
-            @for (filePath of filePaths(); track filePath) {
+            @for (fileData of filesData(); track fileData.file) {
                 <div class="message-attachment-container">
                     <div class="message-attachment">
-                        @if (isImageFile(filePath)) {
-                            <img class="message-attachemnt-image" [src]="filePath" alt="Podgląd">
+                        @if (isImageFile(fileData.file.name)) {
+                            <img class="message-attachemnt-image" [src]="fileData.previewURL" alt="Podgląd">
                         }
                         @else {
                             <ion-icon class="message-attachment-icon" name="document-outline"></ion-icon>
                         }
-                        <p class="message-attachment-name">{{ filePath.split('/').pop() }}</p>
+                        <p class="message-attachment-name">{{ fileData.file.name.split('/').pop() }}</p>
                     </div>
-                    <ion-icon class="message-attachment-delete" (click)="removeFile(filePath)" name="trash"></ion-icon>
+                    <ion-icon class="message-attachment-delete" (click)="removeFile(fileData)" name="trash"></ion-icon>
                 </div>
             }
         </div>
