@@ -133,6 +133,6 @@ export class PrivateChat {
     const peerId = chatter.id.toString();
 
     this.homeOverview.activeOverviewScreen.set('voice-chat');
-    this.callService.startCall(peerId, "direct");
+    this.callService.startDirectCall(peerId);
   }
 }

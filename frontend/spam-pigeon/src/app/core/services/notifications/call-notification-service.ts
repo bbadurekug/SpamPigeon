@@ -46,7 +46,7 @@ export class CallNotificationService {
 
     this.signalR.on<IncomingOfferEvent>('WebRTC_Offer', async (data) => {
       if (data.callType === "group") {
-        this.callService.acceptCall(data.fromUserId, data.sdp);
+        await this.callService.acceptCall(data.fromUserId, data.sdp, data.callType);
       } else {
         this.handleCall(data);
       }
@@ -88,7 +88,8 @@ export class CallNotificationService {
             label: 'Odbierz',
             action: () => this.callService.acceptCall(
               data.fromUserId,
-              data.sdp
+              data.sdp,
+              'direct'
             )
           }
         ]

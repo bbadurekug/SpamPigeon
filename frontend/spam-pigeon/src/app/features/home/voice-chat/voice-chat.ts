@@ -2,6 +2,8 @@ import { Component, effect, ElementRef, inject, OnInit, signal, viewChild, ViewC
 import { Base64ImagePipe } from "../../../shared/pipes/base64-image-pipe";
 import { IonIcon } from "@ionic/angular/standalone";
 import { CallService } from '../../../core/services/call-service';
+import { HomeOverview } from '../../../core/services/home-overview';
+import { NestOverview } from '../../../core/services/nest-overview';
 
 @Component({
   selector: 'app-voice-chat',
@@ -11,6 +13,7 @@ import { CallService } from '../../../core/services/call-service';
 })
 export class VoiceChat {
   private callService = inject(CallService);
+
   localVideo = viewChild<ElementRef<HTMLVideoElement>>('localVideo');
 
   remoteStreams = this.callService.remoteStreams;
@@ -25,7 +28,7 @@ export class VoiceChat {
   });
 
   endCall() {
-    this.callService.hangUpAll();
+    this.callService.endCall();
   }
 
   toggleCamera() {

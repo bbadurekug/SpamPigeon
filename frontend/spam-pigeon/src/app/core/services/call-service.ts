@@ -1,11 +1,18 @@
 import { inject, Injectable, signal } from '@angular/core';
 import { SignalrService } from './signalr-service';
+import { NestsEventsService } from './events/nests-events-service';
+import { HomeOverview } from './home-overview';
+import { NestOverview } from './nest-overview';
 
 @Injectable({
   providedIn: 'root',
 })
 export class CallService {
   private signalR = inject(SignalrService);
+  private nestsEventsService = inject(NestsEventsService);
+  private homeOverview = inject(HomeOverview);
+  private nestOverview = inject(NestOverview);
+
 
   private peerConnections: Map<string, RTCPeerConnection> = new Map();
   private pendingCandidates = new Map<string, RTCIceCandidateInit[]>();
@@ -15,6 +22,7 @@ export class CallService {
   participants = signal<Set<string>>(new Set());
   remoteStreams =  signal<Map<string, MediaStream>>(new Map());
   localStream = signal<MediaStream | null>(null);
+  callType = signal<'direct' | 'group' | null>(null);
 
   cameraEnabled = signal(false);
   microphoneEnabled = signal(false);
@@ -24,11 +32,12 @@ export class CallService {
     await this.signalR.send('JoinVoiceChannel', channelId);
   }
 
-  async leaveChannel(channelId: string) {
-    await this.signalR.send('LeaveVoiceChannel', channelId);
+  async leaveChannel() {
+    await this.signalR.send('LeaveVoiceChannel', this.currentChannel());
 
     this.cleanupAll();
     this.currentChannel.set(null);
+    this.nestsEventsService.changeSelectedVoiceChannel(null);
   }
 
   private async ensureLocalStream() {
@@ -86,32 +95,37 @@ export class CallService {
     return pc;
   }
 
-  async startCall(peerId: string, callType: string) {
-    if (callType === 'direct' && this.isInCall()) return;
-
-    if (callType === 'direct') {
-      this.isInCall.set(true);
-    }
-
+  async startCall(peerId: string) {
     const pc = await this.createPeerConnection(peerId);
     const offer = await pc.createOffer();
     await pc.setLocalDescription(offer);
 
-    this.signalR.send('SendWebRtcOffer', peerId, callType, offer.sdp);
+    this.signalR.send('SendWebRtcOffer', peerId, this.callType(), offer.sdp);
   }
 
   async startGroupCall(peersIds: string[]) {
     if (this.isInCall()) return;
 
-    this.participants.set(new Set(peersIds));
+    this.callType.set('group');
     this.isInCall.set(true);
+    this.participants.set(new Set(peersIds));
 
     for (const peerId of peersIds) {
-      await this.startCall(peerId, "group");
+      await this.startCall(peerId);
     }
   }
 
-  async acceptCall(peerId: string, sdp: string) {
+  async startDirectCall(peerId: string) {
+    if (this.isInCall()) return;
+
+    this.callType.set('direct');
+    this.isInCall.set(true);
+    this.participants.set(new Set([peerId]));
+
+    await this.startCall(peerId);
+  }
+
+  async acceptCall(peerId: string, sdp: string, callType: 'direct' | 'group') {
     const pc = await this.createPeerConnection(peerId);
 
     this.participants.update((currentParticipants) => {
@@ -121,6 +135,7 @@ export class CallService {
     });
 
     this.isInCall.set(true);
+    this.callType.set(callType);
 
     await pc.setRemoteDescription(new RTCSessionDescription({
       type: 'offer',
@@ -230,9 +245,24 @@ export class CallService {
     this.cameraEnabled.set(false);
     this.microphoneEnabled.set(false);
     this.currentChannel.set(null);
+    // To nie jest dobry pomysł ale najlepszy na jaki wpadłem przy obecnym routingu
+    this.homeOverview.activeOverviewScreen.set("friends");
+    this.nestOverview.activeOverviewScreen.set("text");
   }
 
-    async toggleCamera() {
+  async endCall() {
+    const type = this.callType();
+
+    if (type === 'direct') {
+      await this.hangUpAll()
+    } else if (type === 'group') {
+      await this.leaveChannel();
+    }
+
+    this.callType.set(null);
+  }
+
+  async toggleCamera() {
 
     const stream = this.localStream();
     if (!stream) return;

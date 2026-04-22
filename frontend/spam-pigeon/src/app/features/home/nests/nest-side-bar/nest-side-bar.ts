@@ -30,7 +30,7 @@ export class NestSideBar implements OnInit{
 
   protected nestResource = this.nestsService.nestResource;
   protected selectedTextChannelId = this.nestEventsService.selectedTextChannel;
-  protected selectedVoiceChannelId = this.nestEventsService.selectedVoiceChannel
+  protected selectedVoiceChannelId = this.nestEventsService.selectedVoiceChannel;
   protected userId = this.auth.getUserId();
 
   ngOnInit(): void {
