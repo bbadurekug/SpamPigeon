@@ -53,7 +53,9 @@ namespace SpamPigeon.Application.Requests.PrivateChats
                             ctx.AddFailure("Author does not belong to destination private chat");
                     });
 
-                    RuleFor(x => x.Content).NotEmpty();
+                    RuleFor(x => x.Content)
+                        .NotEmpty()
+                        .When(x => x.FilePaths is null || !x.FilePaths.Any());
 
                     RuleFor(x => x.ReplyToMessageId)
                         .MustAsync(async (command, id, _) => await dbContext.PrivateChatMessages.AnyAsync(x => x.Id == id && x.PrivateChatId == command.PrivateChatId))
