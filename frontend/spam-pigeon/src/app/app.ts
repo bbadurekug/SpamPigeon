@@ -62,7 +62,12 @@ export class App implements OnInit{
   }
 
   ngAfterViewInit() {
-    this.audio.nativeElement.srcObject = this.audioService.getMixedStream();
+    const audioEl = this.audio.nativeElement;
+    audioEl.srcObject = this.audioService.getMixedStream();
+
+    audioEl.play().catch(err => {
+      console.warn('Audio play failed:', err);
+    });
   }
 
   startConnection() {

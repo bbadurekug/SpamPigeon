@@ -65,7 +65,12 @@ export class CallService {
   async createPeerConnection(peerId: string): Promise<RTCPeerConnection> {
     const existing = this.peerConnections.get(peerId);
     if (existing) return existing;
-    const pc = new RTCPeerConnection();
+    const pc = new RTCPeerConnection({
+      iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]
+    });
 
     const stream = await this.ensureLocalStream();
     stream.getTracks().forEach(track => pc.addTrack(track, stream));
