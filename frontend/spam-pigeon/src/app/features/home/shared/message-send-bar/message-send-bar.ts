@@ -17,6 +17,7 @@ export interface FileData {
 export class MessageSendBar {
 
   private messageEditInput = viewChild<ElementRef>('messageEditInput');
+  private fileInput = viewChild<ElementRef>('fileInput');
 
   public replyingToUser = input.required<ChatUser | undefined>();
   public replyingToMessageId = model.required<number | null>();
@@ -65,19 +66,15 @@ export class MessageSendBar {
       }
 
       this.filesData.update(filesData => [...filesData, fileData]);
+
+      const element = this.fileInput()?.nativeElement;
+      if (element) {
+        element.value = '';
+      }
     }
   }
 
-  /*protected removeFile(filePath: string) {
-    this.filerService.deleteFile(filePath).subscribe({
-      next: () => {
-        this.filePaths.update(filePaths => filePaths.filter(path => path !== filePath));
-      }
-    });
-  }*/
-
   protected removeFile(fileData: FileData) {
-
     URL.revokeObjectURL(fileData.file.name);
 
     this.filesData.update(filesData => filesData.filter(fd => fd !== fileData));
