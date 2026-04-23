@@ -4,7 +4,6 @@ import { Nest, Nests } from '../../../../core/services/nests';
 import { FriendshipsService, FriendshipViewModel } from '../../../../core/services/friendships';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { startWith } from 'rxjs';
-import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
 import { HomeScreen } from '../../../../core/services/home-screen';
 import { MatDialogRef } from '@angular/material/dialog';
 import { PrivateChat, PrivateChatService } from '../../../../core/services/private-chat-service';
@@ -19,7 +18,7 @@ type SearchResult =
 
 @Component({
   selector: 'app-search-dialog',
-  imports: [ReactiveFormsModule, Base64ImagePipe, IonIcon],
+  imports: [ReactiveFormsModule, IonIcon],
   templateUrl: './search-dialog.html',
   styleUrl: './search-dialog.scss',
 })
@@ -100,9 +99,9 @@ export class SearchDialog implements OnInit {
 }
 
   getImage(item: SearchResult) {
-    if (item.type === 'nest') return item.data.imageData;
-    if (item.type == 'chat') return item.user.imageData;
-    if (item.type == 'friend') return item.data.user.imageData;
+    if (item.type === 'nest') return item.data.logoPath;
+    if (item.type == 'chat') return item.user.logoPath;
+    if (item.type == 'friend') return item.data.user.logoPath;
     return
   }
 

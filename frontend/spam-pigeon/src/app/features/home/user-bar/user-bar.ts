@@ -1,13 +1,12 @@
 import { Component, EventEmitter, inject, Output, signal } from '@angular/core';
 import { UserService } from '../../../core/services/user';
-import { Base64ImagePipe } from "../../../shared/pipes/base64-image-pipe";
 import { IonIcon } from '@ionic/angular/standalone';
 import { CallService } from '../../../core/services/call-service';
 import { HomeOverview } from '../../../core/services/home-overview';
 
 @Component({
   selector: 'app-user-bar',
-  imports: [Base64ImagePipe, IonIcon],
+  imports: [IonIcon],
   templateUrl: './user-bar.html',
   styleUrl: './user-bar.scss'
 })

@@ -145,24 +145,24 @@ server.get('/api/nests', (req, res) => {
 });
 
 server.post('/api/nests', (req, res) => {
-  const { name, ownerId, imageData } = req.body;
+  const { name, ownerId, logoPath } = req.body;
 
   const nests = router.db.get('nests').value();
   const newNestId = (nests.length ? Math.max(...nests.map(n => n.Id)) : 0) + 1;
   const textChannels = router.db.get('textChannels').value();
   const voiceChannels = router.db.get('voiceChannels').value();
-  
+
   const newTextChannelId = (textChannels.length ? Math.max(...textChannels.map(c => c.Id)) : 0) + 1;
   const newVoiceChannelId = (voiceChannels.length ? Math.max(...voiceChannels.map(c => c.Id)) : 0) + 1;
   const joinCode = crypto.randomUUID().slice(0, 6);
   const createdAt = new Date().toISOString();
 
   const newNest = {
-    id: newNestId,
-    name: name,
-    ownerId: ownerId,
-    imageData: imageData,
-    joinCode: joinCode
+    Id: newNestId,
+    Name: name,
+    OwnerId: ownerId,
+    logoPath: logoPath,
+    JoinCode: joinCode
   }
 
   const newNestUser = {
@@ -182,7 +182,7 @@ server.post('/api/nests', (req, res) => {
     nestId: newNestId,
     name: "general voice",
   }
-  
+
 
   router.db.get('nests').push(newNest).write();
   router.db.get('nestsUsers').push(newNestUser).write();
@@ -202,7 +202,7 @@ server.post('/api/nests', (req, res) => {
 });
 
 server.put('/api/nests/', (req, res) => {
-  const { id, name, ownerId, imageData } = req.body;
+  const { id, name, ownerId, logoPath } = req.body;
 
   const nest = router.db.get('nests').find({ Id: id }).value();
 
@@ -210,9 +210,9 @@ server.put('/api/nests/', (req, res) => {
     return res.status(404).jsonp({ error: 'Nest not found' })
   }
 
-  if (name !== undefined) nest.name = name;
-  if (ownerId !== undefined) nest.ownerId = ownerId;
-  if (imageData !== undefined) nest.imageData = imageData;
+  if (name !== undefined) nest.Name = name;
+  if (ownerId !== undefined) nest.OwnerId = ownerId;
+  if (logoPath !== undefined) nest.logoPath = logoPath;
 
   router.db.get('nests').find({ id: id }).assign(nest).write();
 
@@ -598,7 +598,7 @@ server.delete('/api/private-chats/messages/:id', (req, res ) => {
 
   return res.status(200).jsonp({ id: id});
 });
-  
+
 //Endpoint /api/friendships/invitations
 server.post('/api/friendships/invitations', (req, res) => {
   const { senderId, receiverNick } = req.body;

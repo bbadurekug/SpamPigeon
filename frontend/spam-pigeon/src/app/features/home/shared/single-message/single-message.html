@@ -8,7 +8,7 @@
                     <ion-icon class="message-single-reply-side-icon" name="chevron-forward"></ion-icon>
                 </div>
                 <div class="message-single-reply-content" (click)="scrollToMessage(replyingToMessage()?.id!)">
-                    <img class="message-single-reply-content-picture" [src]="replyingToMessageAuthor()?.imageData | base64Image" alt="User Image"/>
+                    <img class="message-single-reply-content-picture" [src]="replyingToMessageAuthor()?.logoPath || 'assets/icons/logo.svg'" alt="User Image"/>
                     <div class="message-single-reply-content-name">
                         {{ replyingToMessageAuthor()?.displayedName }}
                     </div>
@@ -23,7 +23,7 @@
                 @if (isRepeating()) {
                     <div class="message-single-side-date">{{ message().createdAt | date: 'HH:mm' }}</div>
                 } @else {
-                    <img class="message-single-side-picture" [src]="author()?.imageData | base64Image" alt="User Image"/>
+                    <img class="message-single-side-picture" [src]="author()?.logoPath || 'assets/icons/logo.svg'" alt="User Image"/>
                 }
             </div>
             <div class="message-single-content">
@@ -56,6 +56,32 @@
                         </div>
                     }
                 }
+                @if (message().files && message().files.length > 0) {
+                    <div class="message-attachments">
+                        @for (file of message().files; track file.id) {
+                            <div class="message-attachment-container">
+                                @if (isImageFile(file.filePath)) {
+                                    <img class="message-attachemnt-image" [src]="file.filePath" alt="Podgląd">
+                                }
+                                @else {
+                                    <div class="message-attachment">
+                                        <ion-icon class="message-attachment-icon" name="document-outline"></ion-icon>
+                                        <a
+                                            class="message-single-attachment-name"
+                                            [href]="file.filePath"
+                                            [download]="file.filePath.split('/').pop()"
+                                            target="_blank">
+                                            <span>{{ file.filePath.split('/').pop() }}</span>
+                                        </a>
+                                    </div>
+                                }
+                            </div>
+                            @if (localUser()) {
+                                <ion-icon class="message-attachment-delete" (click)="openAttachmentDeletionConfirmationDialog(file.id)" name="trash"></ion-icon>
+                            }
+                        }
+                    </div>
+                }
             </div>
         </div>
         <div class="message-single-action">
@@ -71,7 +97,7 @@
                 }
                 @if (localUser()) {
                     <div class="message-single-action-bar-delete">
-                        <ion-icon class="message-single-action-bar-icon-delete" name="trash" (click)="openDeletionConfirmationDialog()"></ion-icon>
+                        <ion-icon class="message-single-action-bar-icon-delete" name="trash" (click)="openMessageDeletionConfirmationDialog()"></ion-icon>
                     </div>
                 }
             </div>

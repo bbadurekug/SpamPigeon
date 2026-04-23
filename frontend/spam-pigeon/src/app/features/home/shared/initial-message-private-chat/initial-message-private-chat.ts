@@ -1,5 +1,4 @@
 import { Component, computed, inject, input } from '@angular/core';
-import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
 import { Nest, Nests } from '../../../../core/services/nests';
 import { NestOverview } from '../../../../core/services/nest-overview';
 import { NestsEventsService } from '../../../../core/services/events/nests-events-service';
@@ -10,7 +9,7 @@ import { ChatUser } from '../message-chat-history/message-chat-history';
 
 @Component({
   selector: 'app-initial-message-private-chat',
-  imports: [ Base64ImagePipe ],
+  imports: [],
   templateUrl: './initial-message-private-chat.html',
   styleUrl: './initial-message-private-chat.scss'
 })

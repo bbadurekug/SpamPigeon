@@ -5,6 +5,8 @@
 }
 
 :host {
+    width: 100%;
+
     display: flex;
     flex-direction: column;
     flex: 1;
@@ -27,6 +29,8 @@
     display: flex;
     flex-direction: column;
     padding: 5px;
+
+    min-width: 0;
 }
 
 .message-chat-history {
@@ -43,6 +47,9 @@
 .message-send-bar {
     width: 100%;
     flex-shrink: 0;
+
+    max-width: 100%;
+    min-width: 0;
 }
 
 .chatter-info {

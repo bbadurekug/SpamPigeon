@@ -1,14 +1,11 @@
 import { Component, inject, Inject } from '@angular/core';
 import { MAT_SNACK_BAR_DATA, MatSnackBarRef } from '@angular/material/snack-bar';
-import { Base64ImagePipe } from "../../pipes/base64-image-pipe";
 import { MatAnchor } from "@angular/material/button";
 import { NotificationPayload } from '../../../core/services/notification-service';
 
-
-
 @Component({
   selector: 'app-notification-user-view-model',
-  imports: [Base64ImagePipe, MatAnchor],
+  imports: [MatAnchor],
   templateUrl: './notification-user-view-model.html',
   styleUrl: './notification-user-view-model.scss',
 })

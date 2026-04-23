@@ -3,7 +3,7 @@ import { SignalrService } from '../signalr-service';
 import { Auth } from '../auth';
 import { NotificationService } from '../notification-service';
 import { UserViewModelService } from '../user-view-model-service';
-import { PrivateChatMessage, PrivateChatService } from '../private-chat-service';
+import { PrivateChatMessage, PrivateChatMessageFile, PrivateChatService } from '../private-chat-service';
 import { PrivateChatMessageEvents } from '../events/private-chat-message-events';
 
 export interface PrivateChatCreated {
@@ -19,7 +19,8 @@ export interface PrivateChatMessageCreated {
   content : string,
   createdAt : string,
   editedAt : string | null,
-  replyToMessageId : number | null
+  replyToMessageId : number | null,
+  files : PrivateChatMessageFile[]
 }
   
 export interface PrivateChatMessageUpdated {
@@ -29,7 +30,8 @@ export interface PrivateChatMessageUpdated {
   content : string,
   createdAt : string,
   editedAt : string | null,
-  replyToMessageId : number | null
+  replyToMessageId : number | null,
+  files : PrivateChatMessageFile[]
 }
   
 export interface PrivateChatMessageDeleted {
@@ -85,7 +87,7 @@ export class PrivateChatNotificationService {
         this.notification.show({
           title: user.displayedName,
           message: `${messageContent}`,
-          imageData: user.imageData,
+          logoPath: user.logoPath,
           actions: [
             { label: 'Przejdź do czatu', action: () => this.privateChatService.openOrCreateChatWith(authorId) }
           ]
@@ -95,17 +97,16 @@ export class PrivateChatNotificationService {
   }
   
   private handleMessageCreation(data: PrivateChatMessageCreated) {
-    if(data.privateChatId !== this.privateChatService.chatId()) return;
-
-    const newMessage: PrivateChatMessage = { ...data };
-    this.events.addMessage(newMessage);
-    
-    if (data.privateChatId != this.privateChatService.chatId()){
+    if(data.privateChatId === this.privateChatService.chatId()) {
+      const newMessage: PrivateChatMessage = { ...data };
+      this.events.addMessage(newMessage);
+    }
+    else {
       this.userService.getUser(data.authorId).subscribe(user => {
         this.notification.show({
           title: user.displayedName,
           message: `${data.content}`,
-          imageData: user.imageData,
+          logoPath: user.logoPath,
           actions: [
             { label: 'Przejdź do czatu', action: () => this.privateChatService.openOrCreateChatWith(data.authorId) }
           ]

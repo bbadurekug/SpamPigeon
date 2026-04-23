@@ -1,4 +1,22 @@
 <div class="message-send-bar-container">
+    @if (filesData().length > 0) {
+        <div class="message-attachment-list">
+            @for (fileData of filesData(); track fileData.file) {
+                <div class="message-attachment-container">
+                    <div class="message-attachment">
+                        @if (isImageFile(fileData.file.name)) {
+                            <img class="message-attachment-image" [src]="fileData.previewURL" alt="Podgląd">
+                        }
+                        @else {
+                            <ion-icon class="message-attachment-icon" name="document-outline"></ion-icon>
+                        }
+                        <p class="message-attachment-name">{{ fileData.file.name.split('/').pop() }}</p>
+                    </div>
+                    <ion-icon class="message-attachment-delete" (click)="removeFile(fileData)" name="trash"></ion-icon>
+                </div>
+            }
+        </div>
+    }
     <form class="message-send" (ngSubmit)="sendMessage()" (keydown.esc)="replyingToMessageId() === null ? null : cancelReplying()">
         @if (replyingToMessageId()) {
             <div class="message-send-reply">
@@ -12,7 +30,16 @@
         }
         <div class="message-send-main">
             <div class="message-send-send">
-                <ion-icon class="message-send-icon" name="add-circle"></ion-icon>
+                <input
+                    class="message-send-file-input"
+                    type="file"
+                    multiple
+                    aria-label="fileInput"
+                    #fileInput
+                    (change)="onFileAdded($event)">
+                <button class="message-send-file-button" (click)="fileInput.click()" type="button" aria-label="Dodaj załącznik">
+                    <ion-icon class="message-send-icon" name="add-circle"></ion-icon>
+                </button>
                 <input #messageEditInput autofocus [(ngModel)]="messageContent" name="messageContent" class="message-send-send-write" placeholder="Wyślij wiadomość...">
             </div>
             <div class="message-send-action">

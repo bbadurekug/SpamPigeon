@@ -1,13 +1,11 @@
 import { Component, inject, input } from '@angular/core';
-import { Base64ImagePipe } from '../../../../shared/pipes/base64-image-pipe';
 import { PrivateChatService } from '../../../../core/services/private-chat-service';
 import { Auth } from '../../../../core/services/auth';
-import { ChatUser } from '../message-chat-history/message-chat-history';
 import { NestUserViewModel } from '../../../../core/services/nests';
 
 @Component({
   selector: 'app-nest-members-info',
-  imports: [ Base64ImagePipe ],
+  imports: [],
   templateUrl: './nest-members-info.html',
   styleUrl: './nest-members-info.scss',
 })

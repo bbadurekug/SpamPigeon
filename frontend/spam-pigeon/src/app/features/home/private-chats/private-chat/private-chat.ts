@@ -5,15 +5,18 @@ import { Auth } from '../../../../core/services/auth';
 import { InitialMessagePrivateChat } from "../../shared/initial-message-private-chat/initial-message-private-chat";
 import { ChatterInfo } from "../../shared/chatter-info/chatter-info";
 import { ChatTopBar, ChatTopBarAction } from "../../shared/chat-top-bar/chat-top-bar";
-import { MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
+import { FileData, MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
 import { PrivateChatMessageEvents } from '../../../../core/services/events/private-chat-message-events';
 import { ChatUser, MessageChatHistory } from "../../shared/message-chat-history/message-chat-history";
 import { HomeOverview } from '../../../../core/services/home-overview';
 import { CallService } from '../../../../core/services/call-service';
+import { BidiModule } from "@angular/cdk/bidi";
+import { FilerService } from '../../../../core/services/filer/filer-service';
+import { AttachmentDeletedPayload } from '../../shared/single-message/single-message';
 
 @Component({
   selector: 'app-private-chat',
-  imports: [ InitialMessagePrivateChat, ChatterInfo, ChatTopBar, MessageSendBar, MessageChatHistory],
+  imports: [InitialMessagePrivateChat, ChatterInfo, ChatTopBar, MessageSendBar, MessageChatHistory, BidiModule],
   templateUrl: './private-chat.html',
   styleUrl: './private-chat.scss'
 })
@@ -22,6 +25,7 @@ export class PrivateChat {
 
   private privateChatService = inject(PrivateChatService);
   private privateChatMessageEventsService = inject(PrivateChatMessageEvents);
+  private filerService = inject(FilerService);
   private userService = inject(UserService);
   private authService = inject(Auth);
   private homeOverview = inject(HomeOverview);
@@ -52,6 +56,7 @@ export class PrivateChat {
   protected editingMessageId = model<number | null>(null);
   protected replyingToMessageId = model<number | null>(null);
   protected chatterInfoStatus = model<boolean>(true);
+  protected filesData = model<FileData[]>([]);
 
   protected localUserId = this.authService.getUserId();
 
@@ -108,23 +113,89 @@ export class PrivateChat {
           this.privateChatService.switchToPrivateChat(chatId, mode.userId);
         });
     } else {
+      const filePaths = this.uploadFiles();
+
+      console.log(filePaths);
+
       this.privateChatService
-      .sendPrivateChatMessage(this.localUserId!, content, this.replyingToMessageId())
-      .subscribe();
+      .sendPrivateChatMessage(this.localUserId!, content, this.replyingToMessageId(), filePaths)
+      .subscribe(() => {
+        this.replyingToMessageId.set(null);
+        this.clearFilesData();
+      });
     }
+  }
+
+  protected clearFilesData() : void {
+    for (const fileData of this.filesData()) {
+      if (fileData.previewURL) {
+        URL.revokeObjectURL(fileData.file.name);
+      }
+    }
+
+    this.filesData.set([]);
   }
 
   protected updateMessage(content : string) : void {
     const editedMessage = this.messages().find(m => m.id === this.editingMessageId());
 
     if(content.trim() != '' && editedMessage && content.trim() != editedMessage?.content){
-      this.privateChatService.updatePrivateChatMessage(this.editingMessageId()!, content, editedMessage.replyToMessageId ?? null)
+      this.privateChatService.updatePrivateChatMessage(this.editingMessageId()!, content, editedMessage.replyToMessageId ?? null, editedMessage.files)
         .subscribe();
     }
   }
 
   protected deleteMessage(id : number) : void {
-    this.privateChatService.deletePrivateChatMessage(id).subscribe();
+    const message = this.messages().find(message => message.id === id);
+    const files = message?.files;
+
+    this.privateChatService.deletePrivateChatMessage(id).subscribe({
+      next: () => {
+        for (var file of files ?? []) {
+          this.filerService.deleteFile(file.filePath).subscribe();
+        }
+      }
+    });
+  }
+
+  protected uploadFiles() : string[] {
+    const chatId = this.privateChatMessageEventsService.selectedChat();
+    const authorId = this.authService.getUserId();
+
+    if (authorId === null) return [];
+
+    const filePaths : string[] = [];
+
+    for(const fileData of this.filesData()) {
+      const filePath = this.filerService.getPrivateChatFileUrl(fileData.file, chatId!, authorId)
+
+      //Optymistyczne zapisywanie sciezki pliku
+      //Na localhost'cie dziala dobrze, pytanie jak na tailscale'u
+      filePaths.push(filePath);
+
+      this.filerService.uploadFile(fileData.file, filePath).subscribe();
+    }
+
+    return filePaths;
+  }
+
+  protected deleteMessageAttachment(payload : AttachmentDeletedPayload) : void {
+    const message = this.messages().find(m => m.id === payload.messageId);
+    const files = message?.files;
+
+    const fileToBeDeleted = files?.find(file => file.id === payload.fileId);
+    const filePath = fileToBeDeleted?.filePath;
+
+    if (filePath === undefined) return;
+
+    this.filerService.deleteFile(filePath).subscribe({
+      next: () => {
+        const updatedFiles = files?.filter(f => f.id !== payload.fileId);
+
+        this.privateChatService.updatePrivateChatMessage(message?.id!, message?.content!, message?.replyToMessageId!, updatedFiles!)
+          .subscribe();
+      }
+    });
   }
 
   onCallChatter() {

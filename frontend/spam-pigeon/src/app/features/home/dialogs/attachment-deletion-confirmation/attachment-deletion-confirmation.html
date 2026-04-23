@@ -1,0 +1,16 @@
+<div class="container">
+    <div class="message">
+        <p>Czy jesteś pewien, że chcesz usunąć ten załącznik?</p>
+        <p class="message-warning">Usuniętych załączników nie można przywrócić.</p>
+    </div>
+    <div class="actions" #actions tabindex="0" (keydown.enter)="confirmDeletion()">
+        <div class="actions-action action-delete" (click)="confirmDeletion()">
+            <p>Usuwamy</p>
+            <ion-icon class="actions-action-icon" name="trash"></ion-icon>
+        </div>
+        <div class="actions-action action-cancel" (click)="closeDialog()">
+            <p>Jednak nie</p>
+            <ion-icon class="actions-action-icon" name="close-outline"></ion-icon>
+        </div>
+    </div>
+</div>

@@ -14,7 +14,7 @@ export interface User {
   bio: string;
   gender: number;
   dateOfBirth: string;
-  imageData: string;
+  logoPath: string;
 }
 
 @Injectable({

@@ -3,8 +3,9 @@ import { Nests } from '../../../../core/services/nests';
 import { Auth } from '../../../../core/services/auth';
 import { FormsModule } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
-import { ImageConverter } from '../../../../core/services/utils/image-converter';
 import { IonIcon } from '@ionic/angular/standalone';
+import { FilerService } from '../../../../core/services/filer/filer-service';
+import { lastValueFrom } from 'rxjs';
 
 @Component({
   selector: 'app-create-nest-dialog',
@@ -16,25 +17,27 @@ export class CreateNestDialog {
 
   nestName: string = '';
   nestImage: File | null = null;
-  previewImageData: string | null = null;
+  previewlogoPath: string | null = null;
 
   private nestsService = inject(Nests);
   private authService = inject(Auth);
   private dialogRef = inject(MatDialogRef<CreateNestDialog>);
-  private imageConverter = inject(ImageConverter);
-
+  private filerService = inject(FilerService);
 
   async onAddNest(): Promise<void> {
     const userId = this.authService.getUserId();
 
-    let nestImageData: string | null = null;
+    let nestlogoPath: string | null = null;
 
     if (this.nestImage) {
-      nestImageData = await this.imageConverter.fileToBase64(this.nestImage);
+      const filePath = this.filerService.getNestPictureUrl(this.nestImage);
+
+      await lastValueFrom(this.filerService.uploadFile(this.nestImage, filePath));
+
+      nestlogoPath = filePath;
     }
 
-
-    this.nestsService.addNest(this.nestName, userId, nestImageData).subscribe({
+    this.nestsService.addNest(this.nestName, userId, nestlogoPath).subscribe({
       next: () => this.dialogRef.close('added'),
       error: err => console.error("Error: ", err)
     });
@@ -44,7 +47,7 @@ export class CreateNestDialog {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files.length > 0) {
       this.nestImage = input.files[0];
-      this.previewImageData = URL.createObjectURL(this.nestImage);
+      this.previewlogoPath = URL.createObjectURL(this.nestImage);
     } else {
       this.nestImage = null;
     }

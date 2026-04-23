@@ -7,7 +7,6 @@ import { NestsEventsService } from '../../../core/services/events/nests-events-s
 import { AddNestDialog } from '../dialogs/add-nest-dialog/add-nest-dialog';
 import { HomeOverview } from '../../../core/services/home-overview';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { Base64ImagePipe } from '../../../shared/pipes/base64-image-pipe';
 import { NestOverview } from '../../../core/services/nest-overview';
 import { TopBarContent } from '../../../core/services/top-bar-content';
 import { PrivateChatMessageEvents } from '../../../core/services/events/private-chat-message-events';
@@ -15,7 +14,7 @@ import { PrivateChatMessageEvents } from '../../../core/services/events/private-
 @Component({
   selector: 'app-side-bar',
   standalone: true,
-  imports: [IonIcon, MatProgressSpinnerModule, Base64ImagePipe],
+  imports: [IonIcon, MatProgressSpinnerModule],
   templateUrl: './side-bar.html',
   styleUrl: './side-bar.scss'
 })

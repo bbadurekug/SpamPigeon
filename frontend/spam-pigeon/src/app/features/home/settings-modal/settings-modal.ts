@@ -3,10 +3,10 @@ import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatDialogRef } from '@angular/material/dialog';
 import { IonIcon } from "@ionic/angular/standalone";
 import { UserService } from '../../../core/services/user';
-import { ImageConverter } from '../../../core/services/utils/image-converter';
-import { Base64ImagePipe } from "../../../shared/pipes/base64-image-pipe";
 import { Auth } from '../../../core/services/auth';
 import { Router } from '@angular/router';
+import { FilerService } from '../../../core/services/filer/filer-service';
+import { lastValueFrom } from 'rxjs';
 
 
 export interface ModifyUserPayload {
@@ -15,12 +15,12 @@ export interface ModifyUserPayload {
   bio?: string;
   gender?: number;
   dateOfBirth?: string;
-  imageData?: string;
+  logoPath?: string;
 }
 
 @Component({
   selector: 'app-settings-modal',
-  imports: [ReactiveFormsModule, IonIcon, Base64ImagePipe],
+  imports: [ReactiveFormsModule, IonIcon],
   templateUrl: './settings-modal.html',
   styleUrl: './settings-modal.scss'
 })
@@ -36,8 +36,8 @@ export class SettingsModal {
   private auth = inject(Auth);
   private router = inject(Router);
   private dialogRef = inject(MatDialogRef<SettingsModal>);
-  private imageConverter = inject(ImageConverter);
   private fb = inject(FormBuilder);
+  private filerService = inject(FilerService);
 
   protected currentUserResource = this.userService.currentUserResource;
 
@@ -51,7 +51,7 @@ export class SettingsModal {
 
   userImage: File | null = null;
   previewImageUrl? : string;
-  previewImageData? : string;
+  previewlogoPath? : string;
 
   ngOnInit(): void {
     this.currentUserResource.reload();
@@ -67,7 +67,7 @@ export class SettingsModal {
       dateOfBirth: user.dateOfBirth ? user.dateOfBirth.substring(0, 10) : ''
     });
 
-    this.previewImageData = user.imageData;
+    this.previewlogoPath = user.logoPath;
   }
 
   async onModifyUser() : Promise<void> {
@@ -100,9 +100,17 @@ export class SettingsModal {
     }
 
     if (this.userImage) {
-      payload.imageData = await this.imageConverter.fileToBase64(this.userImage);
+      const filePath = this.filerService.getUserProfilePictureUrl(this.userImage, user.id);
+
+      await lastValueFrom(this.filerService.uploadFile(this.userImage, filePath));
+
+      payload.logoPath = filePath;
+
+      if (user.logoPath) {
+          this.filerService.deleteFile(user.logoPath).subscribe();
+      }
     } else {
-      payload.imageData = user.imageData;
+      payload.logoPath = user.logoPath;
     }
 
     const {id, ...changes} = payload;
@@ -113,8 +121,17 @@ export class SettingsModal {
     }
 
     this.userService.modifyUser(payload).subscribe({
-      next: () => this.dialogRef.close(),
-      error: err => console.error("Error: ", err)
+      next: () => {
+        this.dialogRef.close()
+
+        setTimeout(() => {
+          if (this.previewImageUrl) {
+            URL.revokeObjectURL(this.previewImageUrl);
+            this.previewImageUrl = '';
+          }
+        });
+      },
+      error: err => console.error("Error: ", err.error)
     });
   }
 

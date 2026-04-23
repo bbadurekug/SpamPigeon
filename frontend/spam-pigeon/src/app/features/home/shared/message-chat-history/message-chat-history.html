@@ -25,6 +25,7 @@
             [(replyingToMessageId)]="replyingToMessageId"
             (messageEditedOutput)="emitUpdateMessage($event)"
             (deleteMessageOutput)="emitDeleteMessage($event)"
+            (attachmentDeletedOutput)="emitDeleteAttachment($event)"
             (scrollToMessageOutput)="scrollToMessage($event)">
         </app-single-message>
         

@@ -5,11 +5,13 @@ import { Nests, NestUserViewModel } from '../../../../core/services/nests';
 import { NestsEventsService } from '../../../../core/services/events/nests-events-service';
 import { InitialMessageNestTextChat } from "../../shared/initial-message-nest-text-chat/initial-message-nest-text-chat";
 import { NestMembersInfo } from "../../shared/nest-members-info/nest-members-info";
-import { MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
+import { FileData, MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
 import { ChatTopBar, ChatTopBarAction } from "../../shared/chat-top-bar/chat-top-bar";
 import { NestTextChatMessageEvents } from '../../../../core/services/events/nest-text-chat-message-events';
 import { ChatUser, MessageChatHistory } from "../../shared/message-chat-history/message-chat-history";
 import { User } from '../../../../core/services/user';
+import { AttachmentDeletedPayload } from '../../shared/single-message/single-message';
+import { FilerService } from '../../../../core/services/filer/filer-service';
 
 @Component({
   selector: 'app-nest-text-chat',
@@ -24,6 +26,7 @@ export class NestTextChat {
   private nestTextChatMessageEventsService = inject(NestTextChatMessageEvents);
   private authService = inject(Auth);
   private nestsService = inject(Nests);
+  private filerService = inject(FilerService);
 
   protected topBarActions : ChatTopBarAction[] = [
     {
@@ -41,6 +44,8 @@ export class NestTextChat {
   protected replyingToMessageId = model<number | null>(null);
   protected editingMessageId = model<number | null>(null);
   protected membersListStatus = model<boolean>(true);
+  protected filesData = model<FileData[]>([]);
+
   protected nestResource = this.nestsService.nestResource;
 
   protected messages = computed<NestTextChatMessage[]>(() => {
@@ -49,7 +54,7 @@ export class NestTextChat {
     return [...allMessages]
       .sort((a, b) => {
         return a.createdAt.localeCompare(b.createdAt);
-      });
+      }) ?? [];
   });
 
   protected nestMembers = computed<NestUserViewModel[]>(() => {
@@ -59,16 +64,18 @@ export class NestTextChat {
   protected nestMembersMap = computed<Map<number, ChatUser>>(() => {
     const nestUsersList = this.nestResource.value()?.members;
 
-    return new Map(nestUsersList!.map(nestUser => {
+    if (!nestUsersList) return new Map();
+
+    return new Map(nestUsersList.map(nestUser => {
         const unifiedUser: ChatUser = {
           id: nestUser.userId,
           nick: nestUser.nick,
           displayedName: nestUser.displayedName,
-          imageData: nestUser.imageData
+          logoPath: nestUser.logoPath
         }
         return [unifiedUser.id, unifiedUser] as [ number, ChatUser ]
       })
-    );
+    ) ?? new Map();
   });
 
   protected replyingToUser = computed<ChatUser | undefined>(() => {
@@ -86,8 +93,13 @@ export class NestTextChat {
   protected sendMessage(messageContent: string) : void {
 
     if(messageContent.trim() != '') {
-      this.nestTextChatService.sendNestTextChatMessage(this.localUserId!, messageContent, this.replyingToMessageId())
-        .subscribe();
+      const filePaths = this.uploadFiles();
+
+      this.nestTextChatService.sendNestTextChatMessage(this.localUserId!, messageContent, this.replyingToMessageId(), filePaths)
+        .subscribe(() => {
+          this.replyingToMessageId.set(null);
+          this.clearFilesData();
+        });
     }
   }
 
@@ -95,15 +107,75 @@ export class NestTextChat {
     const editedMessage = this.messages().find(m => m.id === this.editingMessageId());
 
     if(messageContent.trim() != '' && editedMessage && messageContent.trim() != editedMessage?.content){
-      this.nestTextChatService.updateNestTextChatMessage(this.editingMessageId()!, messageContent, editedMessage.replyToMessageId ?? null)
+      this.nestTextChatService.updateNestTextChatMessage(this.editingMessageId()!, messageContent, editedMessage.replyToMessageId ?? null, editedMessage.files)
         .subscribe(() => {
           this.editingMessageId.set(null);
         });
     }
   }
 
-  protected deleteMessage(messageId: number) : void {
-    this.nestTextChatService.deleteNestTextChatMessage(messageId).subscribe();
+  protected deleteMessage(id: number) : void {
+    const message = this.messages().find(message => message.id === id);
+    const files = message?.files;
+
+    this.nestTextChatService.deleteNestTextChatMessage(id).subscribe({
+      next: () => {
+        for (var file of files ?? []) {
+          this.filerService.deleteFile(file.filePath).subscribe();
+        }
+      }
+    });
+  }
+
+  protected uploadFiles() : string[] {
+    const nestId = this.nestEventsService.selectedNest();
+    const channelId = this.nestEventsService.selectedChannel();
+    const authorId = this.authService.getUserId();
+
+    if (authorId === null) return [];
+    
+    const filePaths : string[] = [];
+
+    for(const fileData of this.filesData()) {
+      const filePath = this.filerService.getNestTextChatFileUrl(fileData.file, nestId!, channelId!, authorId)
+
+      //Optymistyczne zapisywanie sciezki pliku
+      //Na localhost'cie dziala dobrze, pytanie jak na tailscale'u
+      filePaths.push(filePath);
+
+      this.filerService.uploadFile(fileData.file, filePath).subscribe();
+    }
+    
+    return filePaths;
+  }
+
+  protected clearFilesData() : void {
+    for (const fileData of this.filesData()) {
+      if (fileData.previewURL) {
+        URL.revokeObjectURL(fileData.file.name);
+      }
+    }
+
+    this.filesData.set([]);
+  }
+
+  protected deleteMessageAttachment(payload : AttachmentDeletedPayload) : void {
+    const message = this.messages().find(m => m.id === payload.messageId);
+    const files = message?.files;
+
+    const fileToBeDeleted = files?.find(file => file.id === payload.fileId);
+    const filePath = fileToBeDeleted?.filePath;
+
+    if (filePath === undefined) return;
+
+    this.filerService.deleteFile(filePath).subscribe({
+      next: () => {
+        const updatedFiles = files?.filter(f => f.id !== payload.fileId);
+
+        this.nestTextChatService.updateNestTextChatMessage(message?.id!, message?.content!, message?.replyToMessageId!, updatedFiles!)
+          .subscribe();
+      }
+    });
   }
 
 }

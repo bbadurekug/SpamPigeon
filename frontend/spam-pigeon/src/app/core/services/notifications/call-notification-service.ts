@@ -82,7 +82,7 @@ export class CallNotificationService {
       this.notification.show({
         title: 'Połączenie przychodzące',
         message: `${user.displayedName} dzwoni...`,
-        imageData: user.imageData,
+        logoPath: user.logoPath,
         actions: [
           {
             label: 'Odbierz',

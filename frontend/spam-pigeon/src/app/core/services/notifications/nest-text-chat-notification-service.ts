@@ -4,7 +4,7 @@ import { Auth } from '../auth';
 import { NotificationService } from '../notification-service';
 import { UserViewModelService } from '../user-view-model-service';
 import { NestTextChatMessageEvents } from '../events/nest-text-chat-message-events';
-import { NestTextChatMessage, NestTextChatService } from '../nest-text-chat-service';
+import { NestTextChatMessage, NestTextChatMessageFile, NestTextChatService } from '../nest-text-chat-service';
 import { forkJoin, take } from 'rxjs';
 import { NestsEventsService } from '../events/nests-events-service';
 import { Nests } from '../nests';
@@ -25,7 +25,8 @@ export interface NestUserMessageCreated {
   content : string,
   createdAt : string,
   editedAt : string | null,
-  replyToMessageId : number | null
+  replyToMessageId : number | null,
+  files: NestTextChatMessageFile[]
 }
 
 export interface NestUserMessageUpdated {
@@ -35,7 +36,8 @@ export interface NestUserMessageUpdated {
   content : string,
   createdAt : string,
   editedAt : string | null,
-  replyToMessageId : number | null
+  replyToMessageId : number | null,
+  files: NestTextChatMessageFile[]
 }
 
 export interface NestUserMessageDeleted {
@@ -97,12 +99,11 @@ export class NestTextChatNotificationService {
   }
 
   private handleMessageCreation(data: NestUserMessageCreated) {
-    if(data.channelId !== this.nestEvents.selectedTextChannel()) return;
-
-    const newMessage: NestTextChatMessage = { ...data };
-    this.events.addMessage(newMessage);
-
-    if (data.channelId != this.nestEvents.selectedTextChannel()){
+    if(data.channelId === this.nestEvents.selectedTextChannel()) {
+      const newMessage: NestTextChatMessage = { ...data };
+      this.events.addMessage(newMessage);
+    }
+    else {
       forkJoin({
         channel: this.nestTextChatService.nestTextChatResource(data.channelId).pipe(take(1)),
         user: this.userService.getUser(data.authorId).pipe(take(1))
@@ -111,7 +112,7 @@ export class NestTextChatNotificationService {
           this.notification.show({
             title: `${user.displayedName} (${channel.name}, kanał tekstowy)`,
             message: data.content,
-            imageData: user.imageData,
+            logoPath: user.logoPath,
             actions: [
               { label: 'Przejdź do wiadomości', action: () => this.nestTextChatService.switchToTextChat(channel.nestId, channel.id) }
             ]

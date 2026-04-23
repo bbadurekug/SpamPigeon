@@ -39,10 +39,6 @@ namespace SpamPigeon.Application.Requests.Users
                     RuleFor(x => x.Gender).IsInEnum();
 
                     RuleFor(x => x.DateOfBirth).LessThan(DateTime.UtcNow);
-
-                    RuleFor(x => x.LogoPath)
-                        .Base64String()
-                        .When(x => x.LogoPath != null);
                 });
         }
     }

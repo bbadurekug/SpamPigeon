@@ -9,7 +9,7 @@
       "bio": "example bio",
       "gender": 2,
       "dateOfBirth": "2025-10-20T20:52:17.605Z",
-      "imageData": "https://picsum.photos/200",
+      "logoPath": "https://picsum.photos/200",
       "isAdmin": "false"
     },
     {
@@ -21,7 +21,7 @@
       "bio": "example bio",
       "gender": 2,
       "dateOfBirth": "2025-10-20T20:52:17.605Z",
-      "imageData": "https://picsum.photos/200",
+      "logoPath": "https://picsum.photos/200",
       "isAdmin": "false"
     },
     {
@@ -33,7 +33,7 @@
       "bio": "example bio",
       "gender": 2,
       "dateOfBirth": "2025-10-20T20:52:17.605Z",
-      "imageData": "https://picsum.photos/200",
+      "logoPath": "https://picsum.photos/200",
       "isAdmin": "false"
     },
     {
@@ -45,7 +45,7 @@
       "bio": "example bio",
       "gender": 1,
       "dateOfBirth": "2025-10-20T20:52:17.605Z",
-      "imageData": "https://picsum.photos/200",
+      "logoPath": "https://picsum.photos/200",
       "isAdmin": "false"
     },
     {
@@ -57,7 +57,7 @@
       "bio": "example bio",
       "gender": 1,
       "dateOfBirth": "2025-10-20T20:52:17.605Z",
-      "imageData": "https://picsum.photos/200",
+      "logoPath": "https://picsum.photos/200",
       "isAdmin": "false"
     },
     {
@@ -69,7 +69,7 @@
       "bio": "example bio",
       "gender": 1,
       "dateOfBirth": "2025-10-20T20:52:17.605Z",
-      "imageData": "https://picsum.photos/200",
+      "logoPath": "https://picsum.photos/200",
       "isAdmin": "false"
     }
   ],
