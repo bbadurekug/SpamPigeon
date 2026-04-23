@@ -5,7 +5,7 @@ import { UserService } from './user';
 export interface UserViewModel {
   id: number;
   displayedName: string;
-  imageData: string;
+  logoPath: string;
 }
 
 
@@ -22,7 +22,7 @@ export class UserViewModelService {
       map(user => ({
         id,
         displayedName: user.displayedName,
-        imageData: user.imageData
+        logoPath: user.logoPath
       }))
     );
   }

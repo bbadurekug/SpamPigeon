@@ -2,7 +2,7 @@
     <div class="message-screen-container">
         <div class="message-top-bar">
             <app-chat-top-bar
-                [picture]="chatter()?.imageData"
+                [picture]="chatter()?.logoPath"
                 [name]="chatter()?.displayedName"
                 [actions]="topBarActions">
             </app-chat-top-bar>
@@ -16,6 +16,7 @@
             [(replyingToMessageId)]="replyingToMessageId"
             (messageEditedOutput)="updateMessage($event)"
             (deleteMessageOutput)="deleteMessage($event)"
+            (attachmentDeletedOutput)="deleteMessageAttachment($event)"
             >
             <app-initial-message-private-chat initial-message class="message-initial"
                 [chatter]="chatter()">
@@ -24,6 +25,7 @@
 
         <app-message-send-bar class="message-send-bar"
             [(replyingToMessageId)]="replyingToMessageId"
+            [(filesData)]="filesData"
             [replyingToUser]="replyingToUser()"
             (sendMessageOutput)="sendMessage($event)">
         </app-message-send-bar>

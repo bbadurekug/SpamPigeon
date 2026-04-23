@@ -9,19 +9,109 @@
     flex-direction: column;
 
     width: 100%;
+    max-width: 100%;
+
+    min-width: 0;
+    overflow: hidden;
+
     height: auto;
     flex-shrink: 0;
 
     z-index: 2;
 
-    align-items: center;
-    justify-content: center;
+    align-items: stretch;
+    justify-content: flex-start;
 
     background-color: $color-surface;
 
     margin-top: 5px;
     padding: 5px;
     border-radius: 10px;
+}
+
+//TODO naprawic overflow, bo wypycha teraz chatterinfo
+
+.message-attachment-list {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+
+    width: 100%;
+    max-width: 100%;
+
+    overflow-x: auto;
+    white-space: nowrap;
+
+    min-width: 0;
+
+    padding: 10px;
+    gap: 10px;
+
+    flex-shrink: 1;
+}
+
+.message-attachment-container {
+    position: relative;
+
+    flex-shrink: 0;
+}
+
+.message-attachment-image {
+    max-width: 15vh;
+    max-width: 15vh;
+}
+
+.message-attachment {
+    height: 20vh;
+    width: 20vh;
+
+    border: 3px solid $color-primary;
+
+    display: flex;
+    flex-direction: column;
+
+    align-items: center;
+    justify-content: center;
+
+    border-radius: 10px;
+    padding: 10px;
+}
+
+.message-attachment-icon {
+    min-height: 15vh;
+    min-width: 15vh;
+}
+
+.message-attachment-name {
+    font-size: small;
+    font-weight: 300;
+
+    width: 100%;
+
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+
+    text-align: center;
+
+    padding: 0;
+    margin: 0;
+}
+
+.message-attachment-delete {
+    height: 3vh;
+    width: 3vh;
+    color: $color-warning;
+
+    position: absolute;
+
+    top: 5px;
+    right: 5px;
+}
+
+.message-attachment-delete:hover {
+    color: $color-warning-secondary;
+    cursor: pointer;
 }
 
 .message-send {
@@ -75,6 +165,19 @@
     align-items: center;
 
     margin: 5px;
+}
+
+.message-send-file-input {
+    display: none;
+}
+
+.message-send-file-button {
+    background-color: transparent;
+    border: none;
+
+    &:focus {
+        outline: none;
+    }
 }
 
 .message-send-send {

@@ -3,12 +3,11 @@ import { InvitationsService } from '../../../../core/services/invitations';
 import { IonIcon } from "@ionic/angular/standalone";
 import {MatTabsModule} from '@angular/material/tabs';
 import { MatProgressSpinnerModule } from "@angular/material/progress-spinner";
-import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
 
 
 @Component({
   selector: 'app-inbox-overlay',
-  imports: [IonIcon, MatTabsModule, MatProgressSpinnerModule, Base64ImagePipe],
+  imports: [IonIcon, MatTabsModule, MatProgressSpinnerModule],
   templateUrl: './inbox-overlay.html',
   styleUrl: './inbox-overlay.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,

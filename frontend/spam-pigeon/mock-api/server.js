@@ -136,7 +136,7 @@ server.get('/api/nests', (req, res) => {
 });
 
 server.post('/api/nests', (req, res) => {
-  const { name, ownerId, imageData } = req.body;
+  const { name, ownerId, logoPath } = req.body;
 
   const nests = router.db.get('nests').value();
   const newNestId = (nests.length ? Math.max(...nests.map(n => n.Id)) : 0) + 1;
@@ -149,7 +149,7 @@ server.post('/api/nests', (req, res) => {
     Id: newNestId,
     Name: name,
     OwnerId: ownerId,
-    ImageData: imageData,
+    logoPath: logoPath,
     JoinCode: joinCode
   }
 
@@ -182,7 +182,7 @@ server.post('/api/nests', (req, res) => {
 });
 
 server.put('/api/nests/', (req, res) => {
-  const { id, name, ownerId, imageData } = req.body;
+  const { id, name, ownerId, logoPath } = req.body;
 
   const nest = router.db.get('nests').find({ Id: id }).value();
 
@@ -192,7 +192,7 @@ server.put('/api/nests/', (req, res) => {
 
   if (name !== undefined) nest.Name = name;
   if (ownerId !== undefined) nest.OwnerId = ownerId;
-  if (imageData !== undefined) nest.ImageData = imageData;
+  if (logoPath !== undefined) nest.logoPath = logoPath;
 
   router.db.get('nests').find({ Id: id }).assign(nest).write();
 

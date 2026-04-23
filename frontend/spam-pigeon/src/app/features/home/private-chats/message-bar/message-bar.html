@@ -1,7 +1,7 @@
 <div class="message-bar-container">
   @for ( chat of chats(); track chat.id) {
     <div class="message-bar-user" [class.selected]="chat.id === selectedChatId()" (click)="switchToPrivateChat(chat.id, chat.user2Id)">
-        <img class="message-bar-user-icon rounded" [src]="chat.user.imageData | base64Image" alt="User Icon">
+        <img class="message-bar-user-icon rounded" [src]="chat.user.logoPath || 'assets/icons/logo.svg'" alt="User Icon">
         <div class="message-bar-user-name">
             <p>{{ chat.user.displayedName }}</p>
         </div>

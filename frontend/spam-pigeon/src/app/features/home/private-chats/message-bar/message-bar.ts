@@ -1,12 +1,11 @@
 import { Component, computed, inject, OnInit } from '@angular/core';
-import { Base64ImagePipe } from "../../../../shared/pipes/base64-image-pipe";
 import { PrivateChatService } from '../../../../core/services/private-chat-service';
 import { PrivateChatMessageEvents } from '../../../../core/services/events/private-chat-message-events';
 import { TopBarContent } from '../../../../core/services/top-bar-content';
 
 @Component({
   selector: 'app-message-bar',
-  imports: [Base64ImagePipe],
+  imports: [],
   templateUrl: './message-bar.html',
   styleUrl: './message-bar.scss'
 })

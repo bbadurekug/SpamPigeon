@@ -72,7 +72,7 @@ export class FriendshipNotificationService {
       this.notification.show({
         title: 'Nowe zaproszenie',
         message: `${user.displayedName} chce Cię dodać do znajomych`,
-        imageData: user.imageData,
+        logoPath: user.logoPath,
         actions: [
           { label: 'Akceptuj', action: () => this.invitations.approveInvitation(user.id).subscribe() },
           { label: 'Odrzuć', action: () => this.invitations.rejectInvitation(user.id).subscribe() },
@@ -92,7 +92,7 @@ export class FriendshipNotificationService {
       this.notification.show({
         title: 'Zaakceptowane Twoje zaproszenie',
         message: `${user.displayedName} zaakceptował Twoje zaproszenie do znajomych!`,
-        imageData: user.imageData,
+        logoPath: user.logoPath,
         actions : [
           {label: 'OK', action: () => this.notification.dismiss()}
         ]
