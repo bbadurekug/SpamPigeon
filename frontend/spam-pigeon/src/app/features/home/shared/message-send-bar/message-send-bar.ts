@@ -52,20 +52,23 @@ export class MessageSendBar {
     const input = event.target as HTMLInputElement;
 
     if (input.files && input.files.length > 0) {
-      const file = input.files[0];
+      
+      const files = Array.from(input.files);
 
-      const fileData : FileData = {
-        file : file,
-        previewURL : ''
-      }
+      files.forEach(file => {
+        const fileData : FileData = {
+          file : file,
+          previewURL : ''
+        }
 
-      if (this.isImageFile(file.name)) {
-        const previewURL = this.getPreviewURL(file);
+        if (this.isImageFile(file.name)) {
+          const previewURL = this.getPreviewURL(file);
 
-        fileData.previewURL = previewURL;
-      }
+          fileData.previewURL = previewURL;
+        }
 
-      this.filesData.update(filesData => [...filesData, fileData]);
+        this.filesData.update(filesData => [...filesData, fileData]);
+      })
 
       const element = this.fileInput()?.nativeElement;
       if (element) {
