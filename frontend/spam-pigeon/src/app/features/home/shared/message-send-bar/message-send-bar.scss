@@ -10,14 +10,17 @@
 
     width: 100%;
     max-width: 100%;
+
     min-width: 0;
+    overflow: hidden;
+
     height: auto;
     flex-shrink: 0;
 
     z-index: 2;
 
-    align-items: center;
-    justify-content: center;
+    align-items: stretch;
+    justify-content: flex-start;
 
     background-color: $color-surface;
 
@@ -34,8 +37,10 @@
     flex-wrap: nowrap;
 
     width: 100%;
+    max-width: 100%;
 
     overflow-x: auto;
+    white-space: nowrap;
 
     min-width: 0;
 
@@ -47,9 +52,11 @@
 
 .message-attachment-container {
     position: relative;
+
+    flex-shrink: 0;
 }
 
-.message-attachemnt-image {
+.message-attachment-image {
     max-width: 15vh;
     max-width: 15vh;
 }

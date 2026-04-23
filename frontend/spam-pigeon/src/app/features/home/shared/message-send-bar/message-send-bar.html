@@ -5,7 +5,7 @@
                 <div class="message-attachment-container">
                     <div class="message-attachment">
                         @if (isImageFile(fileData.file.name)) {
-                            <img class="message-attachemnt-image" [src]="fileData.previewURL" alt="Podgląd">
+                            <img class="message-attachment-image" [src]="fileData.previewURL" alt="Podgląd">
                         }
                         @else {
                             <ion-icon class="message-attachment-icon" name="document-outline"></ion-icon>
