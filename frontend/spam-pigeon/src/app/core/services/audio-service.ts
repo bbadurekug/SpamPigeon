@@ -15,7 +15,6 @@ export class AudioService {
   constructor() {
     effect(() => {
       const streams = this.callService.remoteStreams();
-      console.log(this.audioContext.state);
       for (const stream of streams.values()) {
         this.attachStream(stream);
       }
