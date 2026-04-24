@@ -43,15 +43,12 @@ addIcons({
   imports: [RouterOutlet, FormsModule, MatDialogModule],
   template: `
     <main>
-      <audio #globalAudio autoplay></audio>
       <router-outlet />
     </main>
   `,
   styles: [],
 })
 export class App implements OnInit{
-  @ViewChild('globalAudio') audio!: ElementRef<HTMLAudioElement>;
-
   protected readonly title = signal('spam-pigeon');
   private auth = inject(Auth);
   private signalR = inject(SignalrService)
@@ -61,40 +58,10 @@ export class App implements OnInit{
     if (this.auth.getUserId()) {
       this.startConnection();
     }
-
-    window.addEventListener('click', () => this.unlockAudio(), { once: true });
-
-  }
-
-  ngAfterViewInit() {
-    const audioEl = this.audio.nativeElement;
-    audioEl.srcObject = this.audioService.getMixedStream();
-
-    audioEl.play().catch(err => {
-      console.warn('Audio play failed:', err);
-    });
   }
 
   startConnection() {
     this.signalR.startConnection()
       .catch(err => console.error('SignalR connection error', err))
-  }
-
-  private audioUnlocked = false;
-
-  async unlockAudio() {
-    if (this.audioUnlocked || !this.audio) return;
-
-    const audioEl = this.audio.nativeElement;
-
-    try {
-      await this.audioService.resumeContext?.();
-      audioEl.srcObject = this.audioService.getMixedStream();
-      await audioEl.play();
-      console.log("Audio unlcoked")
-      this.audioUnlocked = true;
-    } catch (err) {
-      console.warn(err);
-    }
   }
 }

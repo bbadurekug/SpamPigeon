@@ -1,4 +1,4 @@
-import { Component, effect, ElementRef, inject, OnInit, signal, viewChild, ViewChild } from '@angular/core';
+import { Component, computed, effect, ElementRef, inject, OnInit, signal, viewChild, ViewChild } from '@angular/core';
 import { Base64ImagePipe } from "../../../shared/pipes/base64-image-pipe";
 import { IonIcon } from "@ionic/angular/standalone";
 import { CallService } from '../../../core/services/call-service';
@@ -26,6 +26,22 @@ export class VoiceChat {
     const videoOnly = new MediaStream(stream.getVideoTracks());
     videoRef.nativeElement.srcObject = videoOnly;
   });
+
+  remoteVideoStreams = computed(() => {
+    const streams = this.remoteStreams();
+    const result = new Map<string, MediaStream>();
+
+    for (const [peerId, stream] of streams.entries()) {
+      const videoOnly = stream.getVideoTracks();
+
+      if (videoOnly.length === 0) continue;
+
+      result.set(peerId, new MediaStream(videoOnly));
+    }
+
+    return result;
+  });
+
 
   endCall() {
     this.callService.endCall();
