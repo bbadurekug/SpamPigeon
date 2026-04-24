@@ -112,9 +112,9 @@
     cursor: pointer;
 }
 
-.voice-chat-option-container:hover {
-    background-color: $color-secondary;
-}
+// .voice-chat-option-container:hover {
+//     background-color: $color-secondary;
+// }
 
 .voice-chat-option-icon {
     height: 3vh;
@@ -123,6 +123,10 @@
 
 .voice-chat-end-call {
     background-color: $color-warning;
+}
+
+.disabled {
+  background-color: $color-warning;
 }
 
 video {

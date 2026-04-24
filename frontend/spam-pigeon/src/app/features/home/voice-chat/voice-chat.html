@@ -25,10 +25,10 @@
         </div>
         <div class="voice-chat-bottom-bar">
                 <div class="voice-chat-options-container">
-                    <div class="voice-chat-option-container" (click)="toogleMic()">
-                        <ion-icon class="voice-chat-option-icon" name="mic"></ion-icon>
+                    <div [class.disabled]="!micEnabled()" class="voice-chat-option-container" (click)="toogleMic()">
+                        <ion-icon class="voice-chat-option-icon" name="mic" ></ion-icon>
                     </div>
-                    <div class="voice-chat-option-container" (click)="toggleCamera()">
+                    <div [class.disabled]="!cameraEnabled()" class="voice-chat-option-container" (click)="toggleCamera()">
                         <ion-icon class="voice-chat-option-icon" name="videocam"></ion-icon>
                     </div>
                     <div class="voice-chat-option-container voice-chat-end-call" (click)="endCall()">

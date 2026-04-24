@@ -17,6 +17,8 @@ export class VoiceChat {
   localVideo = viewChild<ElementRef<HTMLVideoElement>>('localVideo');
 
   remoteStreams = this.callService.remoteStreams;
+  cameraEnabled = this.callService.cameraEnabled;
+  micEnabled = this.callService.microphoneEnabled;
 
   localStreamEffect = effect(() => {
     const stream = this.callService.localStream();
