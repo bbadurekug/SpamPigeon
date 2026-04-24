@@ -21,6 +21,13 @@ export class AudioService {
     });
   }
 
+  resumeContext(): Promise<void> {
+    if (this.audioContext.state === 'suspended') {
+      return this.audioContext.resume();
+    }
+    return Promise.resolve();
+  }
+
   attachStream(stream: MediaStream) {
     if (this.attachedStreams.has(stream)) return;
     this.attachedStreams.add(stream);

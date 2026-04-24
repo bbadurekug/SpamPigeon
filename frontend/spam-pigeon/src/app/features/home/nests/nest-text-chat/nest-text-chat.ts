@@ -129,11 +129,11 @@ export class NestTextChat {
 
   protected uploadFiles() : string[] {
     const nestId = this.nestEventsService.selectedNest();
-    const channelId = this.nestEventsService.selectedChannel();
+    const channelId = this.nestEventsService.selectedTextChannel();
     const authorId = this.authService.getUserId();
 
     if (authorId === null) return [];
-    
+
     const filePaths : string[] = [];
 
     for(const fileData of this.filesData()) {
@@ -145,7 +145,7 @@ export class NestTextChat {
 
       this.filerService.uploadFile(fileData.file, filePath).subscribe();
     }
-    
+
     return filePaths;
   }
 
