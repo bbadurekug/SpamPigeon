@@ -2,11 +2,7 @@ import { Component, effect, ElementRef, inject, input, model, output, viewChild 
 import { IonIcon } from '@ionic/angular/standalone';
 import { FormsModule } from '@angular/forms';
 import { ChatUser } from '../message-chat-history/message-chat-history';
-
-export interface FileData {
-  file : File;
-  previewURL? : string;
-}
+import { FileData, FilerService } from '../../../../core/services/filer/filer-service';
 
 @Component({
   selector: 'app-message-send-bar',
@@ -19,13 +15,15 @@ export class MessageSendBar {
   private messageEditInput = viewChild<ElementRef>('messageEditInput');
   private fileInput = viewChild<ElementRef>('fileInput');
 
+  private filerService = inject(FilerService);
+
   public replyingToUser = input.required<ChatUser | undefined>();
   public replyingToMessageId = model.required<number | null>();
-  public filesData = model.required<FileData[]>();
 
   protected sendMessageOutput = output<string>();
 
   protected messageContent = model<string>('');
+  public filesData = this.filerService.filesData;
 
   constructor() {
     effect(() => {

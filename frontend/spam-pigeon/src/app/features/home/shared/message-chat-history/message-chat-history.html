@@ -18,6 +18,7 @@
             [author]="chatUsersMap().get(message.authorId)"
             [replyingToMessage]="getReplyingToMessage(message)"
             [replyingToMessageAuthor]="getReplyingToMessageAuthor(message)"
+            [uploadedFiles]="getUploadedFiles(message)"
             [localUser]="chatUsersMap().get(message.authorId)?.id === localUserId()"
             [isRepeating]="shouldRepeat(message.id)"
             [(highlightedMessageId)]="highlightedMessageId"
@@ -25,9 +26,16 @@
             [(replyingToMessageId)]="replyingToMessageId"
             (messageEditedOutput)="emitUpdateMessage($event)"
             (deleteMessageOutput)="emitDeleteMessage($event)"
+            (resendLocalMessageOutput)="emitResendLocalMessage($event)"
             (attachmentDeletedOutput)="emitDeleteAttachment($event)"
             (scrollToMessageOutput)="scrollToMessage($event)">
         </app-single-message>
         
     }
+
+    <!--@for (file of uploadedFiles(); track file.filePath) {
+        <p>{{ file.filePath }}</p>
+        <p>{{ file.progress }}</p>
+    }-->
+
 </div>

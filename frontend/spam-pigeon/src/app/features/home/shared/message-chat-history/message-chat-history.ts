@@ -1,8 +1,9 @@
-import { Component, effect, ElementRef, input, model, output, viewChild, viewChildren } from '@angular/core';
+import { Component, effect, ElementRef, inject, input, model, output, viewChild, viewChildren } from '@angular/core';
 import { AttachmentDeletedPayload, SingleMessage } from "../single-message/single-message";
 import { DatePipe } from '@angular/common';
 import { PrivateChatMessage } from '../../../../core/services/private-chat-service';
 import { NestTextChatMessage } from '../../../../core/services/nest-text-chat-service';
+import { FilerService, UploadedFileData } from '../../../../core/services/filer/filer-service';
 
 export interface ChatUser {
   id: number;
@@ -25,6 +26,8 @@ export class MessageChatHistory {
   private messageChatHistory = viewChild<ElementRef>('messageChatHistory');
   private messageList = viewChildren('message', { read: ElementRef });
 
+  private filerService = inject(FilerService);
+
   public messages = model.required<ChatMessage[]>();
   public chatUsersMap = input.required<Map<number, ChatUser>>();
   public localUserId = input.required<number | null>();
@@ -33,10 +36,12 @@ export class MessageChatHistory {
   public replyingToMessageId = model.required<number | null>();
 
   public highlightedMessageId = model<number | null>(null);
+  public uploadedFiles = this.filerService.uploadedFiles;
 
   protected messageEditedOutput = output<string>();
   protected deleteMessageOutput = output<number>();
   protected attachmentDeletedOutput = output<AttachmentDeletedPayload>();
+  protected resendLocalMessageOutput = output<number>();
 
   constructor() {
     effect(() => {
@@ -150,6 +155,10 @@ export class MessageChatHistory {
     return this.chatUsersMap().get(replyingToMessage.authorId);
   }
 
+  protected getUploadedFiles(message : ChatMessage) : UploadedFileData[] {
+    return this.uploadedFiles().filter(f => f.messageId === message.id);
+  }
+
   protected emitUpdateMessage(messageContent: string) : void {
     this.messageEditedOutput.emit(messageContent);
   }
@@ -160,6 +169,10 @@ export class MessageChatHistory {
 
   protected emitDeleteAttachment(payload: AttachmentDeletedPayload) {
     this.attachmentDeletedOutput.emit(payload);
+  }
+
+  protected emitResendLocalMessage(messageId: number) : void {
+    this.resendLocalMessageOutput.emit(messageId);
   }
 
 }

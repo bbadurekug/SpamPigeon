@@ -1,7 +1,25 @@
-import { inject, Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { inject, Injectable, signal } from '@angular/core';
+import { HttpClient, HttpEventType } from '@angular/common/http';
 import { enviroment } from '../../../../enviroments/enviroment';
-import { map } from 'rxjs';
+import { catchError, filter, forkJoin, map, Observable, of, tap } from 'rxjs';
+import { Auth } from '../auth';
+import { PrivateChatMessageEvents } from '../events/private-chat-message-events';
+import { NestsEventsService } from '../events/nests-events-service';
+
+export interface FileData {
+  file : File;
+  previewURL? : string;
+}
+
+export interface UploadedFileData {
+  messageId : number;
+  file : File;
+  filePath : string;
+  progress : number;
+  previewURL? : string;
+}
+
+type ChatType = 'private' | 'nest';
 
 @Injectable({
   providedIn: 'root',
@@ -11,6 +29,12 @@ export class FilerService {
   private filerApiUrl = enviroment.filerApiUrl;
 
   private http = inject(HttpClient);
+  private authService = inject(Auth);
+  private privateChatMessageEventsService = inject(PrivateChatMessageEvents);
+  private nestEventsService = inject(NestsEventsService);
+
+  public filesData = signal<FileData[]>([]);
+  public uploadedFiles = signal<UploadedFileData[]>([]);
 
   getPrivateChatFileUrl(file: File, chatId: number, authorId: number) {
     const guid = crypto.randomUUID();
@@ -49,10 +73,103 @@ export class FilerService {
     const formData = new FormData();
     formData.append('file', file, file.name);
 
-    //TODO moze usunac pipe() jak url jest znany z gory
-    return this.http.post(fileUrl, formData).pipe(
-      map(() => fileUrl)
+    return this.http.post(fileUrl, formData, {
+      reportProgress: true,
+      observe: 'events'
+    });
+  }
+
+  public clearUploadedFilesData(messageId : number) : void {
+    for (const fileData of this.uploadedFiles()) {
+      if (fileData.previewURL) {
+        URL.revokeObjectURL(fileData.previewURL);
+      }
+    }
+
+    this.uploadedFiles.update(files => files.filter(f => f.messageId !== messageId));
+  }
+
+  private updateFileProgress(filePath : string, progress: number) {
+    this.uploadedFiles.update(files =>
+      files.map(f => f.filePath === filePath ? { ...f, progress } : f)
     );
+  }
+
+  public uploadFiles(messageId : number, chatType : ChatType, reupload? : boolean) : Observable<string[]> {
+    const authorId = this.authService.getUserId();
+
+    if (authorId === null) return of([]);
+
+    let chatId: number | null = 0;
+    let nestId: number | null = 0;
+    let channelId: number | null = 0;
+
+    if (chatType === 'private') {
+      chatId = this.privateChatMessageEventsService.selectedChat();
+      if (!chatId) return of([]);
+
+    } else if (chatType === 'nest') {
+      nestId = this.nestEventsService.selectedNest();
+      channelId = this.nestEventsService.selectedChannel();
+      if (!nestId || !channelId) return of ([]);
+
+    }
+
+    if (reupload) {
+      const filesToReupload = this.uploadedFiles().filter(f => f.messageId === messageId);
+
+      const uploadTasks$ = filesToReupload.map(fileData => {
+        const filePath = fileData.filePath;
+        this.updateFileProgress(filePath, 0);
+
+        return this.uploadFile(fileData.file, filePath).pipe(
+          tap(event => {
+            if (event.type === HttpEventType.UploadProgress) {
+              const progress = Math.round((100 * event.loaded) / event.total!);
+              this.updateFileProgress(filePath, progress);
+            }
+          }),
+          filter(event => event.type === HttpEventType.Response),
+          map(() => filePath),
+          catchError(err => {
+            this.updateFileProgress(filePath, -1);
+            throw err;
+          })
+        );
+      });
+
+      return forkJoin(uploadTasks$);
+    } else if (this.filesData().length > 0) {
+      const uploadTasks$ = this.filesData().map(fileData => {
+
+        const filePath = chatType === 'private'
+          ? this.getPrivateChatFileUrl(fileData.file, chatId, authorId)
+          : this.getNestTextChatFileUrl(fileData.file, nestId, channelId, authorId);
+        
+        this.uploadedFiles.update(files => [...files, { messageId: messageId, file: fileData.file, filePath: filePath, progress: 0, previewURL: fileData.previewURL }]);
+
+        return this.uploadFile(fileData.file, filePath).pipe(
+          tap(event => {
+            if (event.type === HttpEventType.UploadProgress) {
+              const progress = Math.round((100 * event.loaded) / event.total!);
+              this.updateFileProgress(filePath, progress);
+            }
+          }),
+          filter(event => event.type === HttpEventType.Response),
+          map(() => filePath),
+          catchError(err => {
+            this.updateFileProgress(filePath, -1);
+            throw err;
+          })
+        );
+      });
+
+      this.filesData.set([]);
+
+      return forkJoin(uploadTasks$);
+    }
+
+    return of ([]);
   }
 
   deleteFile(filePath: string) {

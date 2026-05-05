@@ -5,13 +5,14 @@ import { Nests, NestUserViewModel } from '../../../../core/services/nests';
 import { NestsEventsService } from '../../../../core/services/events/nests-events-service';
 import { InitialMessageNestTextChat } from "../../shared/initial-message-nest-text-chat/initial-message-nest-text-chat";
 import { NestMembersInfo } from "../../shared/nest-members-info/nest-members-info";
-import { FileData, MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
+import { MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
 import { ChatTopBar, ChatTopBarAction } from "../../shared/chat-top-bar/chat-top-bar";
 import { NestTextChatMessageEvents } from '../../../../core/services/events/nest-text-chat-message-events';
 import { ChatUser, MessageChatHistory } from "../../shared/message-chat-history/message-chat-history";
 import { User } from '../../../../core/services/user';
 import { AttachmentDeletedPayload } from '../../shared/single-message/single-message';
-import { FilerService } from '../../../../core/services/filer/filer-service';
+import { FileData, FilerService, UploadedFileData } from '../../../../core/services/filer/filer-service';
+import { catchError, switchMap, throwError } from 'rxjs';
 
 @Component({
   selector: 'app-nest-text-chat',
@@ -44,12 +45,13 @@ export class NestTextChat {
   protected replyingToMessageId = model<number | null>(null);
   protected editingMessageId = model<number | null>(null);
   protected membersListStatus = model<boolean>(true);
-  protected filesData = model<FileData[]>([]);
 
   protected nestResource = this.nestsService.nestResource;
 
   protected messages = computed<NestTextChatMessage[]>(() => {
     const allMessages = this.nestTextChatMessageEventsService.messages();
+
+    console.log(allMessages);
 
     return [...allMessages]
       .sort((a, b) => {
@@ -90,17 +92,73 @@ export class NestTextChat {
     return this.nestResource.value()?.textChannels.find(t => t.id == this.nestEventsService.selectedChannel())?.name!;
   });
 
-  protected sendMessage(messageContent: string) : void {
+  protected sendMessage(content : string) : void {
+    const channelId = this.nestEventsService.selectedChannel();
+    if (channelId === null) return;
     
-    if(messageContent.trim() != '') {
-      const filePaths = this.uploadFiles();
+    const temporaryMessageId = -Date.now();
+    const replyingToMessageId = this.replyingToMessageId();
+    this.replyingToMessageId.set(null);
 
-      this.nestTextChatService.sendNestTextChatMessage(this.localUserId!, messageContent, this.replyingToMessageId(), filePaths)
-        .subscribe(() => {
-          this.replyingToMessageId.set(null);
-          this.clearFilesData();
-        });
-    }
+    const temporaryMessage: NestTextChatMessage = {
+      id: temporaryMessageId,
+      channelId: channelId,
+      content: content,
+      authorId: this.localUserId!,
+      createdAt: new Date().toISOString(),
+      editedAt: null,
+      replyToMessageId: replyingToMessageId,
+      status: 'pending',
+      files: []
+    };
+
+    this.nestTextChatMessageEventsService.addMessage(temporaryMessage);
+
+    this.filerService.uploadFiles(temporaryMessageId, 'nest').pipe(
+      switchMap((filePaths) => {
+        return this.nestTextChatService.sendNestTextChatMessage(this.localUserId!, content, replyingToMessageId, filePaths).pipe(
+          catchError(err => {
+            temporaryMessage.status = 'error';
+            return throwError(() => err);
+          })
+        );
+      })
+    ).subscribe({
+      next: () => {
+        this.nestTextChatMessageEventsService.deleteMessage(temporaryMessageId);
+        this.filerService.clearUploadedFilesData(temporaryMessageId);
+      },
+      error: () => {
+        temporaryMessage.status = 'error';
+      }
+    });
+  }
+
+  protected resendLocalMessage(messageId : number) {
+    const localMessage = this.messages().find(m => m.id === messageId);
+
+    if (!localMessage) return;
+
+    localMessage.status = 'pending';
+
+    this.filerService.uploadFiles(messageId, 'nest', true).pipe(
+        switchMap((filePaths) => {
+          return this.nestTextChatService.sendNestTextChatMessage(this.localUserId!, localMessage.content, localMessage.replyToMessageId, filePaths).pipe(
+            catchError(err => {
+              localMessage.status = 'error';
+              return throwError(() => err);
+            })
+          );
+        })
+      ).subscribe({
+        next: () => {
+          this.nestTextChatMessageEventsService.deleteMessage(messageId);
+          this.filerService.clearUploadedFilesData(messageId);
+        },
+        error: () => {
+          localMessage.status = 'error';
+        }
+      });
   }
 
   protected updateMessage(messageContent: string) : void {
@@ -125,38 +183,6 @@ export class NestTextChat {
         }
       }
     });
-  }
-
-  protected uploadFiles() : string[] {
-    const nestId = this.nestEventsService.selectedNest();
-    const channelId = this.nestEventsService.selectedChannel();
-    const authorId = this.authService.getUserId();
-
-    if (authorId === null) return [];
-    
-    const filePaths : string[] = [];
-
-    for(const fileData of this.filesData()) {
-      const filePath = this.filerService.getNestTextChatFileUrl(fileData.file, nestId!, channelId!, authorId)
-
-      //Optymistyczne zapisywanie sciezki pliku
-      //Na localhost'cie dziala dobrze, pytanie jak na tailscale'u
-      filePaths.push(filePath);
-
-      this.filerService.uploadFile(fileData.file, filePath).subscribe();
-    }
-    
-    return filePaths;
-  }
-
-  protected clearFilesData() : void {
-    for (const fileData of this.filesData()) {
-      if (fileData.previewURL) {
-        URL.revokeObjectURL(fileData.file.name);
-      }
-    }
-
-    this.filesData.set([]);
   }
 
   protected deleteMessageAttachment(payload : AttachmentDeletedPayload) : void {

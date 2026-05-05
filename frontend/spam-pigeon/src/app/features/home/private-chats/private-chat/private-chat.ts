@@ -1,16 +1,17 @@
 import { Component, computed, inject, model } from '@angular/core';
-import { PrivateChatMessage, PrivateChatService } from '../../../../core/services/private-chat-service';
+import { ChatMode, PrivateChatMessage, PrivateChatService } from '../../../../core/services/private-chat-service';
 import { UserService } from '../../../../core/services/user';
 import { Auth } from '../../../../core/services/auth';
 import { InitialMessagePrivateChat } from "../../shared/initial-message-private-chat/initial-message-private-chat";
 import { ChatterInfo } from "../../shared/chatter-info/chatter-info";
 import { ChatTopBar, ChatTopBarAction } from "../../shared/chat-top-bar/chat-top-bar";
-import { FileData, MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
+import { MessageSendBar } from "../../shared/message-send-bar/message-send-bar";
 import { PrivateChatMessageEvents } from '../../../../core/services/events/private-chat-message-events';
 import { ChatUser, MessageChatHistory } from "../../shared/message-chat-history/message-chat-history";
 import { BidiModule } from "@angular/cdk/bidi";
 import { FilerService } from '../../../../core/services/filer/filer-service';
 import { AttachmentDeletedPayload } from '../../shared/single-message/single-message';
+import { catchError, switchMap, throwError } from 'rxjs';
 
 @Component({
   selector: 'app-private-chat',
@@ -26,6 +27,7 @@ export class PrivateChat {
   private filerService = inject(FilerService);
   private userService = inject(UserService);
   private authService = inject(Auth);
+  private events = inject(PrivateChatMessageEvents);
 
   protected topBarActions : ChatTopBarAction[] = [
     {
@@ -52,7 +54,6 @@ export class PrivateChat {
   protected editingMessageId = model<number | null>(null);
   protected replyingToMessageId = model<number | null>(null);
   protected chatterInfoStatus = model<boolean>(true);
-  protected filesData = model<FileData[]>([]);
 
   protected localUserId = this.authService.getUserId();
 
@@ -102,34 +103,88 @@ export class PrivateChat {
     if (!mode) return;
 
     if (mode.kind === 'new') {
+      this.sendMessageInNewChat(content, mode);
+    } else {
+      this.sendMessageWithAttachment(content);
+    }
+  }
+
+  private sendMessageInNewChat(content : string, mode : ChatMode) {
+    //TODO dodac mozliwosc wyslania pliku w pierwszej wiadomosci
+
+    if (mode.kind === 'new') {
       this.privateChatService
         .createPrivateChat(mode.userId, content)
         ?.subscribe(chatId => {
           this.chatMode.set({ kind: 'existing', chatId });
           this.privateChatService.switchToPrivateChat(chatId, mode.userId);
         });
-    } else {
-      const filePaths = this.uploadFiles();
-
-      console.log(filePaths);
-
-      this.privateChatService
-      .sendPrivateChatMessage(this.localUserId!, content, this.replyingToMessageId(), filePaths)
-      .subscribe(() => {
-        this.replyingToMessageId.set(null);
-        this.clearFilesData();
-      });
     }
   }
 
-  protected clearFilesData() : void {
-    for (const fileData of this.filesData()) {
-      if (fileData.previewURL) {
-        URL.revokeObjectURL(fileData.file.name);
-      }
-    }
+  private sendMessageWithAttachment(content : string) : void {
+    const temporaryMessageId = -Date.now();
+    const replyingToMessageId = this.replyingToMessageId();
+    this.replyingToMessageId.set(null);
 
-    this.filesData.set([]);
+    const temporaryMessage: PrivateChatMessage = {
+      id: temporaryMessageId,
+      content: content,
+      authorId: this.localUserId!,
+      createdAt: new Date().toISOString(),
+      editedAt: null,
+      replyToMessageId: replyingToMessageId,
+      status: 'pending',
+      files: []
+    };
+
+    this.events.addMessage(temporaryMessage);
+
+    this.filerService.uploadFiles(temporaryMessageId, 'private').pipe(
+      switchMap((filePaths) => {
+        return this.privateChatService.sendPrivateChatMessage(this.localUserId!, content, replyingToMessageId, filePaths).pipe(
+          catchError(err => {
+            temporaryMessage.status = 'error';
+            return throwError(() => err);
+          })
+        );
+      })
+    ).subscribe({
+      next: () => {
+        this.events.deleteMessage(temporaryMessageId);
+        this.filerService.clearUploadedFilesData(temporaryMessageId);
+      },
+      error: () => {
+        temporaryMessage.status = 'error';
+      }
+    });
+  }
+
+  protected resendLocalMessage(messageId : number) {
+    const localMessage = this.messages().find(m => m.id === messageId);
+
+    if (!localMessage) return;
+
+    localMessage.status = 'pending';
+
+    this.filerService.uploadFiles(messageId, 'private', true).pipe(
+        switchMap((filePaths) => {
+          return this.privateChatService.sendPrivateChatMessage(this.localUserId!, localMessage.content, localMessage.replyToMessageId, filePaths).pipe(
+            catchError(err => {
+              localMessage.status = 'error';
+              return throwError(() => err);
+            })
+          );
+        })
+      ).subscribe({
+        next: () => {
+          this.events.deleteMessage(messageId);
+          this.filerService.clearUploadedFilesData(messageId);
+        },
+        error: () => {
+          localMessage.status = 'error';
+        }
+      });
   }
 
   protected updateMessage(content : string) : void {
@@ -152,27 +207,6 @@ export class PrivateChat {
         }
       }
     });
-  }
-
-  protected uploadFiles() : string[] {
-    const chatId = this.privateChatMessageEventsService.selectedChat();
-    const authorId = this.authService.getUserId();
-
-    if (authorId === null) return [];
-    
-    const filePaths : string[] = [];
-
-    for(const fileData of this.filesData()) {
-      const filePath = this.filerService.getPrivateChatFileUrl(fileData.file, chatId!, authorId)
-
-      //Optymistyczne zapisywanie sciezki pliku
-      //Na localhost'cie dziala dobrze, pytanie jak na tailscale'u
-      filePaths.push(filePath);
-
-      this.filerService.uploadFile(fileData.file, filePath).subscribe();
-    }
-    
-    return filePaths;
   }
 
   protected deleteMessageAttachment(payload : AttachmentDeletedPayload) : void {

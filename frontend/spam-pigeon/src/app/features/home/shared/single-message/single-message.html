@@ -47,7 +47,7 @@
                         <input #messageEdit [(ngModel)]="editedMessageContent" name="editedMessageContent" class="message-single-edit-content" aria-label="Edytuj treść wiadomości">
                     </form>
                 } @else {
-                    <div class="message-single-content-message">
+                    <div class="message-single-content-message" [class.pending]="message().status === 'pending'" [class.error]="message().status === 'error'">
                         {{ message().content }}
                     </div>
                     @if (message().editedAt != null) {
@@ -56,51 +56,82 @@
                         </div>
                     }
                 }
-                @if (message().files && message().files.length > 0) {
-                    <div class="message-attachments">
-                        @for (file of message().files; track file.id) {
-                            <div class="message-attachment-container">
-                                @if (isImageFile(file.filePath)) {
-                                    <img class="message-attachemnt-image" [src]="file.filePath" alt="Podgląd">
-                                }
-                                @else {
-                                    <div class="message-attachment">
-                                        <ion-icon class="message-attachment-icon" name="document-outline"></ion-icon>
-                                        <a
-                                            class="message-single-attachment-name"
-                                            [href]="file.filePath"
-                                            [download]="file.filePath.split('/').pop()"
-                                            target="_blank">
-                                            <span>{{ file.filePath.split('/').pop() }}</span>
-                                        </a>
-                                    </div>
-                                }
-                            </div>
-                            @if (localUser()) {
-                                <ion-icon class="message-attachment-delete" (click)="openAttachmentDeletionConfirmationDialog(file.id)" name="trash"></ion-icon>
+                @if (message().status === 'sent') {
+                    @if (message().files && message().files.length > 0) {
+                        <div class="message-attachments">
+                            @for (file of message().files; track file.id) {
+                                <div class="message-attachment-container">
+                                    @if (isImageFile(file.filePath)) {
+                                        <img class="message-attachemnt-image" [src]="file.filePath" alt="Podgląd">
+                                    }
+                                    @else {
+                                        <div class="message-attachment">
+                                            <ion-icon class="message-attachment-icon" name="document-outline"></ion-icon>
+                                            <a
+                                                class="message-single-attachment-name"
+                                                [href]="file.filePath"
+                                                [download]="file.filePath.split('/').pop()"
+                                                target="_blank">
+                                                <span>{{ file.filePath.split('/').pop() }}</span>
+                                            </a>
+                                        </div>
+                                    }
+                                    @if (localUser()) {
+                                        <ion-icon class="message-attachment-delete" (click)="openAttachmentDeletionConfirmationDialog(file.id)" name="trash"></ion-icon>
+                                    }
+                                </div>
                             }
-                        }
-                    </div>
+                        </div>
+                    }
+                } @else {
+                    @if (this.uploadedFiles() && uploadedFiles().length > 0) {
+                        <div class="message-attachments">
+                            @for (file of this.uploadedFiles(); track file.filePath) {
+                                <div class="message-attachment-container">
+                                    <div class="message-attachment" [class.error]="message().status === 'error'">
+                                        <ion-icon class="message-attachment-icon" name="document-outline"></ion-icon>
+                                        <div class="message-attachment-info">
+                                            <div>{{ file.filePath.split('/').pop() }}</div>
+                                            @if (message().status === 'pending') {
+                                                <div class="message-attachment-progress-container">
+                                                    <div class="message-attachment-progress-bar" [style.width.%]="file.progress">a</div>
+                                                </div>
+                                            } @else if (message().status === 'error') {
+                                                <div class="message-attachment-error">Błąd podczas wysyłania pliku!</div>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            }
+                        </div>
+                    }
                 }
             </div>
         </div>
         <div class="message-single-action">
-            <div class="message-single-action-bar">
-                
-                <div class="message-single-action-bar-respond">
-                    <ion-icon class="message-single-action-bar-icon" name="return-up-back" (click)="replyToMessage()"></ion-icon>
+            @if (message().status !== 'pending') {
+                <div class="message-single-action-bar">
+                    @if (message().status === 'sent') {
+                        <div class="message-single-action-bar-respond">
+                            <ion-icon class="message-single-action-bar-icon" name="return-up-back" (click)="replyToMessage()"></ion-icon>
+                        </div>
+                        @if (localUser()) {
+                            <div class="message-single-action-bar-edit">
+                                <ion-icon class="message-single-action-bar-icon" name="pencil" (click)="setEditingMessage()"></ion-icon>
+                            </div>
+                        }
+                        @if (localUser()) {
+                            <div class="message-single-action-bar-delete">
+                                <ion-icon class="message-single-action-bar-icon-delete" name="trash" (click)="openMessageDeletionConfirmationDialog()"></ion-icon>
+                            </div>
+                        }
+                    } @else if (message().status === 'error') {
+                        <div class="message-single-action-bar-retry">
+                            <ion-icon class="message-single-action-bar-icon" name="refresh-outline" (click)="resendLocalMessage()"></ion-icon>
+                        </div>
+                    }
                 </div>
-                @if (localUser()) {
-                    <div class="message-single-action-bar-edit">
-                        <ion-icon class="message-single-action-bar-icon" name="pencil" (click)="setEditingMessage()"></ion-icon>
-                    </div>
-                }
-                @if (localUser()) {
-                    <div class="message-single-action-bar-delete">
-                        <ion-icon class="message-single-action-bar-icon-delete" name="trash" (click)="openMessageDeletionConfirmationDialog()"></ion-icon>
-                    </div>
-                }
-            </div>
+            }
         </div>
     </div>
 </div>
