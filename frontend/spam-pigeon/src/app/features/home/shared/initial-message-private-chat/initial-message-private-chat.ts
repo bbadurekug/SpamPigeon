@@ -6,10 +6,11 @@ import { TopBarContent } from '../../../../core/services/top-bar-content';
 import { HomeScreen } from '../../../../core/services/home-screen';
 import { PrivateChatMessageEvents } from '../../../../core/services/events/private-chat-message-events';
 import { ChatUser } from '../message-chat-history/message-chat-history';
+import { FileUrlPipe } from "../../../../shared/pipes/file-url-pipe";
 
 @Component({
   selector: 'app-initial-message-private-chat',
-  imports: [],
+  imports: [FileUrlPipe],
   templateUrl: './initial-message-private-chat.html',
   styleUrl: './initial-message-private-chat.scss'
 })

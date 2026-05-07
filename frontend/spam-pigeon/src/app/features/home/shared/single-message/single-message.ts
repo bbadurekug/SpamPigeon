@@ -7,6 +7,7 @@ import { MessageDeletionConfirmationDialog } from '../../dialogs/message-deletio
 import { ChatMessage, ChatUser } from '../message-chat-history/message-chat-history';
 import { AttachmentDeletionConfirmation } from '../../dialogs/attachment-deletion-confirmation/attachment-deletion-confirmation';
 import { UploadedFileData } from '../../../../core/services/filer/filer-service';
+import { FileUrlPipe } from "../../../../shared/pipes/file-url-pipe";
 
 export interface AttachmentDeletedPayload {
   messageId: number,
@@ -15,7 +16,7 @@ export interface AttachmentDeletedPayload {
 
 @Component({
   selector: 'app-single-message',
-  imports: [DatePipe, IonIcon, FormsModule],
+  imports: [DatePipe, IonIcon, FormsModule, FileUrlPipe],
   templateUrl: './single-message.html',
   styleUrl: './single-message.scss',
 })

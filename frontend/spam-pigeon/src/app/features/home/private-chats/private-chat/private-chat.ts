@@ -97,7 +97,7 @@ export class PrivateChat {
   });
 
   protected sendMessage(content : string) : void {
-    if (!content) return;
+    if (!content && this.filerService.filesData().length === 0) return;
 
     const mode = this.chatMode();
     if (!mode) return;
@@ -140,7 +140,7 @@ export class PrivateChat {
 
     this.events.addMessage(temporaryMessage);
 
-    this.filerService.uploadFiles(temporaryMessageId, 'private').pipe(
+    this.filerService.uploadFiles(temporaryMessageId, 'private-chat').pipe(
       switchMap((filePaths) => {
         return this.privateChatService.sendPrivateChatMessage(this.localUserId!, content, replyingToMessageId, filePaths).pipe(
           catchError(err => {
@@ -167,7 +167,7 @@ export class PrivateChat {
 
     localMessage.status = 'pending';
 
-    this.filerService.uploadFiles(messageId, 'private', true).pipe(
+    this.filerService.uploadFiles(messageId, 'private-chat', true).pipe(
         switchMap((filePaths) => {
           return this.privateChatService.sendPrivateChatMessage(this.localUserId!, localMessage.content, localMessage.replyToMessageId, filePaths).pipe(
             catchError(err => {

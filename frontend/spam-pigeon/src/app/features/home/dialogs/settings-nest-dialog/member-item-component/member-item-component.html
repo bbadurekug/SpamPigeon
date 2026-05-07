@@ -1,5 +1,5 @@
 <div class="member-item">
-      <img class="member-image rounded" [src]="member.logoPath">
+      <img class="member-image rounded" [src]="member.logoPath | fileUrlPipe">
       <div class="member-username">{{member.displayedName}}</div>
       <button class="icon-button"  cdkOverlayOrigin #trigger="cdkOverlayOrigin" (click)="toggleOptsOverlay()">
         <ion-icon class="more-opts-button" name="ellipsis-vertical"></ion-icon>

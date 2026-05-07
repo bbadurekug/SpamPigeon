@@ -10,11 +10,12 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { NestOverview } from '../../../core/services/nest-overview';
 import { TopBarContent } from '../../../core/services/top-bar-content';
 import { PrivateChatMessageEvents } from '../../../core/services/events/private-chat-message-events';
+import { FileUrlPipe } from "../../../shared/pipes/file-url-pipe";
 
 @Component({
   selector: 'app-side-bar',
   standalone: true,
-  imports: [IonIcon, MatProgressSpinnerModule],
+  imports: [IonIcon, MatProgressSpinnerModule, FileUrlPipe],
   templateUrl: './side-bar.html',
   styleUrl: './side-bar.scss'
 })

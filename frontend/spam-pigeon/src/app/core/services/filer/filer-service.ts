@@ -1,7 +1,7 @@
 import { inject, Injectable, signal } from '@angular/core';
-import { HttpClient, HttpEventType } from '@angular/common/http';
+import { HttpClient, HttpEventType, HttpHeaders } from '@angular/common/http';
 import { enviroment } from '../../../../enviroments/enviroment';
-import { catchError, filter, forkJoin, map, Observable, of, tap } from 'rxjs';
+import { catchError, filter, forkJoin, map, Observable, of, switchMap, tap } from 'rxjs';
 import { Auth } from '../auth';
 import { PrivateChatMessageEvents } from '../events/private-chat-message-events';
 import { NestsEventsService } from '../events/nests-events-service';
@@ -19,7 +19,7 @@ export interface UploadedFileData {
   previewURL? : string;
 }
 
-type ChatType = 'private' | 'nest';
+type ChatType = 'private-chat' | 'nests';
 
 @Injectable({
   providedIn: 'root',
@@ -27,6 +27,7 @@ type ChatType = 'private' | 'nest';
 export class FilerService {
   
   private filerApiUrl = enviroment.filerApiUrl;
+  private apiUrl = enviroment.apiUrl;
 
   private http = inject(HttpClient);
   private authService = inject(Auth);
@@ -36,47 +37,40 @@ export class FilerService {
   public filesData = signal<FileData[]>([]);
   public uploadedFiles = signal<UploadedFileData[]>([]);
 
-  getPrivateChatFileUrl(file: File, chatId: number, authorId: number) {
-    const guid = crypto.randomUUID();
+  //TODO wytlumaczyc o co chodzi z id1, id2
 
-    const fileUrl = `${this.filerApiUrl}/private-chat/${chatId}/user/${authorId}/${guid}/${file.name}`;
+  private getPresignedUrl(file: File, type: string, id1?: number, id2?: number): Observable<{url: string, filePath: string}> {
+    const body = {
+      fileName: file.name,
+      contentType: file.type,
+      type: type,
+      id1: id1,
+      id2: id2
+    };
 
-    return fileUrl;
+    return this.http.post<{url: string, filePath: string}>(`${this.apiUrl}/files/presigned-url`, body, { withCredentials: true });
   }
 
-  getNestTextChatFileUrl(file: File, nestId: number, textChannelId: number, authorId: number) {
-    const guid = crypto.randomUUID();
+  //TODO trackowanie progresu
 
-    const fileUrl = `${this.filerApiUrl}/nests/${nestId}/text-channels/${textChannelId}/user/${authorId}/${guid}/${file.name}`;
-    
-    return fileUrl;
-  }
+  uploadFile(file: File, type: string, id1?: number, id2?: number): Observable<string> {
+    return this.getPresignedUrl(file, type, id1, id2).pipe(
+      switchMap(response => {
+        const presignedUrl = response.url;
+        const filePath = response.filePath;
 
-  getUserProfilePictureUrl(file: File, userId: number) {
-    const guid = crypto.randomUUID();
+        const headers = new HttpHeaders({ 'Content-Type': file.type });
 
-    const fileUrl = `${this.filerApiUrl}/user-profile-pictures/${userId}/${guid}/${file.name}`;
-    
-    return fileUrl;
-  }
-
-  //nie uzywam nestId, bo nie jest znane w momencie tworzenia gniazka
-  getNestPictureUrl(file: File) {
-    const guid = crypto.randomUUID();
-
-    const fileUrl = `${this.filerApiUrl}/nest-pictures/${guid}/${file.name}`;
-    
-    return fileUrl;
-  }
-
-  uploadFile(file: File, fileUrl: string) {
-    const formData = new FormData();
-    formData.append('file', file, file.name);
-
-    return this.http.post(fileUrl, formData, {
-      reportProgress: true,
-      observe: 'events'
-    });
+        return this.http.put(presignedUrl, file, {
+          headers,
+          reportProgress: true,
+          observe: 'events'
+        }).pipe(
+          filter(event => event.type === HttpEventType.Response),
+          map(() => filePath)
+        );
+      })
+    );
   }
 
   public clearUploadedFilesData(messageId : number) : void {
@@ -104,35 +98,54 @@ export class FilerService {
     let nestId: number | null = 0;
     let channelId: number | null = 0;
 
-    if (chatType === 'private') {
+    let id1: number | null = null;
+    let id2: number | null = null;
+
+    if (chatType === 'private-chat') {
       chatId = this.privateChatMessageEventsService.selectedChat();
       if (!chatId) return of([]);
 
-    } else if (chatType === 'nest') {
+      id1 = chatId;
+    } else if (chatType === 'nests') {
       nestId = this.nestEventsService.selectedNest();
       channelId = this.nestEventsService.selectedChannel();
       if (!nestId || !channelId) return of ([]);
 
+      id1 = nestId;
+      id2 = channelId;
     }
 
     if (reupload) {
       const filesToReupload = this.uploadedFiles().filter(f => f.messageId === messageId);
 
       const uploadTasks$ = filesToReupload.map(fileData => {
-        const filePath = fileData.filePath;
-        this.updateFileProgress(filePath, 0);
+        return this.getPresignedUrl(fileData.file, chatType, id1!, id2!).pipe(
+          switchMap(response => {
+            const presignedUrl = response.url;
+            const filePath = response.filePath;
 
-        return this.uploadFile(fileData.file, filePath).pipe(
-          tap(event => {
-            if (event.type === HttpEventType.UploadProgress) {
-              const progress = Math.round((100 * event.loaded) / event.total!);
-              this.updateFileProgress(filePath, progress);
-            }
+            fileData.filePath = filePath;
+            this.updateFileProgress(filePath, 0);
+
+            const headers = new HttpHeaders({ 'Content-Type': fileData.file.type });
+
+            return this.http.put(presignedUrl, fileData.file, {
+              headers,
+              reportProgress: true,
+              observe: 'events'
+            }).pipe(
+              tap(event => {
+                if (event.type === HttpEventType.UploadProgress && event.total) {
+                  const progress = Math.round((100 * event.loaded) / event.total);
+                  this.updateFileProgress(filePath, progress);
+                }
+              }),
+              filter(event => event.type === HttpEventType.Response),
+              map(() => filePath)
+            );
           }),
-          filter(event => event.type === HttpEventType.Response),
-          map(() => filePath),
           catchError(err => {
-            this.updateFileProgress(filePath, -1);
+            this.updateFileProgress(fileData.filePath, -1);
             throw err;
           })
         );
@@ -142,23 +155,31 @@ export class FilerService {
     } else if (this.filesData().length > 0) {
       const uploadTasks$ = this.filesData().map(fileData => {
 
-        const filePath = chatType === 'private'
-          ? this.getPrivateChatFileUrl(fileData.file, chatId, authorId)
-          : this.getNestTextChatFileUrl(fileData.file, nestId, channelId, authorId);
-        
-        this.uploadedFiles.update(files => [...files, { messageId: messageId, file: fileData.file, filePath: filePath, progress: 0, previewURL: fileData.previewURL }]);
+        return this.getPresignedUrl(fileData.file, chatType, id1!, id2!).pipe(
+          switchMap(response => {
+            const presignedUrl = response.url;
+            const filePath = response.filePath;
 
-        return this.uploadFile(fileData.file, filePath).pipe(
-          tap(event => {
-            if (event.type === HttpEventType.UploadProgress) {
-              const progress = Math.round((100 * event.loaded) / event.total!);
-              this.updateFileProgress(filePath, progress);
-            }
+            this.uploadedFiles.update(files => [...files, { messageId: messageId, file: fileData.file, filePath: filePath, progress: 0, previewURL: fileData.previewURL }]);
+
+            const headers = new HttpHeaders({ 'Content-Type': fileData.file.type });
+
+            return this.http.put(presignedUrl, fileData.file, {
+              headers,
+              reportProgress: true,
+              observe: 'events'
+            }).pipe(
+              tap(event => {
+                if (event.type === HttpEventType.UploadProgress && event.total) {
+                  const progress = Math.round((100 * event.loaded) / event.total);
+                  this.updateFileProgress(filePath, progress);
+                }
+              }),
+              filter(event => event.type === HttpEventType.Response),
+              map(() => filePath)
+            );
           }),
-          filter(event => event.type === HttpEventType.Response),
-          map(() => filePath),
           catchError(err => {
-            this.updateFileProgress(filePath, -1);
             throw err;
           })
         );
@@ -172,14 +193,10 @@ export class FilerService {
     return of ([]);
   }
 
-  deleteFile(filePath: string) {
-    if (!filePath.includes(this.filerApiUrl)) filePath = `${this.filerApiUrl}${filePath}`;
-
-    const folderUrl = filePath.substring(0, filePath.lastIndexOf('/') + 1);
-
-    const requestUrl = `${folderUrl}?recursive=true`;
-
-    return this.http.delete(requestUrl);
+  deleteFile(filePath: string) : Observable<void> {
+    return this.http.delete<void>(`${this.apiUrl}/files/${filePath}`, {
+      withCredentials: true
+    });
   }
 
 }

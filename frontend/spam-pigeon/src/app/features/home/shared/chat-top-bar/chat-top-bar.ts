@@ -1,5 +1,6 @@
 import { Component, input, model } from '@angular/core';
 import { IonIcon } from "@ionic/angular/standalone";
+import { FileUrlPipe } from "../../../../shared/pipes/file-url-pipe";
 
 export interface ChatTopBarAction {
   icon: string;
@@ -9,7 +10,7 @@ export interface ChatTopBarAction {
 
 @Component({
   selector: 'app-chat-top-bar',
-  imports: [IonIcon],
+  imports: [IonIcon, FileUrlPipe],
   templateUrl: './chat-top-bar.html',
   styleUrl: './chat-top-bar.scss',
 })

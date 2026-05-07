@@ -1,6 +1,6 @@
 <div class="message-initial-container">
     <div class="message-initial">
-        <img class="message-initial-picture" [src]="chatter()?.logoPath || 'assets/icons/logo.svg'" alt="User Icon"/>
+        <img class="message-initial-picture" [src]="chatter()?.logoPath | fileUrlPipe" alt="User Icon"/>
         <div class="message-initial-displayed-name">
             {{ chatter()?.displayedName }}
         </div>
@@ -25,7 +25,7 @@
                     </div>
                     <div class="message-initial-common-nests-list">
                         @for (nest of commonNests(); track  nest.id) {
-                            <img class="message-initial-common-nests-list-icon" [src]="nest.logoPath || 'assets/icons/logo.svg'" (click)="switchToNest(nest)" alt="User Icon"/>
+                            <img class="message-initial-common-nests-list-icon" [src]="nest.logoPath | fileUrlPipe" (click)="switchToNest(nest)" alt="User Icon"/>
                         }
                     </div>
                 </div>

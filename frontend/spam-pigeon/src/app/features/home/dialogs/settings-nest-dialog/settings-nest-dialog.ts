@@ -7,6 +7,7 @@ import { MemberItemComponent } from "./member-item-component/member-item-compone
 import { NestMembersService } from '../../../../core/services/nest-members-service';
 import { FilerService } from '../../../../core/services/filer/filer-service';
 import { lastValueFrom } from 'rxjs';
+import { FileUrlPipe } from "../../../../shared/pipes/file-url-pipe";
 
 export interface ModifyNestPayload {
   id: number;
@@ -17,7 +18,7 @@ export interface ModifyNestPayload {
 
 @Component({
   selector: 'app-settings-nest-dialog',
-  imports: [MatTabsModule, ReactiveFormsModule, MemberItemComponent],
+  imports: [MatTabsModule, ReactiveFormsModule, MemberItemComponent, FileUrlPipe],
   templateUrl: './settings-nest-dialog.html',
   styleUrl: './settings-nest-dialog.scss'
 })
@@ -72,9 +73,9 @@ export class SettingsNestDialog implements OnInit{
     }
 
     if (this.nestImage) {
-      const filePath = this.filerService.getNestPictureUrl(this.nestImage);
-
-      await lastValueFrom(this.filerService.uploadFile(this.nestImage, filePath));
+      const filePath = await lastValueFrom(
+        this.filerService.uploadFile(this.nestImage, 'nest-pictures', nest.id)
+      );
 
       payload.logoPath = filePath;
 

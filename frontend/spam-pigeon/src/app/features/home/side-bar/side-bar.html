@@ -17,7 +17,7 @@
             @if (nest.id === selectedNestId()) {
                 <img class="selected-wing" src="/assets/icons/wing.svg"/>
             }
-            <img class="side-bar-group-icon" (click)="swtichToNestScreen()" [src]="nest.logoPath || 'assets/icons/logo.svg'" [class.selected]="nest.id === selectedNestId()"/>
+            <img class="side-bar-group-icon" (click)="swtichToNestScreen()" [src]="nest.logoPath | fileUrlPipe" [class.selected]="nest.id === selectedNestId()"/>
             @if (nest.id === selectedNestId()) {
             <img class="selected-beak" src="/assets/icons/beak.svg"/>
             }

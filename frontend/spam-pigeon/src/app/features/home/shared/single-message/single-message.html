@@ -8,7 +8,7 @@
                     <ion-icon class="message-single-reply-side-icon" name="chevron-forward"></ion-icon>
                 </div>
                 <div class="message-single-reply-content" (click)="scrollToMessage(replyingToMessage()?.id!)">
-                    <img class="message-single-reply-content-picture" [src]="replyingToMessageAuthor()?.logoPath || 'assets/icons/logo.svg'" alt="User Image"/>
+                    <img class="message-single-reply-content-picture" [src]="replyingToMessageAuthor()?.logoPath | fileUrlPipe" alt="User Image"/>
                     <div class="message-single-reply-content-name">
                         {{ replyingToMessageAuthor()?.displayedName }}
                     </div>
@@ -23,7 +23,7 @@
                 @if (isRepeating()) {
                     <div class="message-single-side-date">{{ message().createdAt | date: 'HH:mm' }}</div>
                 } @else {
-                    <img class="message-single-side-picture" [src]="author()?.logoPath || 'assets/icons/logo.svg'" alt="User Image"/>
+                    <img class="message-single-side-picture" [src]="author()?.logoPath | fileUrlPipe" alt="User Image"/>
                 }
             </div>
             <div class="message-single-content">
@@ -62,14 +62,14 @@
                             @for (file of message().files; track file.id) {
                                 <div class="message-attachment-container">
                                     @if (isImageFile(file.filePath)) {
-                                        <img class="message-attachemnt-image" [src]="file.filePath" alt="Podgląd">
+                                        <img class="message-attachemnt-image" [src]="file.filePath | fileUrlPipe" alt="Podgląd">
                                     }
                                     @else {
                                         <div class="message-attachment">
                                             <ion-icon class="message-attachment-icon" name="document-outline"></ion-icon>
                                             <a
                                                 class="message-single-attachment-name"
-                                                [href]="file.filePath"
+                                                [href]="file.filePath | fileUrlPipe"
                                                 [download]="file.filePath.split('/').pop()"
                                                 target="_blank">
                                                 <span>{{ file.filePath.split('/').pop() }}</span>

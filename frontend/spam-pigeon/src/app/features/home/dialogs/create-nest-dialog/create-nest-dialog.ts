@@ -6,6 +6,7 @@ import { MatDialogRef } from '@angular/material/dialog';
 import { IonIcon } from '@ionic/angular/standalone';
 import { FilerService } from '../../../../core/services/filer/filer-service';
 import { lastValueFrom } from 'rxjs';
+import { ModifyNestPayload } from '../settings-nest-dialog/settings-nest-dialog';
 
 @Component({
   selector: 'app-create-nest-dialog',
@@ -27,20 +28,24 @@ export class CreateNestDialog {
   async onAddNest(): Promise<void> {
     const userId = this.authService.getUserId();
 
-    let nestlogoPath: string | null = null;
+    const res = await lastValueFrom(
+      this.nestsService.addNest(this.nestName, userId, null)
+    );
+    const nestId = res.nestId;
 
-    if (this.nestImage) {
-      const filePath = this.filerService.getNestPictureUrl(this.nestImage);
+    if (this.nestImage && nestId) {
+      const filePath = await lastValueFrom(
+        this.filerService.uploadFile(this.nestImage, 'nest-pictures', nestId)
+      );
 
-      await lastValueFrom(this.filerService.uploadFile(this.nestImage, filePath));
+      const payload: ModifyNestPayload = { id: nestId, logoPath: filePath };
 
-      nestlogoPath = filePath;
+      await lastValueFrom(
+        this.nestsService.modifyNest(payload)
+      );
     }
 
-    this.nestsService.addNest(this.nestName, userId, nestlogoPath).subscribe({
-      next: () => this.dialogRef.close('added'),
-      error: err => console.error("Error: ", err)
-    });
+    this.dialogRef.close('added');
   }
 
   onFileSelected(event: Event): void {

@@ -1,9 +1,10 @@
 import { Component, input } from '@angular/core';
 import { ChatUser } from '../message-chat-history/message-chat-history';
+import { FileUrlPipe } from "../../../../shared/pipes/file-url-pipe";
 
 @Component({
   selector: 'app-chatter-info',
-  imports: [],
+  imports: [FileUrlPipe],
   templateUrl: './chatter-info.html',
   styleUrl: './chatter-info.scss'
 })

@@ -51,8 +51,6 @@ export class NestTextChat {
   protected messages = computed<NestTextChatMessage[]>(() => {
     const allMessages = this.nestTextChatMessageEventsService.messages();
 
-    console.log(allMessages);
-
     return [...allMessages]
       .sort((a, b) => {
         return a.createdAt.localeCompare(b.createdAt);
@@ -93,6 +91,8 @@ export class NestTextChat {
   });
 
   protected sendMessage(content : string) : void {
+    if (!content && this.filerService.filesData().length === 0) return;
+
     const channelId = this.nestEventsService.selectedChannel();
     if (channelId === null) return;
     
@@ -114,7 +114,7 @@ export class NestTextChat {
 
     this.nestTextChatMessageEventsService.addMessage(temporaryMessage);
 
-    this.filerService.uploadFiles(temporaryMessageId, 'nest').pipe(
+    this.filerService.uploadFiles(temporaryMessageId, 'nests').pipe(
       switchMap((filePaths) => {
         return this.nestTextChatService.sendNestTextChatMessage(this.localUserId!, content, replyingToMessageId, filePaths).pipe(
           catchError(err => {
@@ -141,7 +141,7 @@ export class NestTextChat {
 
     localMessage.status = 'pending';
 
-    this.filerService.uploadFiles(messageId, 'nest', true).pipe(
+    this.filerService.uploadFiles(messageId, 'nests', true).pipe(
         switchMap((filePaths) => {
           return this.nestTextChatService.sendNestTextChatMessage(this.localUserId!, localMessage.content, localMessage.replyToMessageId, filePaths).pipe(
             catchError(err => {
