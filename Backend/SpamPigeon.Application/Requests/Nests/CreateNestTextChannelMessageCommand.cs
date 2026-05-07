@@ -50,7 +50,9 @@ namespace SpamPigeon.Application.Requests.Nests
                                 ctx.AddFailure("Author does not belong to destination nest text channel");
                         });
 
-                    RuleFor(x => x.Content).NotEmpty();
+                    RuleFor(x => x.Content)
+                        .NotEmpty()
+                        .When(x => x.FilePaths is null || !x.FilePaths.Any());
 
                     RuleFor(x => x.ReplyToMessageId)
                         .MustAsync(async (command, id, _) => await dbContext.NestTextChannelMessages.AnyAsync(x => x.Id == id && x.ChannelId == command.ChannelId))

@@ -82,7 +82,9 @@ namespace SpamPigeon.Application.Requests.PrivateChats
                 })
                 .DependentRules(() =>
                 {
-                    RuleFor(x => x.Content).NotEmpty();
+                    RuleFor(x => x.Content)
+                        .NotEmpty()
+                        .When(x => x.Files is null || !x.Files.Any());
 
                     RuleForEach(x => x.Files)
                         .Must(file => file != null)
