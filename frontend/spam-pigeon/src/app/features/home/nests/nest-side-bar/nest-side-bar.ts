@@ -1,7 +1,6 @@
 import { Component, computed, inject, OnInit } from '@angular/core';
 import { NestsEventsService } from '../../../../core/services/events/nests-events-service';
-import { Nests } from '../../../../core/services/nests';
-import { Channels } from '../../../../core/services/channels';
+import { ChannelType, Nests } from '../../../../core/services/nests';
 import { IonIcon } from "@ionic/angular/standalone";
 import { MatDialog } from '@angular/material/dialog';
 import { AddChannelDialog } from '../../dialogs/add-channel-dialog/add-channel-dialog';
@@ -12,6 +11,7 @@ import { Auth } from '../../../../core/services/auth';
 import { SettingsChannelDialog } from '../../dialogs/settings-channel-dialog/settings-channel-dialog';
 import { NestTextChatService } from '../../../../core/services/nest-text-chat-service';
 import { NestOverview } from '../../../../core/services/nest-overview';
+import { CallService } from '../../../../core/services/call-service';
 
 @Component({
   selector: 'app-nest-side-bar',
@@ -26,9 +26,11 @@ export class NestSideBar implements OnInit{
   private auth = inject(Auth);
   private nestTextChatService = inject(NestTextChatService);
   private nestOverview = inject(NestOverview);
+  private callService = inject(CallService);
 
   protected nestResource = this.nestsService.nestResource;
-  protected selectedChannelId = this.nestEventsService.selectedChannel;
+  protected selectedTextChannelId = this.nestEventsService.selectedTextChannel;
+  protected selectedVoiceChannelId = this.nestEventsService.selectedVoiceChannel;
   protected userId = this.auth.getUserId();
 
   ngOnInit(): void {
@@ -55,13 +57,19 @@ export class NestSideBar implements OnInit{
     this.matDialog.open(AddChannelDialog);
   }
 
-  openChannelSettingsDialog() : void {
-    this.matDialog.open(SettingsChannelDialog);
+  openChannelSettingsDialog(channelType: ChannelType) : void {
+    this.matDialog.open(SettingsChannelDialog, { data: channelType });
   }
 
-  selectChannel(channelId: number) : void {
-    this.nestEventsService.changeSelectedChannel(channelId);
+  selectTextChannel(channelId: number) : void {
+    this.nestEventsService.changeSelectedTextChannel(channelId);
     this.nestOverview.activeOverviewScreen.set("text");
+  }
+
+  selectVoiceChannel(channelId: number) : void {
+    this.nestEventsService.changeSelectedVoiceChannel(channelId);
+    this.callService.joinChannel(channelId.toString());
+    this.nestOverview.activeOverviewScreen.set("voice");
   }
 
   isOwner() {

@@ -28,7 +28,7 @@ export interface NestUserMessageCreated {
   replyToMessageId : number | null,
   files: NestTextChatMessageFile[]
 }
-  
+
 export interface NestUserMessageUpdated {
   id : number,
   channelId : number,
@@ -39,17 +39,17 @@ export interface NestUserMessageUpdated {
   replyToMessageId : number | null,
   files: NestTextChatMessageFile[]
 }
-  
+
 export interface NestUserMessageDeleted {
   messageOldId : number
 }
-  
+
 @Injectable({
   providedIn: 'root',
 })
 
 export class NestTextChatNotificationService {
-  
+
   private signalR = inject(SignalrService);
   private auth = inject(Auth);
   private notification = inject(NotificationService);
@@ -60,7 +60,7 @@ export class NestTextChatNotificationService {
   private nestEvents = inject(NestsEventsService);
 
   protected nestResource = this.nestsService.nestResource;
-  
+
   constructor() {
     this.signalR.on<INestTextChannelListAltered>(
       'NestTextChannelCreated',
@@ -97,9 +97,9 @@ export class NestTextChatNotificationService {
 
     this.nestResource.reload();
   }
-  
+
   private handleMessageCreation(data: NestUserMessageCreated) {
-    if(data.channelId === this.nestEvents.selectedChannel()) {
+    if(data.channelId === this.nestEvents.selectedTextChannel()) {
       const newMessage: NestTextChatMessage = { ...data };
       this.events.addMessage(newMessage);
     }
@@ -121,10 +121,10 @@ export class NestTextChatNotificationService {
       });
     }
   }
-  
+
   private handleMessageUpdate(data: NestUserMessageUpdated) {
-    if (data.channelId !== this.nestEvents.selectedChannel()) return;
-    
+    if (data.channelId !== this.nestEvents.selectedTextChannel()) return;
+
     this.events.updateMessage(data);
   }
 

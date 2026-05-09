@@ -1,4 +1,4 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { Component, effect, ElementRef, inject, OnInit, signal, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { MatDialogModule } from '@angular/material/dialog';
 import { RouterOutlet } from '@angular/router';
@@ -7,6 +7,8 @@ import { enviroment } from '../enviroments/enviroment';
 import { closeOutline, arrowBackOutline, arrowForwardOutline, mailOutline, save, addCircle, add, checkmarkCircle, closeCircle, ellipsisVertical, settings, personAdd, call, videocam, send, happy, pencil, trash, returnUpBack, chevronForward, mic, headset, people, person, documentOutline } from 'ionicons/icons';
 import { SignalrService } from './core/services/signalr-service';
 import { Auth } from './core/services/auth';
+import { CallService } from './core/services/call-service';
+import { AudioService } from './core/services/audio-service';
 
 addIcons({
   'close-outline': closeOutline,
@@ -47,11 +49,10 @@ addIcons({
   styles: [],
 })
 export class App implements OnInit{
-
   protected readonly title = signal('spam-pigeon');
   private auth = inject(Auth);
   private signalR = inject(SignalrService)
-
+  private audioService = inject(AudioService);
 
   ngOnInit(): void {
     if (this.auth.getUserId()) {

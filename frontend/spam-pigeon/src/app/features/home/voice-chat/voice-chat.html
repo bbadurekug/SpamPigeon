@@ -1,0 +1,42 @@
+<div class="nest-voice-chat-container">
+    <div class="voice-screen-container">
+        <div class="voice-chat-members-container">
+            <div class="voice-chat-member-box">
+                <div class="member-info-container">
+                  @if (cameraEnabled()) {
+                      <video #localVideo muted autoplay playsinline></video>
+                    } @else {
+                        <img class="member-info-picture" [src]="currentUser.value()?.logoPath || 'assets/icons/logo.svg'"/>
+                        <div class="member-info-name ">{{ currentUser.value()?.displayedName }}</div>
+                    }
+                </div>
+            </div>
+            @for (participant of remoteParticipants(); track participant.peerId) {
+                <div class="voice-chat-member-box">
+                    <div class="member-info-container">
+                      @if (participant.cameraOn && participant.stream) {
+                        <video [srcObject]="participant.stream" autoplay playsinline muted></video>
+                      } @else {
+                          <img class="member-info-picture" [src]="participant.profile?.logoPath || 'assets/icons/logo.svg'" alt="User"/>
+                          <div class="member-info-name ">{{ participant.profile?.displayedName }}</div>
+                      }
+                    </div>
+                </div>
+            }
+
+        </div>
+        <div class="voice-chat-bottom-bar">
+                <div class="voice-chat-options-container">
+                    <div [class.disabled]="!micEnabled()" class="voice-chat-option-container" (click)="toogleMic()">
+                        <ion-icon class="voice-chat-option-icon" name="mic" ></ion-icon>
+                    </div>
+                    <div [class.disabled]="!cameraEnabled()" class="voice-chat-option-container" (click)="toggleCamera()">
+                        <ion-icon class="voice-chat-option-icon" name="videocam"></ion-icon>
+                    </div>
+                    <div class="voice-chat-option-container voice-chat-end-call" (click)="endCall()">
+                        <ion-icon class="voice-chat-option-icon" name="call"></ion-icon>
+                    </div>
+                </div>
+            </div>
+    </div>
+</div>

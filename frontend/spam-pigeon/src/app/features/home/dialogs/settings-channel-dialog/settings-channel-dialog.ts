@@ -1,8 +1,11 @@
-import { Component, inject, OnInit } from '@angular/core';
-import { Channels } from '../../../../core/services/channels';
-import { MatDialogRef } from '@angular/material/dialog';
+import { Component, Inject, inject, OnInit, ResourceRef } from '@angular/core';
+import { TextChannelsService } from '../../../../core/services/text-channels-service';
+import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { FormBuilder, ReactiveFormsModule, Validators} from '@angular/forms';
 import { IonIcon } from '@ionic/angular/standalone';
+import { NestsEventsService } from '../../../../core/services/events/nests-events-service';
+import { VoiceChannelsService } from '../../../../core/services/voice-channels-service';
+import { ChannelType } from '../../../../core/services/nests';
 
 @Component({
   selector: 'app-settings-channel-dialog',
@@ -11,15 +14,26 @@ import { IonIcon } from '@ionic/angular/standalone';
   styleUrl: './settings-channel-dialog.scss',
 })
 export class SettingsChannelDialog implements OnInit {
-  private channelsSerrvice = inject(Channels);
+  
+  private channelType = inject(MAT_DIALOG_DATA) as ChannelType;
+  private textChannelsService = inject(TextChannelsService);
+  private voiceChannelsService = inject(VoiceChannelsService);
   private dialogRef = inject(MatDialogRef<SettingsChannelDialog>);
   private fb = inject(FormBuilder);
-
-  protected channelResource = this.channelsSerrvice.textChannelResource;
 
   form = this.fb.group({
     name: ['', Validators.required]
   });
+
+  private get channelService() {
+    return this.channelType === 'TEXT'
+      ? this.textChannelsService
+      : this.voiceChannelsService;
+  }
+
+  private get channelResource() {
+    return this.channelService.channelResource
+  }
 
   ngOnInit() : void {
     this.form.patchValue({ name: this.channelResource.value()?.name });
@@ -34,7 +48,7 @@ export class SettingsChannelDialog implements OnInit {
       return;
     }
 
-    this.channelsSerrvice.modifyChannel(channelId, channelName).subscribe({
+    this.channelService.modifyChannel(channelId, channelName).subscribe({
       next: () => this.dialogRef.close(),
       error: err => console.error("Error: ", err)
     });
@@ -48,7 +62,7 @@ export class SettingsChannelDialog implements OnInit {
       return;
     }
 
-    this.channelsSerrvice.deleteChannel(channelId).subscribe({
+    this.channelService.deleteChannel(channelId).subscribe({
       next: () => this.dialogRef.close(),
       error: err => console.error("Error: ", err)
     });

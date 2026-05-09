@@ -39,7 +39,8 @@ export class SideBar implements OnInit {
 
   switchToOverviewScreen(): void {
     this.nestEventsService.changeSelectedNest(null);
-    this.nestEventsService.changeSelectedChannel(null);
+    this.nestEventsService.changeSelectedTextChannel(null);
+      this.nestEventsService.changeSelectedVoiceChannel(null);
     this.privateChatMessageEventsService.changeSelectedChat(null);
     this.homeScreen.activeScreen.set("overview");
     this.topBarContentService.updateTopBarMessage("Znajomi");
@@ -58,7 +59,7 @@ export class SideBar implements OnInit {
 
   selectNest(nestId: number, nestName: string, nestImage: string): void {
     this.nestEventsService.changeSelectedNest(nestId);
-    this.nestEventsService.changeSelectedChannel(this.nestsService.firstChatId());
+    this.nestEventsService.changeSelectedTextChannel(this.nestsService.firstChatId());
     this.nestOverview.activeOverviewScreen.set("text");
     this.topBarContentService.updateTopBarMessage(nestName);
     this.topBarContentService.updateTopBarImage(nestImage)

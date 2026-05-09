@@ -81,17 +81,17 @@ export class NestTextChat {
   protected replyingToUser = computed<ChatUser | undefined>(() => {
     const messageId = this.replyingToMessageId();
     if (!messageId) return undefined;
-    
+
     const authorId = this.messages().find(m => m.id === messageId)?.authorId;
     return authorId ? this.nestMembersMap().get(authorId) : undefined;
   });
 
   protected textChannelName = computed<string>(() => {
-    return this.nestResource.value()?.textChannels.find(t => t.id == this.nestEventsService.selectedChannel())?.name!;
+    return this.nestResource.value()?.textChannels.find(t => t.id == this.nestEventsService.selectedTextChannel())?.name!;
   });
 
   protected sendMessage(messageContent: string) : void {
-    
+
     if(messageContent.trim() != '') {
       const filePaths = this.uploadFiles();
 
@@ -129,11 +129,11 @@ export class NestTextChat {
 
   protected uploadFiles() : string[] {
     const nestId = this.nestEventsService.selectedNest();
-    const channelId = this.nestEventsService.selectedChannel();
+    const channelId = this.nestEventsService.selectedTextChannel();
     const authorId = this.authService.getUserId();
 
     if (authorId === null) return [];
-    
+
     const filePaths : string[] = [];
 
     for(const fileData of this.filesData()) {
@@ -145,7 +145,7 @@ export class NestTextChat {
 
       this.filerService.uploadFile(fileData.file, filePath).subscribe();
     }
-    
+
     return filePaths;
   }
 

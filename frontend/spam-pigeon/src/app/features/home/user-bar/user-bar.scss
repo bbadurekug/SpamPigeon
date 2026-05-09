@@ -1,8 +1,23 @@
 @use 'variables' as *;
 @use '../home.scss' as *;
 
+.user-bar-current-call-info-container {
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: $color-surface;
+  padding: 0.5em 1em;
+  border-radius: 1em;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+  white-space: nowrap;
+  z-index: 5;
+}
+
 .user-bar-container {
+    position: relative;
     display: flex;
+    flex-direction: column;
     align-items: center;
     gap: 0.5em;
     box-sizing: border-box;

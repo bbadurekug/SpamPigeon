@@ -7,7 +7,7 @@ services:
       - "8080:8080"
       - "8888:8888"
     volumes:
-      - ./seaweedfs-data:/data
+      - ./seaweedfs-data:/data:Z
     command: >
       server
       -dir=/data

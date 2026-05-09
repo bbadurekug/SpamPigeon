@@ -1,4 +1,9 @@
 <div class="user-bar-container">
+    @if (callService.isInCall()) {
+      <div class="user-bar-current-call-info-container" (click)="onOpenCurrentCall()">
+        <div>Obecna rozmowa</div>
+      </div>
+    }
     <div class="user-bar-background">
         <div class="user-bar-user">
             <!--TODO moze jakis pipe zamiast 'assets...' lub inne rozwiazanie-->
