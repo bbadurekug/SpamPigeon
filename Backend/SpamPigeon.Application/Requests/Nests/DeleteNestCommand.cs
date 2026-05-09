@@ -47,9 +47,10 @@ namespace SpamPigeon.Application.Requests.Nests
         private readonly IAppDbContext _dbContext;
         private readonly IMediator _mediator;
 
-        public DeleteNestCommandHandler(IAppDbContext dbContext)
+        public DeleteNestCommandHandler(IAppDbContext dbContext, IMediator mediator)
         {
             _dbContext = dbContext;
+            _mediator = mediator;
         }
 
         public async Task Handle(DeleteNestCommand request, CancellationToken cancellationToken)
