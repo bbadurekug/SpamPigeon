@@ -20,13 +20,14 @@ namespace SpamPigeon.WebAPI.Hubs
             {
                 ConnectionId = Context.ConnectionId,
                 UserId = userId,
+                IsCameraOn = false
             };
 
             var channel = VoiceChannels.GetOrAdd(channelId, _ => new ConcurrentDictionary<string, VoiceChannelUserDto>());
             channel[Context.ConnectionId] = user;
 
             await Groups.AddToGroupAsync(Context.ConnectionId, channelId);
-            await Clients.Caller.SendAsync("VoiceChannelParticipants", channel.Values.Where(u => u.UserId != userId).Select(u => u.UserId));
+            await Clients.Caller.SendAsync("VoiceChannelParticipants", channel.Values.Where(u => u.UserId != userId).Select(u => new { userId = u.UserId, isCameraOn = u.IsCameraOn }));
             await Clients.OthersInGroup(channelId).SendAsync("VoiceChannelUserJoined", new { userId = user.UserId });
         }
         
@@ -78,6 +79,29 @@ namespace SpamPigeon.WebAPI.Hubs
         {
             var users = new List<string> { toUserId, Context.UserIdentifier };
             await Clients.Users(users).SendAsync("VoiceChannelCallEnded", new { peerId = Context.UserIdentifier });
+        }
+
+        public async Task CameraStateChanged(string channelId, bool isCameraOn)
+        {
+            if (VoiceChannels.TryGetValue(channelId, out var channel) && channel.TryGetValue(Context.ConnectionId, out var user))
+            {
+                user.IsCameraOn = isCameraOn;
+            }
+
+            await Clients.OthersInGroup(channelId).SendAsync("CameraStateChanged", new
+            {
+                userId = Context.UserIdentifier,
+                isCameraOn
+            });
+        }
+
+        public async Task CameraStateChangedDirect(string toUserId, bool isCameraOn)
+        {
+            await Clients.User(toUserId).SendAsync("CameraStateChanged", new
+            {
+                userId = Context.UserIdentifier,
+                isCameraOn
+            });
         }
 
         public override async Task OnConnectedAsync()

@@ -21,8 +21,10 @@ export class CallService {
   currentChannel = signal<string | null>(null);
   participants = signal<Set<string>>(new Set());
   remoteStreams =  signal<Map<string, MediaStream>>(new Map());
+  remoteCameraStates = signal<Map<string, boolean>>(new Map());
   localStream = signal<MediaStream | null>(null);
   callType = signal<'direct' | 'group' | null>(null);
+
 
   cameraEnabled = signal(false);
   microphoneEnabled = signal(false);
@@ -230,6 +232,12 @@ export class CallService {
       set.delete(peerId);
       return set;
     });
+
+    this.remoteCameraStates.update(prev => {
+      const map = new Map(prev);
+      map.delete(peerId);
+      return map;
+    });
   }
 
   private async cleanupAll() {
@@ -250,6 +258,7 @@ export class CallService {
     this.cameraEnabled.set(false);
     this.microphoneEnabled.set(false);
     this.currentChannel.set(null);
+    this.remoteCameraStates.set(new Map());
     // To nie jest dobry pomysł ale najlepszy na jaki wpadłem przy obecnym routingu
     this.homeOverview.activeOverviewScreen.set("friends");
     this.nestOverview.activeOverviewScreen.set("text");
@@ -268,19 +277,32 @@ export class CallService {
   }
 
   async toggleCamera() {
-
     const stream = this.localStream();
     if (!stream) return;
 
     const videoTrack = stream.getVideoTracks()[0];
+    const newState = !this.cameraEnabled();
 
-    if (this.cameraEnabled()) {
-      this.cameraEnabled.set(false);
-      if (videoTrack) videoTrack.enabled = false;
+    this.cameraEnabled.set(newState);
+    if (videoTrack) videoTrack.enabled = newState;
+
+    if (this.callType() === 'group') {
+      const channelId = this.currentChannel();
+      if (channelId) this.signalR.send('CameraStateChanged', channelId, newState);
     } else {
-      this.cameraEnabled.set(true);
-      if (videoTrack) videoTrack.enabled = true;
+      for (const peerId of this.peerConnections.keys()) {
+        this.signalR.send('CameraStateChangedDirect', peerId, newState);
+      }
     }
+  }
+  
+  handleRemoteCameraState(peerId: string, enabled: boolean) {
+    console.log("camera on!")
+    this.remoteCameraStates.update(prev => {
+      const map = new Map(prev);
+      map.set(peerId, enabled);
+      return map;
+    });
   }
 
   async toogleMic() {

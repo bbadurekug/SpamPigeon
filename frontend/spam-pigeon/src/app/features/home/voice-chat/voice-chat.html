@@ -3,21 +3,23 @@
         <div class="voice-chat-members-container">
             <div class="voice-chat-member-box">
                 <div class="member-info-container">
-                    <!-- <img class="member-info-picture" [src]="null | base64Image" alt="User Image"/>
-                    <div class="member-name">TestName</div> -->
-                      <video
-                        #localVideo
-                        muted autoplay playsinline>
-                      </video>
+                  @if (cameraEnabled()) {
+                      <video #localVideo muted autoplay playsinline></video>
+                    } @else {
+                        <img class="member-info-picture" [src]="currentUser.value()?.logoPath || 'assets/icons/logo.svg'"/>
+                        <div class="member-info-name ">{{ currentUser.value()?.displayedName }}</div>
+                    }
                 </div>
             </div>
-            @for (stream of remoteVideoStreams().entries(); track stream[0]) {
+            @for (participant of remoteParticipants(); track participant.peerId) {
                 <div class="voice-chat-member-box">
                     <div class="member-info-container">
-                    <video
-                        [srcObject]="stream[1]"
-                        muted autoplay playsinline>
-                    </video>
+                      @if (participant.cameraOn && participant.stream) {
+                        <video [srcObject]="participant.stream" autoplay playsinline muted></video>
+                      } @else {
+                          <img class="member-info-picture" [src]="participant.profile?.logoPath || 'assets/icons/logo.svg'" alt="User"/>
+                          <div class="member-info-name ">{{ participant.profile?.displayedName }}</div>
+                      }
                     </div>
                 </div>
             }

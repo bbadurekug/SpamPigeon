@@ -60,8 +60,12 @@ export class CallNotificationService {
       await this.callService.handleIceCandidate(data.fromUserId, data.candidate);
     });
 
-    this.signalR.on<string[]>('VoiceChannelParticipants', async (participants) => {
-      await this.callService.startGroupCall(participants);
+    this.signalR.on<{ userId: string, isCameraOn: boolean }[]>('VoiceChannelParticipants', async (participants) => {
+      this.callService.remoteCameraStates.set(
+        new Map(participants.map(p => [p.userId, p.isCameraOn]))
+      );
+
+      await this.callService.startGroupCall(participants.map(p => p.userId));
     });
 
     this.signalR.on<CallEndedEvent>('VoiceChannelCallEnded', async (data) => {
@@ -74,6 +78,10 @@ export class CallNotificationService {
 
     this.signalR.on<UserJoinedEvent>('VoiceChannelUserJoined', async (data) => {
       this.callService.onUserJoined(data.userId);
+    });
+
+    this.signalR.on('CameraStateChanged', (data: { userId: string, isCameraOn: boolean }) => {
+      this.callService.handleRemoteCameraState(data.userId, data.isCameraOn);
     });
   }
 

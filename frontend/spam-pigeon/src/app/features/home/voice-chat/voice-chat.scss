@@ -68,6 +68,14 @@
     border: solid $color-background-primary
 }
 
+.member-info-container {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1em;
+  align-items: center;
+}
+
 .voice-bottom-bar {
     display: flex;
     flex-direction: row;
