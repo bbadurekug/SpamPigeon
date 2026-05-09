@@ -16,7 +16,6 @@ import { ModifyNestPayload } from '../settings-nest-dialog/settings-nest-dialog'
 })
 export class CreateNestDialog {
 
-  nestName: string = '';
   nestImage: File | null = null;
   previewlogoPath: string | null = null;
 
@@ -24,6 +23,8 @@ export class CreateNestDialog {
   private authService = inject(Auth);
   private dialogRef = inject(MatDialogRef<CreateNestDialog>);
   private filerService = inject(FilerService);
+
+  protected nestName: string  = this.nestsService.nestResource.value()?.name ?? '';
 
   async onAddNest(): Promise<void> {
     const userId = this.authService.getUserId();
@@ -38,7 +39,7 @@ export class CreateNestDialog {
         this.filerService.uploadFile(this.nestImage, 'nest-pictures', nestId)
       );
 
-      const payload: ModifyNestPayload = { id: nestId, logoPath: filePath };
+      const payload: ModifyNestPayload = { id: nestId, name: this.nestName, logoPath: filePath };
 
       await lastValueFrom(
         this.nestsService.modifyNest(payload)
