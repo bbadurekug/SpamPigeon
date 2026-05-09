@@ -100,7 +100,7 @@ export class NestTextChatNotificationService {
   
   private handleMessageCreation(data: NestUserMessageCreated) {
     if(data.channelId === this.nestEvents.selectedChannel()) {
-      const newMessage: NestTextChatMessage = { ...data };
+      const newMessage: NestTextChatMessage = { ...data, status: 'sent' as const };
       this.events.addMessage(newMessage);
     }
     else {

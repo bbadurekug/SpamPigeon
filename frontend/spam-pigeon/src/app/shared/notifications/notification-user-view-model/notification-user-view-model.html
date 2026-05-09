@@ -1,5 +1,5 @@
 <div class="notification">
-  <img class="avatar" [src]="data.logoPath || 'assets/icons/logo.svg'">
+  <img class="avatar" [src]="data.logoPath | fileUrlPipe">
 
   <div class="content">
     @if (data.title) {

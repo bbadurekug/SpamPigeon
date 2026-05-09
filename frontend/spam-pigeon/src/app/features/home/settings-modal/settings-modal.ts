@@ -7,6 +7,8 @@ import { Auth } from '../../../core/services/auth';
 import { Router } from '@angular/router';
 import { FilerService } from '../../../core/services/filer/filer-service';
 import { lastValueFrom } from 'rxjs';
+import { enviroment } from '../../../../enviroments/enviroment';
+import { FileUrlPipe } from "../../../shared/pipes/file-url-pipe";
 
 
 export interface ModifyUserPayload {
@@ -20,7 +22,7 @@ export interface ModifyUserPayload {
 
 @Component({
   selector: 'app-settings-modal',
-  imports: [ReactiveFormsModule, IonIcon],
+  imports: [ReactiveFormsModule, IonIcon, FileUrlPipe],
   templateUrl: './settings-modal.html',
   styleUrl: './settings-modal.scss'
 })
@@ -40,6 +42,7 @@ export class SettingsModal {
   private filerService = inject(FilerService);
 
   protected currentUserResource = this.userService.currentUserResource;
+  protected filerApiUrl = enviroment.filerApiUrl;
 
   form = this.fb.group({
     displayedName: ['', Validators.required],
@@ -100,14 +103,14 @@ export class SettingsModal {
     }
 
     if (this.userImage) {
-      const filePath = this.filerService.getUserProfilePictureUrl(this.userImage, user.id);
-
-      await lastValueFrom(this.filerService.uploadFile(this.userImage, filePath));
+      const filePath = await lastValueFrom(
+        this.filerService.uploadFile(this.userImage, 'user-profile-pictures', user.id)
+      );
 
       payload.logoPath = filePath;
 
       if (user.logoPath) {
-          this.filerService.deleteFile(user.logoPath).subscribe();
+        this.filerService.deleteFile(user.logoPath).subscribe();
       }
     } else {
       payload.logoPath = user.logoPath;

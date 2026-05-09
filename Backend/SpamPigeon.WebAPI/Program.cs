@@ -1,3 +1,4 @@
+using Amazon.S3;
 using FluentValidation;
 using MediatR;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
@@ -76,6 +77,18 @@ builder.Services.AddAuthentication(options =>
             return Task.CompletedTask;
         }
     };
+});
+
+builder.Services.AddSingleton<IAmazonS3>(sp =>
+{
+    var config = new AmazonS3Config
+    {
+        ServiceURL = "http://localhost:8333",
+        ForcePathStyle = true,
+        UseHttp = true
+    };
+
+    return new AmazonS3Client("anyAccessKey", "anySecretKey", config);
 });
 
 var app = builder.Build();

@@ -8,6 +8,7 @@ import { NestsEventsService } from './events/nests-events-service';
 import { Auth } from './auth';
 import { NestOverview } from './nest-overview';
 import { HomeScreen } from './home-screen';
+import { MessageStatus } from './private-chat-service';
 
 export interface NestTextChannel {
   id: number;
@@ -30,7 +31,8 @@ export interface NestTextChatMessage {
   createdAt: string,
   editedAt: string | null,
   replyToMessageId: number | null,
-  files: NestTextChatMessageFile[]
+  files: NestTextChatMessageFile[],
+  status: MessageStatus
 }
 
 export interface NewNestTextChatMessageRequest {
@@ -75,7 +77,8 @@ export class NestTextChatService {
 
   constructor() {
     effect(() => {
-      const allMessages = this.nestTextChatMessages.value() ?? [];
+      const allMessages = (this.nestTextChatMessages.value() ?? [])
+        .map(m => ({ ...m, status: 'sent' as const }));
 
       untracked(() => this.events.setMessages(allMessages));
     });

@@ -1,0 +1,23 @@
+{
+    "identities": [
+        {
+            "name": "admin",
+            "credentials": [
+                {
+                    "accessKey": "anyAccessKey",
+                    "secretKey": "anySecretKey"
+                }
+            ],
+            "actions": ["Admin", "Read", "Write"]
+        }
+    ],
+    "cors": [
+        {
+            "allowedOrigins": ["http://localhost:4200"],
+            "allowedMethods": ["PUT", "GET", "POST", "DELETE", "HEAD"],
+            "allowedHeaders": ["*"],
+            "exposeHeaders": ["ETag"],
+            "maxAgeSeconds": 3600
+        }
+    ]
+}

@@ -16,6 +16,8 @@ export interface PrivateChatMessageFile {
   createdAt: string;
 }
 
+export type MessageStatus = 'pending' | 'sent' | 'error';
+
 export interface PrivateChatMessage {
   id : number;
   authorId : number;
@@ -24,6 +26,7 @@ export interface PrivateChatMessage {
   editedAt : string | null;
   replyToMessageId : number | null;
   files: PrivateChatMessageFile[];
+  status: MessageStatus;
 }
 
 export interface PrivateChat {
@@ -76,7 +79,7 @@ export interface CreatePrivateChatRequest {
   messages: CreatePrivateChatMessage[];
 }
 
-type ChatMode =
+export type ChatMode =
   | { kind: 'existing'; chatId: number}
   | { kind: 'new'; userId: number};
 
@@ -103,8 +106,11 @@ export class PrivateChatService {
 
   constructor() {
     effect(() => {
-      const user1Messages = this.user1MessagesResource.value() ?? [];
-      const user2Messages = this.user2MessagesResource.value() ?? [];
+      const user1Messages = (this.user1MessagesResource.value() ?? [])
+        .map(m => ({ ...m, status: 'sent' as const }));
+
+      const user2Messages = (this.user2MessagesResource.value() ?? [])
+        .map(m => ({ ...m, status: 'sent' as const }));
 
       const allMessages = [ ...user1Messages, ...user2Messages ]
         .sort((a, b) => {

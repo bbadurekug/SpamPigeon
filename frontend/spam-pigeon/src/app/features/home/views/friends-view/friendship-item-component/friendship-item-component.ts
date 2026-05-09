@@ -2,10 +2,11 @@ import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FriendshipViewModel } from '../../../../../core/services/friendships';
 import { IonIcon } from '@ionic/angular/standalone';
 import { OverlayModule } from '@angular/cdk/overlay';
+import { FileUrlPipe } from "../../../../../shared/pipes/file-url-pipe";
 
 @Component({
   selector: 'app-friendship-item-component',
-  imports: [IonIcon, OverlayModule],
+  imports: [IonIcon, OverlayModule, FileUrlPipe],
   templateUrl: './friendship-item-component.html',
   styleUrl: './friendship-item-component.scss'
 })

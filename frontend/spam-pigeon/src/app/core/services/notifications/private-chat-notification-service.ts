@@ -98,7 +98,7 @@ export class PrivateChatNotificationService {
   
   private handleMessageCreation(data: PrivateChatMessageCreated) {
     if(data.privateChatId === this.privateChatService.chatId()) {
-      const newMessage: PrivateChatMessage = { ...data };
+      const newMessage: PrivateChatMessage = { ...data, status: 'sent' as const };
       this.events.addMessage(newMessage);
     }
     else {

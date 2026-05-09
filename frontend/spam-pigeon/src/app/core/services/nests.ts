@@ -36,6 +36,10 @@ interface BaseNest<TMember> {
   textChannels: NestTextChannel[];
 }
 
+interface CreateNestResponse {
+  nestId: number;
+}
+
 export type Nest = BaseNest<NestUser>;
 
 export type NestViewModel = BaseNest<NestUserViewModel>;
@@ -101,8 +105,8 @@ export class Nests {
     return nestTextChannelsIds[0];
   });
 
-  addNest( name: string, ownerId: number | null, logoPath: string | null): Observable<void> {
-    return this.http.post<void>(`${this.apiUrl}/nests`, { name, ownerId, logoPath }, { withCredentials: true })
+  addNest( name: string, ownerId: number | null, logoPath: string | null): Observable<CreateNestResponse> {
+    return this.http.post<CreateNestResponse>(`${this.apiUrl}/nests`, { name, ownerId, logoPath }, { withCredentials: true })
     .pipe(
       tap(() => this.nestsEventsService.notifyDataChange())
     )

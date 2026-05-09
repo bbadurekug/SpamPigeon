@@ -2,10 +2,11 @@ import { Component, computed, inject, OnInit } from '@angular/core';
 import { PrivateChatService } from '../../../../core/services/private-chat-service';
 import { PrivateChatMessageEvents } from '../../../../core/services/events/private-chat-message-events';
 import { TopBarContent } from '../../../../core/services/top-bar-content';
+import { FileUrlPipe } from "../../../../shared/pipes/file-url-pipe";
 
 @Component({
   selector: 'app-message-bar',
-  imports: [],
+  imports: [FileUrlPipe],
   templateUrl: './message-bar.html',
   styleUrl: './message-bar.scss'
 })

@@ -1,5 +1,5 @@
 <div class="friendship-item">
-      <img class="friendship-image rounded" [src]="friendship.user.logoPath || 'assets/icons/logo.svg'">
+      <img class="friendship-image rounded" [src]="friendship.user.logoPath | fileUrlPipe">
       <div class="friendship-username" (click)="onNavigateToPrivateChatClick()">{{friendship.user.displayedName}}</div>
       <button class="icon-button"  cdkOverlayOrigin #trigger="cdkOverlayOrigin" (click)="toggleOptsOverlay()">
         <ion-icon class="more-opts-button" name="ellipsis-vertical"></ion-icon>

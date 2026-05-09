@@ -31,7 +31,7 @@
         <div class="user-info-container">
           <div class="user-info-top">
             @if (userImage || previewlogoPath) {
-              <img class="user-avatar-preview" [src]="userImage ? previewImageUrl : previewlogoPath" title="userAvatar"/>
+              <img class="user-avatar-preview" [src]="userImage ? previewImageUrl : (previewlogoPath | fileUrlPipe)"  title="userAvatar"/>
             } @else {
               <img class="user-avatar-preview" [src]="'assets/icons/logo.svg'" title="userAvatar">
             }

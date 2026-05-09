@@ -6,6 +6,8 @@ import { MatDialog } from '@angular/material/dialog';
 import { MessageDeletionConfirmationDialog } from '../../dialogs/message-deletion-confirmation-dialog/message-deletion-confirmation-dialog';
 import { ChatMessage, ChatUser } from '../message-chat-history/message-chat-history';
 import { AttachmentDeletionConfirmation } from '../../dialogs/attachment-deletion-confirmation/attachment-deletion-confirmation';
+import { UploadedFileData } from '../../../../core/services/filer/filer-service';
+import { FileUrlPipe } from "../../../../shared/pipes/file-url-pipe";
 
 export interface AttachmentDeletedPayload {
   messageId: number,
@@ -14,7 +16,7 @@ export interface AttachmentDeletedPayload {
 
 @Component({
   selector: 'app-single-message',
-  imports: [DatePipe, IonIcon, FormsModule],
+  imports: [DatePipe, IonIcon, FormsModule, FileUrlPipe],
   templateUrl: './single-message.html',
   styleUrl: './single-message.scss',
 })
@@ -29,6 +31,8 @@ export class SingleMessage {
   public author = input.required<ChatUser | undefined>();
   public replyingToMessage = input.required<ChatMessage | undefined>();
   public replyingToMessageAuthor = input.required<ChatUser | undefined>();
+  public uploadedFiles = input.required<UploadedFileData[]>();
+
   public localUser = input.required<boolean>();
   public isRepeating = input.required<boolean>();
   public highlightedMessageId = model.required<number | null>();
@@ -39,6 +43,7 @@ export class SingleMessage {
   protected messageEditedOutput = output<string>();
   protected scrollToMessageOutput = output<number>();
   protected attachmentDeletedOutput = output<AttachmentDeletedPayload>();
+  protected resendLocalMessageOutput = output<number>();
 
   protected editedMessageContent = model<string>("");
 
@@ -89,6 +94,10 @@ export class SingleMessage {
     setTimeout(() => {
       this.messageEdit()?.nativeElement.focus();
     }, 0);
+  }
+
+  protected resendLocalMessage() : void {
+    this.resendLocalMessageOutput.emit(this.message().id);
   }
 
   protected openMessageDeletionConfirmationDialog() : void {

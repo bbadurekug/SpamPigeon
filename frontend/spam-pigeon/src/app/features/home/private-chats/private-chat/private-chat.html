@@ -17,6 +17,7 @@
             (messageEditedOutput)="updateMessage($event)"
             (deleteMessageOutput)="deleteMessage($event)"
             (attachmentDeletedOutput)="deleteMessageAttachment($event)"
+            (resendLocalMessageOutput)="resendLocalMessage($event)"
             >
             <app-initial-message-private-chat initial-message class="message-initial"
                 [chatter]="chatter()">
@@ -25,7 +26,6 @@
 
         <app-message-send-bar class="message-send-bar"
             [(replyingToMessageId)]="replyingToMessageId"
-            [(filesData)]="filesData"
             [replyingToUser]="replyingToUser()"
             (sendMessageOutput)="sendMessage($event)">
         </app-message-send-bar>

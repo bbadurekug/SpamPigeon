@@ -5,10 +5,11 @@ import { TopBarContent } from '../../../core/services/top-bar-content';
 import { AddFriendDialog } from '../dialogs/add-friend-dialog/add-friend-dialog';
 import { InboxOverlay } from '../overlays/inbox-overlay/inbox-overlay';
 import { IonIcon } from "@ionic/angular/standalone";
+import { FileUrlPipe } from "../../../shared/pipes/file-url-pipe";
 
 @Component({
   selector: 'app-top-bar',
-  imports: [IonIcon, InboxOverlay, OverlayModule],
+  imports: [IonIcon, InboxOverlay, OverlayModule, FileUrlPipe],
   templateUrl: './top-bar.html',
   styleUrl: './top-bar.scss'
 })
